@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 
@@ -223,6 +224,17 @@ export default function RootLayout({
         <AuthProvider>
           <ClientFeedbackWrapper>{children}</ClientFeedbackWrapper>
         </AuthProvider>
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P87ZCG92"
+          strategy="afterInteractive"
+        />
+        <Script id="google-tag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
       </body>
     </html>
   );
