@@ -40,6 +40,7 @@ import {
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { SpotlightCard } from '@/components/SpotlightCard';
 import { SerpComparisonToggle } from '@/components/SerpComparisonToggle';
+import { SampleComparisonPreview } from '@/components/SampleComparisonPreview';
 import { normalizeUrl, isValidUrl } from '@/lib/url-utils';
 
 const ProUpgradeModal = dynamic(
@@ -462,11 +463,11 @@ export default function Home() {
           )}
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.03em] leading-tight">
-            See Why Your Competitors Outrank You
+            Compare your page with a competitor&rsquo;s page
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Benchmark your page against up to 4 competitors to uncover content gaps, heading structure differences, and technical SEO issues.
+            Paste your URL and up to 4 competitor URLs to compare content gaps, heading structure, and technical SEO side by side.
           </p>
         </div>
 
@@ -732,6 +733,9 @@ export default function Home() {
             </form>
           </div>
         </div>
+
+        {/* Immediate Static Sample Report Preview */}
+        <SampleComparisonPreview onTrySample={handleTrySample} />
 
         {/* Competitor SERP Intelligence Landing Content */}
         <div className="max-w-5xl mx-auto space-y-16 pt-12 border-t border-slate-200/80 dark:border-white/[0.08]">

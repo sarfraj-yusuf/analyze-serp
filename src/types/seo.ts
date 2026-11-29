@@ -242,5 +242,11 @@ export interface SerpAlignmentReport {
     title: string;
     reason: string;
   }[];
+  topicCompatibility?: {
+    isAligned: boolean;
+    overlapPercent: number;
+    mismatchedUrls: string[];
+    warningMessage?: string;
+  };
 }
 

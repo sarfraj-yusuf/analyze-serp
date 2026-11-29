@@ -1,5 +1,11 @@
 import { SinglePageAudit, SerpAlignmentReport, SerpConsensusPattern, EvidenceRecommendation } from '@/types/seo';
 import { analyzeKeywordGaps } from './keyword-gap';
+import {
+  extractBrandTokens,
+  isNoiseOrBrandPhrase,
+  extractPageTopicTokens,
+  computeTopicOverlapPercent,
+} from './content-noise-filter';
 
 /**
  * Normalizes heading text for thematic clustering
@@ -121,15 +127,6 @@ export function analyzeSerpAlignment(
   const compAboveDepthCount = competitors.filter((c) => (c.wordCount || 0) >= 800).length;
   const targetHasSufficientDepth = (targetAudit.wordCount || 0) >= avgCompWords * 0.8;
 
-  serpConsensusPatterns.push({
-    frequencyRatio: `${Math.max(compAboveDepthCount, compCount)}/${compCount}`,
-    frequencyPercent: Math.round((Math.max(compAboveDepthCount, compCount) / compCount) * 100),
-    patternType: 'STRUCTURE',
-    title: 'Content Depth & Word Count Benchmark',
-    description: `Competitors average ${avgCompWords.toLocaleString()} words (target page: ${(targetAudit.wordCount || 0).toLocaleString()} words).`,
-    isPresentOnTarget: targetHasSufficientDepth,
-  });
-
   // C. Structural Elements (FAQ & Schema)
   let compFaqCount = 0;
   let compSchemaCount = 0;
@@ -140,56 +137,68 @@ export function analyzeSerpAlignment(
   });
 
   const targetHasFaq = targetAudit.headings.some((h) => /faq|frequently asked|questions/i.test(h.text));
-  if (compFaqCount >= 1 || targetHasFaq) {
+
+  if (compCount > 0) {
     serpConsensusPatterns.push({
-      frequencyRatio: `${compFaqCount}/${compCount}`,
-      frequencyPercent: Math.round((compFaqCount / compCount) * 100),
+      frequencyRatio: `${compAboveDepthCount}/${compCount}`,
+      frequencyPercent: Math.round((compAboveDepthCount / compCount) * 100),
       patternType: 'STRUCTURE',
-      title: 'Dedicated FAQ / User Question Section',
-      description: `${compFaqCount} of ${compCount} competitors feature a structured FAQ section.`,
-      isPresentOnTarget: targetHasFaq,
+      title: 'Content Depth & Word Count Benchmark',
+      description: `Competitors average ${avgCompWords.toLocaleString()} words (target page: ${(targetAudit.wordCount || 0).toLocaleString()} words).`,
+      isPresentOnTarget: targetHasSufficientDepth,
+    });
+
+    if (compFaqCount >= 1 || targetHasFaq) {
+      serpConsensusPatterns.push({
+        frequencyRatio: `${compFaqCount}/${compCount}`,
+        frequencyPercent: Math.round((compFaqCount / compCount) * 100),
+        patternType: 'STRUCTURE',
+        title: 'Dedicated FAQ / User Question Section',
+        description: `${compFaqCount} of ${compCount} competitors feature a structured FAQ section.`,
+        isPresentOnTarget: targetHasFaq,
+      });
+    }
+
+    serpConsensusPatterns.push({
+      frequencyRatio: `${compSchemaCount}/${compCount}`,
+      frequencyPercent: Math.round((compSchemaCount / compCount) * 100),
+      patternType: 'SCHEMA',
+      title: 'JSON-LD Structured Data Schema',
+      description: `${compSchemaCount} of ${compCount} competitors implement JSON-LD schema markup.`,
+      isPresentOnTarget: targetAudit.meta.hasJsonLdSchema,
+    });
+
+    // D. Multi-Tier Heading Hierarchy (H2 & H3 Depth)
+    const compHeadingHierarchyCount = competitors.filter(
+      (c) => c.headings.some((h) => h.level === 'h2') && c.headings.some((h) => h.level === 'h3')
+    ).length;
+    const targetHasHierarchy =
+      targetAudit.headings.some((h) => h.level === 'h2') && targetAudit.headings.some((h) => h.level === 'h3');
+
+    serpConsensusPatterns.push({
+      frequencyRatio: `${compHeadingHierarchyCount}/${compCount}`,
+      frequencyPercent: Math.round((compHeadingHierarchyCount / compCount) * 100),
+      patternType: 'STRUCTURE',
+      title: 'Multi-Tier Heading Structure (H2 & H3)',
+      description: `${compHeadingHierarchyCount} of ${compCount} competitors organize content with structured H2 sections and nested H3 subheadings.`,
+      isPresentOnTarget: targetHasHierarchy,
+    });
+
+    // E. Image Alt Text Coverage
+    const compAltCoverageCount = competitors.filter(
+      (c) => c.imageAudit.totalImages > 0 && c.imageAudit.missingAltCount === 0
+    ).length;
+    const targetHasAltCoverage = targetAudit.imageAudit.totalImages === 0 || targetAudit.imageAudit.missingAltCount === 0;
+
+    serpConsensusPatterns.push({
+      frequencyRatio: `${compAltCoverageCount}/${compCount}`,
+      frequencyPercent: Math.round((compAltCoverageCount / compCount) * 100),
+      patternType: 'STRUCTURE',
+      title: 'Descriptive Image Alt Text Attributes',
+      description: `${compAltCoverageCount} of ${compCount} competitors maintain complete descriptive ALT attributes across all images.`,
+      isPresentOnTarget: targetHasAltCoverage,
     });
   }
-
-  serpConsensusPatterns.push({
-    frequencyRatio: `${compSchemaCount}/${compCount}`,
-    frequencyPercent: Math.round((compSchemaCount / compCount) * 100),
-    patternType: 'SCHEMA',
-    title: 'JSON-LD Structured Data Schema',
-    description: `${compSchemaCount} of ${compCount} competitors implement JSON-LD schema markup.`,
-    isPresentOnTarget: targetAudit.meta.hasJsonLdSchema,
-  });
-
-  // D. Multi-Tier Heading Hierarchy (H2 & H3 Depth)
-  const compHeadingHierarchyCount = competitors.filter(
-    (c) => c.headings.some((h) => h.level === 'h2') && c.headings.some((h) => h.level === 'h3')
-  ).length;
-  const targetHasHierarchy =
-    targetAudit.headings.some((h) => h.level === 'h2') && targetAudit.headings.some((h) => h.level === 'h3');
-
-  serpConsensusPatterns.push({
-    frequencyRatio: `${compHeadingHierarchyCount}/${compCount}`,
-    frequencyPercent: Math.round((compHeadingHierarchyCount / compCount) * 100),
-    patternType: 'STRUCTURE',
-    title: 'Multi-Tier Heading Structure (H2 & H3)',
-    description: `${compHeadingHierarchyCount} of ${compCount} competitors organize content with structured H2 sections and nested H3 subheadings.`,
-    isPresentOnTarget: targetHasHierarchy,
-  });
-
-  // E. Image Alt Text Coverage
-  const compAltCoverageCount = competitors.filter(
-    (c) => c.imageAudit.totalImages > 0 && c.imageAudit.missingAltCount === 0
-  ).length;
-  const targetHasAltCoverage = targetAudit.imageAudit.totalImages === 0 || targetAudit.imageAudit.missingAltCount === 0;
-
-  serpConsensusPatterns.push({
-    frequencyRatio: `${compAltCoverageCount}/${compCount}`,
-    frequencyPercent: Math.round((compAltCoverageCount / compCount) * 100),
-    patternType: 'STRUCTURE',
-    title: 'Descriptive Image Alt Text Attributes',
-    description: `${compAltCoverageCount} of ${compCount} competitors maintain complete descriptive ALT attributes across all images.`,
-    isPresentOnTarget: targetHasAltCoverage,
-  });
 
   // ── 3. EVIDENCE-BASED ACTION RECOMMENDATIONS (IMPACT x EFFORT) ──
   const evidenceActions: EvidenceRecommendation[] = [];
@@ -211,40 +220,43 @@ export function analyzeSerpAlignment(
   }
 
   // Action 2: Sub-topic Gaps (Heading Themes)
-  const competitorHeadingsList = competitors.flatMap((c) =>
-    c.headings.filter((h) => h.level === 'h2' || h.level === 'h3')
-  );
+  const brandTokens = extractBrandTokens(validResults);
 
-  const headingClusters: { theme: string; originalText: string; count: number; urls: Set<string> }[] = [];
+  const headingClusters: { theme: string; originalText: string; competitorUrls: Set<string> }[] = [];
 
-  competitorHeadingsList.forEach((h) => {
-    const norm = normalizeHeadingText(h.text);
-    if (norm.length < 5) return;
+  competitors.forEach((comp) => {
+    comp.headings
+      .filter((h) => h.level === 'h2' || h.level === 'h3')
+      .forEach((h) => {
+        const norm = normalizeHeadingText(h.text);
+        if (norm.length < 5) return;
+        if (isNoiseOrBrandPhrase(norm, brandTokens)) return;
 
-    let matched = headingClusters.find((c) => calculateSimilarity(c.theme, norm) > 0.45);
-    if (matched) {
-      matched.count++;
-      matched.urls.add(h.text);
-    } else {
-      headingClusters.push({
-        theme: norm,
-        originalText: h.text,
-        count: 1,
-        urls: new Set([h.text]),
+        const matched = headingClusters.find((c) => calculateSimilarity(c.theme, norm) > 0.45);
+        if (matched) {
+          matched.competitorUrls.add(comp.url);
+        } else {
+          headingClusters.push({
+            theme: norm,
+            originalText: h.text,
+            competitorUrls: new Set([comp.url]),
+          });
+        }
       });
-    }
   });
 
   // Filter themes present in >= 2 competitors or >= 50% of competitors
   const minCompThreshold = Math.max(2, Math.ceil(compCount * 0.5));
-  const commonHeadingThemes = headingClusters.filter((c) => c.count >= (compCount >= 2 ? minCompThreshold : 1));
+  const commonHeadingThemes = headingClusters.filter(
+    (c) => c.competitorUrls.size >= (compCount >= 2 ? minCompThreshold : 1)
+  );
 
   const missingThemes = commonHeadingThemes.filter(
     (theme) => !targetAudit.headings.some((th) => calculateSimilarity(normalizeHeadingText(th.text), theme.theme) > 0.4)
   );
 
   missingThemes.forEach((theme, idx) => {
-    const ratioStr = `${Math.min(compCount, theme.count)}/${compCount} ranking competitors`;
+    const ratioStr = `${Math.min(compCount, theme.competitorUrls.size)}/${compCount} ranking competitors`;
     const isTopPriority = idx < 2;
 
     evidenceActions.push({
@@ -266,7 +278,9 @@ export function analyzeSerpAlignment(
   const topMissingGaps = (gapAnalysis.yourPageMissingGaps || []).slice(0, 6);
 
   topMissingGaps.forEach((gap, idx) => {
-    const compPresenceCount = Object.values(gap.presenceMap).filter((p) => p.count > 0).length;
+    const compPresenceCount = Object.entries(gap.presenceMap).filter(
+      ([url, p]) => url !== targetAudit.url && p.count > 0
+    ).length;
     let impact: 'HIGH' | 'MEDIUM' | 'LOW' = 'MEDIUM';
     let quadrant: 'DO_FIRST' | 'DO_NEXT' | 'PLAN_THIS' | 'OPTIONAL' = 'DO_NEXT';
 
@@ -403,13 +417,55 @@ export function analyzeSerpAlignment(
     });
   }
 
-  // ── 5. SERP ALIGNMENT SCORE CALCULATION (0 - 100) ──
-  const missingThemesCount = commonHeadingThemes.filter(
-    (t) => !targetAudit.headings.some((th) => calculateSimilarity(normalizeHeadingText(th.text), t.theme) > 0.4)
-  ).length;
+  // ── 5. TOPIC / CATEGORY COMPATIBILITY GUARD ──
+  let topicCompatibility: SerpAlignmentReport['topicCompatibility'] = undefined;
+  if (compCount > 0) {
+    const targetTopicTokens = extractPageTopicTokens(targetAudit, brandTokens);
+    const mismatchedUrls: string[] = [];
+    let overlapSum = 0;
+
+    competitors.forEach((comp) => {
+      const compTokens = extractPageTopicTokens(comp, brandTokens);
+      const overlap = computeTopicOverlapPercent(targetTopicTokens, compTokens);
+      overlapSum += overlap;
+      if (overlap < 10) {
+        mismatchedUrls.push(comp.url);
+      }
+    });
+
+    const avgOverlap = Math.round(overlapSum / compCount);
+    const isAligned = mismatchedUrls.length === 0;
+    let warningMessage: string | undefined;
+
+    if (!isAligned) {
+      const hostList = mismatchedUrls
+        .map((u) => {
+          try {
+            return new URL(u).hostname.replace(/^www\./, '');
+          } catch {
+            return u;
+          }
+        })
+        .join(', ');
+      warningMessage = `Low topic overlap (${avgOverlap}%) with ${hostList}. These pages may target different categories or topics, so keyword and subtopic suggestions could be less relevant.`;
+    }
+
+    topicCompatibility = {
+      isAligned,
+      overlapPercent: avgOverlap,
+      mismatchedUrls,
+      warningMessage,
+    };
+  }
+
+  // ── 6. SERP ALIGNMENT SCORE CALCULATION (0 - 100) ──
+  const missingThemesCount = missingThemes.length;
+  const fallbackTopicScore = topicCompatibility
+    ? Math.min(85, Math.max(20, topicCompatibility.overlapPercent * 2 + (targetHasSufficientDepth ? 25 : 0)))
+    : (targetHasSufficientDepth ? 75 : 45);
   const topicSubScore = commonHeadingThemes.length > 0
     ? Math.max(0, 100 - (missingThemesCount / commonHeadingThemes.length) * 100)
-    : 85;
+    : fallbackTopicScore;
 
   const entitySubScore = Math.max(0, 100 - topMissingGaps.length * 15);
   const intentSubScore = isIntentMatched ? 100 : 35;
@@ -433,9 +489,9 @@ export function analyzeSerpAlignment(
     techSubScore * 0.05
   );
 
-  const alignmentScore = Math.min(98, Math.max(25, rawScore));
+  const alignmentScore = Math.min(98, Math.max(0, rawScore));
 
-  // ── 6. VERDICT HEADLINE & SUBTEXT GENERATION ──
+  // ── 7. VERDICT HEADLINE & SUBTEXT GENERATION ──
   const highImpactActions = evidenceActions.filter((a) => a.impact === 'HIGH');
   const improvementsActions = evidenceActions.filter((a) => a.impact === 'MEDIUM');
 
@@ -477,5 +533,6 @@ export function analyzeSerpAlignment(
     technicalHygiene,
     evidenceActions,
     dontTouchStrengths,
+    topicCompatibility,
   };
 }

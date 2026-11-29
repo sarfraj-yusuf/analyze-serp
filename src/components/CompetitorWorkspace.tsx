@@ -15,6 +15,7 @@ import dynamic from 'next/dynamic';
 import { SingleAuditCard } from './SingleAuditCard';
 import { ExportDropdown } from './ExportDropdown';
 import { Tooltip } from './Tooltip';
+import { QuickComparisonStrip } from './QuickComparisonStrip';
 
 const ContentBriefGenerator = dynamic(
   () => import('./ContentBriefGenerator').then((mod) => mod.ContentBriefGenerator),
@@ -64,6 +65,8 @@ import {
   AlertCircle,
   Cloud,
   MoreHorizontal,
+  Trophy,
+  RefreshCw,
 } from 'lucide-react';
 
 export type WorkspaceTab = 'overview' | 'keywords' | 'matrix' | 'inspector' | 'brief';
@@ -76,6 +79,7 @@ interface CompetitorWorkspaceProps {
   initialOpenDiff?: boolean;
   onStartNewAudit?: () => void;
   onEditUrls?: () => void;
+  onReRunAudit?: () => void;
 }
 
 export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
@@ -86,6 +90,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
   initialOpenDiff = false,
   onStartNewAudit,
   onEditUrls,
+  onReRunAudit,
 }) => {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => {
@@ -198,8 +203,21 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
   const effectiveTargetUrl = targetUrl || validResults[0]?.url || '';
   const targetAudit = validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
-  const competitorUrls = validResults.filter((r) => r.url !== effectiveTargetUrl).map((r) => r.url);
+  const competitorAudits = validResults.filter((r) => r.url !== effectiveTargetUrl);
+  const competitorUrls = competitorAudits.map((r) => r.url);
   const competitorCount = competitorUrls.length;
+  const bestCompetitor = competitorAudits.length > 0
+    ? competitorAudits.reduce((best, curr) => {
+        const scoreAudit = (a: SinglePageAudit) => {
+          const tech = a.technicalAudit?.technicalScore || 0;
+          const schema = a.meta?.hasJsonLdSchema ? 15 : 0;
+          const h1 = a.headings?.some((h) => h.level === 'h1') ? 10 : 0;
+          const depth = Math.min(20, Math.round((a.wordCount || 0) / 100));
+          return tech + schema + h1 + depth;
+        };
+        return scoreAudit(curr) > scoreAudit(best) ? curr : best;
+      }, competitorAudits[0])
+    : undefined;
 
   const handleTabSwitch = (tab: WorkspaceTab) => {
     setActiveTab(tab);
@@ -332,6 +350,19 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
           {/* Right: Minimal Action Group */}
           <div className="flex flex-wrap items-center gap-1.5">
+            {onReRunAudit && (
+              <button
+                type="button"
+                onClick={onReRunAudit}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center gap-1.5 border border-slate-200/60 dark:border-white/[0.06] transition-colors cursor-pointer"
+                aria-label="Re-run this audit"
+                title="Re-run comparison with current URLs"
+              >
+                <RefreshCw className="size-3.5 text-emerald-500" />
+                <span>Re-Audit</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
@@ -488,6 +519,11 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         title={cUrl}
                       >
                         <span className="size-1.5 rounded-full bg-amber-500 shrink-0" />
+                        {cUrl === bestCompetitor?.url && competitorUrls.length > 1 && (
+                          <span title="Top Benchmark Competitor" className="inline-flex items-center">
+                            <Trophy className="size-3 text-amber-500 shrink-0" />
+                          </span>
+                        )}
                         <span className="truncate font-medium">{host}</span>
                         {compAudit?.wordCount ? (
                           <span className="text-[10px] text-slate-400 dark:text-slate-500">
@@ -514,77 +550,84 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           <div className="lg:col-span-5 flex flex-col justify-between gap-3 lg:border-l lg:border-slate-100 dark:lg:border-white/5 lg:pl-6 pt-3 lg:pt-0">
             
             {/* Score & Gauge Row */}
-            <div className="flex items-center gap-3.5">
-              <div className="relative size-14 sm:size-16 flex items-center justify-center shrink-0">
-                <svg className="size-14 sm:size-16 -rotate-90">
-                  <circle
-                    cx="28"
-                    cy="28"
-                    r="23"
-                    stroke="currentColor"
-                    strokeWidth="3.5"
-                    className="text-slate-200 dark:text-slate-800"
-                    fill="transparent"
-                  />
-                  <circle
-                    cx="28"
-                    cy="28"
-                    r="23"
-                    stroke="currentColor"
-                    strokeWidth="3.5"
-                    className={
-                      (report.alignmentScore || 0) >= 70
-                        ? 'text-emerald-500'
-                        : (report.alignmentScore || 0) >= 50
-                        ? 'text-amber-500'
-                        : 'text-rose-500'
-                    }
-                    strokeDasharray="144.5"
-                    strokeDashoffset={144.5 - (144.5 * (report.alignmentScore || 70)) / 100}
-                    strokeLinecap="round"
-                    fill="transparent"
-                  />
-                </svg>
-                <span
-                  className={`absolute font-mono font-bold text-sm sm:text-base tabular-nums ${
-                    (report.alignmentScore || 0) >= 70
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : (report.alignmentScore || 0) >= 50
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-rose-600 dark:text-rose-400'
-                  }`}
-                >
-                  {report.alignmentScore}%
-                </span>
-              </div>
+            {(() => {
+              const score = Math.min(100, Math.max(0, Math.round(report.alignmentScore ?? 0)));
+              const circumference = 2 * Math.PI * 23; // ~144.513
+              const dashOffset = circumference - (circumference * score) / 100;
+              return (
+                <div className="flex items-center gap-3.5">
+                  <div className="relative size-14 sm:size-16 shrink-0">
+                    <svg viewBox="0 0 56 56" className="size-full -rotate-90 block">
+                      <circle
+                        cx="28"
+                        cy="28"
+                        r="23"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                        className="text-slate-200 dark:text-slate-800"
+                        fill="transparent"
+                      />
+                      <circle
+                        cx="28"
+                        cy="28"
+                        r="23"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                        className={
+                          score >= 70
+                            ? 'text-emerald-500'
+                            : score >= 50
+                            ? 'text-amber-500'
+                            : 'text-rose-500'
+                        }
+                        strokeDasharray={circumference}
+                        strokeDashoffset={dashOffset}
+                        strokeLinecap="round"
+                        fill="transparent"
+                      />
+                    </svg>
+                    <span
+                      className={`absolute inset-0 flex items-center justify-center leading-none font-mono font-bold text-sm sm:text-base tabular-nums ${
+                        score >= 70
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : score >= 50
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {score}%
+                    </span>
+                  </div>
 
-              <div className="min-w-0">
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  SEO Match Score
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      SEO Match Score
+                    </div>
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`inline-block size-1.5 rounded-full ${
+                          score >= 70
+                            ? 'bg-emerald-500'
+                            : score >= 50
+                            ? 'bg-amber-500'
+                            : 'bg-rose-500'
+                        }`}
+                      />
+                      <span>
+                        {score >= 75
+                          ? 'Strong Match'
+                          : score >= 50
+                          ? 'Room to Improve'
+                          : 'Needs Work'}
+                      </span>
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
+                        &bull; {report.opportunityCount ?? 0} things to fix
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
-                  <span
-                    className={`inline-block size-1.5 rounded-full ${
-                      (report.alignmentScore || 0) >= 70
-                        ? 'bg-emerald-500'
-                        : (report.alignmentScore || 0) >= 50
-                        ? 'bg-amber-500'
-                        : 'bg-rose-500'
-                    }`}
-                  />
-                  <span>
-                    {(report.alignmentScore || 0) >= 75
-                      ? 'Strong Match'
-                      : (report.alignmentScore || 0) >= 50
-                      ? 'Room to Improve'
-                      : 'Needs Work'}
-                  </span>
-                  <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
-                    &bull; {report.opportunityCount} things to fix
-                  </span>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Verdict Takeaway */}
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2" title={report.verdictHeadline}>
@@ -606,6 +649,24 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         </div>
 
       </div>
+
+      {/* Topic / Category Mismatch Guard Banner */}
+      {report.topicCompatibility && !report.topicCompatibility.isAligned && (
+        <div
+          role="status"
+          className="rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-xs text-slate-800 dark:text-slate-100"
+        >
+          <AlertTriangle className="size-4 text-amber-500 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <p className="font-semibold text-amber-800 dark:text-amber-300">
+              Topic or Category Mismatch Detected
+            </p>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              {report.topicCompatibility.warningMessage}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 2. STICKY SEGMENTED WORKSPACE NAVIGATION DOCK */}
       <div
@@ -740,6 +801,15 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             tabIndex={0}
             className="space-y-8 animate-in fade-in duration-200 outline-none"
           >
+            {/* Quick Side-by-Side Diff Strip */}
+            {targetAudit && (
+              <QuickComparisonStrip
+                targetAudit={targetAudit}
+                competitorAudit={bestCompetitor}
+                onOpenMatrix={validResults.length >= 2 ? () => handleTabSwitch('matrix') : undefined}
+              />
+            )}
+
             {/* Executive Verdict Header Card */}
             <div id="decision-hero-section">
               <SerpHeroHeader

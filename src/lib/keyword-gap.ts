@@ -1,5 +1,6 @@
 import { SinglePageAudit, KeywordGapAnalysis, KeywordGapItem, KeywordItem } from '@/types/seo';
 import { STOP_WORDS } from './stopwords';
+import { extractBrandTokens, isNoiseOrBrandPhrase } from './content-noise-filter';
 
 /**
  * Calculates Keyword Gap and Topic Overlap analysis across 2 to 5 competitor URLs.
@@ -23,6 +24,7 @@ export function analyzeKeywordGaps(
 
   const urls = validAudits.map((a) => a.url);
   const primaryTargetUrl = targetUrl || urls[0];
+  const brandTokens = extractBrandTokens(validAudits);
 
   // Map to hold aggregated keyword metrics across all URLs
   const gapMap = new Map<
@@ -59,6 +61,9 @@ export function analyzeKeywordGaps(
         if (tokens.every((t) => /^\d+$/.test(t))) return;
       }
 
+      // Filter out extracted domain/brand tokens and UI/legal boilerplate phrases
+      if (isNoiseOrBrandPhrase(key, brandTokens)) return;
+
       if (!gapMap.has(key)) {
         const presenceMap: { [url: string]: { count: number; density: number } } = {};
         urls.forEach((u) => {
@@ -86,13 +91,13 @@ export function analyzeKeywordGaps(
   const commonCoreKeywords: KeywordGapItem[] = [];
   const keywordGaps: KeywordGapItem[] = [];
   const yourPageMissingGaps: KeywordGapItem[] = [];
+  const totalCompetitors = urls.filter((u) => u !== primaryTargetUrl).length;
 
   gapMap.forEach((entry) => {
     const missingInUrls: string[] = [];
     let presentCount = 0;
     let maxDensity = 0;
     let competitorTotalDensity = 0;
-    let competitorCount = 0;
     let topCompetitorUrl = urls[0];
 
     urls.forEach((u) => {
@@ -105,7 +110,6 @@ export function analyzeKeywordGaps(
         }
         if (u !== primaryTargetUrl) {
           competitorTotalDensity += data.density;
-          competitorCount++;
         }
       } else {
         missingInUrls.push(u);
@@ -128,7 +132,7 @@ export function analyzeKeywordGaps(
         : 0.12;
 
     const isTargetPageMissing = targetPageDensity === 0 && maxDensity >= gapThreshold;
-    const avgCompetitorDensity = competitorCount > 0 ? competitorTotalDensity / competitorCount : 0;
+    const avgCompetitorDensity = totalCompetitors > 0 ? competitorTotalDensity / totalCompetitors : 0;
     const isTargetPageUnderOptimized =
       targetPageDensity > 0 &&
       avgCompetitorDensity >= targetPageDensity * 1.5 &&

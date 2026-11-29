@@ -739,6 +739,7 @@ function AuditWorkspaceClient() {
             initialOpenDiff={searchParams.get('openDiff') === 'true'}
             onStartNewAudit={handleClearAndNew}
             onEditUrls={() => setIsEditDockOpen((prev) => !prev)}
+            onReRunAudit={() => runAudit(urls, targetKeyword)}
           />
         ) : (
           /* Empty State: Clean, Immediate Audit Form */
