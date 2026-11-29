@@ -400,14 +400,25 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
   };
 
   // 4. Raw Link Extraction
-  const rawLinks: { href: string; text: string; isExternal: boolean; isNofollow: boolean }[] = [];
+  const rawLinks: {
+    href: string;
+    text: string;
+    isExternal: boolean;
+    isNofollow: boolean;
+    isSponsored?: boolean;
+    isUgc?: boolean;
+    rel?: string;
+  }[] = [];
   const baseUrlObj = new URL(formattedUrl);
 
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href')?.trim() || '';
     const text = $(el).text().replace(/\s+/g, ' ').trim();
-    const rel = $(el).attr('rel') || '';
-    const isNofollow = rel.includes('nofollow');
+    const relRaw = ($(el).attr('rel') || '').toLowerCase().trim();
+    const relTokens = relRaw.split(/\s+/).filter(Boolean);
+    const isNofollow = relTokens.includes('nofollow');
+    const isSponsored = relTokens.includes('sponsored');
+    const isUgc = relTokens.includes('ugc');
 
     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
 
@@ -427,6 +438,9 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
       text,
       isExternal,
       isNofollow,
+      isSponsored,
+      isUgc,
+      rel: relRaw || undefined,
     });
   });
 

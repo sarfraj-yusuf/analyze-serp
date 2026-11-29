@@ -4,6 +4,8 @@
  * keyword frequency detection, placement auditing, and 0-100% Content Score.
  */
 
+import { countSyllables } from './readability';
+
 export interface ScratchpadKeyword {
   phrase: string;
   minCount: number;
@@ -55,20 +57,6 @@ export interface ScratchpadAnalysisResult {
   keywords: ScratchpadKeyword[];
   headings: ScratchpadHeading[];
   scoreBreakdown: ContentScoreBreakdown;
-}
-
-/**
- * Approximate syllable count for a word (used for Flesch Reading Ease).
- */
-function countSyllables(word: string): number {
-  const clean = word.toLowerCase().replace(/[^a-z]/g, '');
-  if (!clean) return 0;
-  if (clean.length <= 3) return 1;
-
-  // Remove common trailing silent e's
-  const processed = clean.replace(/(?:[^laeiouy]|ed|es|e)$/, '');
-  const syllables = processed.match(/[aeiouy]{1,2}/g);
-  return Math.max(1, syllables ? syllables.length : 1);
 }
 
 /**
@@ -176,9 +164,14 @@ export function analyzeScratchpad(params: {
 }): ScratchpadAnalysisResult {
   const { title = '', body = '', targetKeyword = '', gapKeywords = [], targetWordCount = 1200 } = params;
 
-  // Clean raw body to pure words
+  // Clean raw body to pure words (strip markdown formatting tokens)
   const fullText = `${title}\n\n${body}`;
-  const rawWords = body.trim() ? body.trim().split(/\s+/).filter(Boolean) : [];
+  const plainBody = body
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^[-*]\s+/gm, '')
+    .replace(/^\d+\.\s+/gm, '')
+    .replace(/[*_`~]/g, '');
+  const rawWords = plainBody.trim() ? plainBody.trim().split(/\s+/).filter(Boolean) : [];
   const wordCount = rawWords.length;
   const characterCount = body.length;
   const characterCountNoSpaces = body.replace(/\s+/g, '').length;
@@ -227,7 +220,7 @@ export function analyzeScratchpad(params: {
   const inTitle = normTarget.length > 0 && countKeywordOccurrences(title, normTarget) > 0;
   const inH1 =
     normTarget.length > 0 &&
-    headings.some((h) => h.level === 'h1' && countKeywordOccurrences(h.text, normTarget) > 0);
+    (inTitle || headings.some((h) => h.level === 'h1' && countKeywordOccurrences(h.text, normTarget) > 0));
   const inFirst100 = normTarget.length > 0 && countKeywordOccurrences(first100Words, normTarget) > 0;
   const inH2 =
     normTarget.length > 0 &&
@@ -340,7 +333,7 @@ export function analyzeScratchpad(params: {
   else if (h2Count === 1) structureScore += 3;
 
   if (h3Count >= 1 || h2Count >= 4) structureScore += 3;
-  if (headings.some((h) => h.level === 'h1')) structureScore += 2;
+  if (title.trim().length > 0 || headings.some((h) => h.level === 'h1')) structureScore += 2;
 
   // E. Readability & Sentence Flow (10 points)
   let readabilityScore = 0;

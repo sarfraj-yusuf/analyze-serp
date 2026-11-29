@@ -26,11 +26,11 @@ import {
 import Link from 'next/link';
 
 export default function ReadabilityPage() {
+  const SAMPLE_DRAFT = `On-page SEO is the practice of optimizing web page content for search engines and users. Common on-page SEO practices include optimizing title tags, content, internal links and URLs. Content writers should aim for plain, accessible language to increase user engagement and lower bounce rates.`;
+
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [isSimplifyModalOpen, setIsSimplifyModalOpen] = useState(false);
-  const [inputText, setInputText] = useState(
-    `On-page SEO is the practice of optimizing web page content for search engines and users. Common on-page SEO practices include optimizing title tags, content, internal links and URLs. Content writers should aim for plain, accessible language to increase user engagement and lower bounce rates.`
-  );
+  const [inputText, setInputText] = useState(SAMPLE_DRAFT);
 
   const [metrics, setMetrics] = useState<ReadabilityMetrics>(calculateReadability(inputText));
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -46,19 +46,19 @@ export default function ReadabilityPage() {
 
   const steps = [
     {
-      title: '01. Paste Article Draft or Text Snippet',
+      title: '01. Paste Article Draft or Copy',
       description:
-        'Paste your blog article draft, marketing copy, or text snippet directly into the live interactive text editor.',
+        'Paste your blog draft, landing page copy, or article into the editor to see live word count, reading time, and sentence count.',
     },
     {
-      title: '02. Real-Time Syllable & Sentence Analysis',
+      title: '02. Spot Long Sentences & Passive Voice',
       description:
-        'Our algorithm automatically calculates average words per sentence, syllable distribution, and Flesch Reading Ease scores as you type.',
+        'Instantly calculate Flesch Reading Ease, Flesch-Kincaid Grade Level, passive voice percentage, and 3+ syllable complex words.',
     },
     {
-      title: '03. Optimize Grade Level for Google Helpful Content',
+      title: '03. Simplify for Readers & Helpful Content',
       description:
-        'Adjust sentence lengths and replace complex multi-syllable jargon to reach the optimal 7th–8th Grade level for web readers.',
+        'Shorten flagged 18+ word sentences and replace complex jargon to hit the optimal 7th–8th grade level for web audiences.',
     },
   ];
 
@@ -84,25 +84,16 @@ export default function ReadabilityPage() {
         'Passive voice makes sentences longer and less direct. Active voice communicates ideas clearly and keeps readers engaged, reducing bounce rates on mobile devices.',
     },
     {
+      question: 'How can I improve a low readability score quickly?',
+      answer:
+        'Split long sentences over 18 words into two shorter sentences, replace 3+ syllable jargon with plain words, and convert passive voice sentences into active voice.',
+    },
+    {
       question: 'Does Google use readability as a direct search ranking factor?',
       answer:
         'Google does not use Flesch scores directly as a binary ranking factor, but readability directly impacts user engagement signals (dwell time, scroll depth, bounce rate), which influence Google\'s Helpful Content System algorithms.',
     },
   ];
-
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
@@ -112,12 +103,6 @@ export default function ReadabilityPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -142,25 +127,44 @@ export default function ReadabilityPage() {
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.025em]">
-            Readability Score &amp; Tone Analyzer
+            Free Readability Checker &amp; Flesch-Kincaid Calculator
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Calculate Flesch Reading Ease (0–100), Flesch-Kincaid Grade Level, and sentence complexity in real time to satisfy Google Helpful Content readability guidelines.
+            Check Flesch Reading Ease (0–100), Flesch-Kincaid Grade Level, passive voice, long sentences, and reading time in real time to write clearer, helpful content.
           </p>
         </header>
 
         {/* Layer 1: Text Input Editor & Live Results */}
         <section aria-label="Live Article Text Editor Input" className="max-w-4xl mx-auto space-y-6">
           <div className="glass-panel hero-input-dock p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-4">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
               <span className="flex items-center gap-2">
                 <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Live Article Draft / Copy Editor</span>
               </span>
-              <span className="text-slate-500 dark:text-gray-400 font-mono text-[11px]">
-                {metrics.totalSentences} sentences · {metrics.avgSentenceLength} avg words/sent
-              </span>
+
+              <div className="flex items-center gap-3">
+                <span className="text-slate-500 dark:text-gray-400 font-mono text-[11px] font-normal">
+                  {metrics.totalWords ?? 0} words · {metrics.readingTimeMinutes ?? 0} min read · {metrics.totalSentences} sentences
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleApplySimplifiedText(SAMPLE_DRAFT)}
+                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    Sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplySimplifiedText('')}
+                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
             </div>
 
             <textarea
@@ -193,7 +197,11 @@ export default function ReadabilityPage() {
           </div>
 
           <div className="animate-in fade-in duration-200">
-            <ReadabilityCard readability={metrics} />
+            <ReadabilityCard
+              readability={metrics}
+              sampleText={inputText}
+              onApplyText={handleApplySimplifiedText}
+            />
           </div>
         </section>
 
@@ -247,7 +255,7 @@ export default function ReadabilityPage() {
                   <strong>SEO Copywriters:</strong> Align content with Google Helpful Content guidelines
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
-                  <strong>Marketing Teams:</strong> Simplify sales landing copy to lift conversions +14%
+                  <strong>Marketing Teams:</strong> Simplify landing page copy for clarity and lower bounce rates
                 </span>
               </div>
             </div>

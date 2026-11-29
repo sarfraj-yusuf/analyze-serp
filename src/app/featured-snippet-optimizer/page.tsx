@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { AuthModal } from '@/components/AuthModal';
+import { CompactToolDock } from '@/components/CompactToolDock';
 import {
   Award,
   Sparkles,
@@ -183,7 +184,15 @@ export default function FeaturedSnippetOptimizerPage() {
     const input = { query, format, heading, paragraphText, listItems, tableData };
     if (exportMode === 'html') return generateSnippetHtml(input);
     if (exportMode === 'markdown') return generateSnippetMarkdown(input);
-    return `${heading}\n\n${format === 'PARAGRAPH' ? paragraphText : format === 'TABLE' ? tableData.rows.map((r) => r.join(' | ')).join('\n') : listItems.join('\n')}`;
+    const cleanHeading = heading.trim().replace(/^#+\s*/, '');
+    const cleanList = listItems.map((item) => item.replace(/\*\*([^*]+)\*\*/g, '$1'));
+    return `${cleanHeading}\n\n${
+      format === 'PARAGRAPH'
+        ? paragraphText
+        : format === 'TABLE'
+        ? tableData.rows.map((r) => r.join(' | ')).join('\n')
+        : cleanList.join('\n')
+    }`;
   }, [exportMode, query, format, heading, paragraphText, listItems, tableData]);
 
   // List helpers
@@ -264,19 +273,6 @@ export default function FeaturedSnippetOptimizerPage() {
     },
   ];
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
-
   const gradeBadgeClasses =
     readiness.grade === 'EXCELLENT'
       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
@@ -289,12 +285,6 @@ export default function FeaturedSnippetOptimizerPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] selection:bg-emerald-500 selection:text-black transition-colors duration-200">
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
-
-      {/* FAQPage JSON-LD Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Breadcrumb & Navigation */}
@@ -317,8 +307,8 @@ export default function FeaturedSnippetOptimizerPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.03em] leading-tight">
-            Featured Snippet Optimizer <br />
-            <span className="text-slate-500 dark:text-slate-400 font-semibold">&amp; Position 0 Snippet Bait</span>
+            Google Featured Snippet Optimizer <br />
+            <span className="text-slate-500 dark:text-slate-400 font-semibold">&amp; Position 0 Generator</span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
@@ -362,7 +352,9 @@ export default function FeaturedSnippetOptimizerPage() {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Target Search Query
                   </label>
-                  <span className="text-[11px] font-mono text-slate-400">Google Intent Match: 92%</span>
+                  <span className="text-[11px] font-mono text-slate-400">
+                    Google Intent Match: {Math.round(classification.confidence * 100)}%
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -381,6 +373,30 @@ export default function FeaturedSnippetOptimizerPage() {
                     <Sparkles className={`w-3.5 h-3.5 ${isGeneratingAi ? 'animate-spin' : ''}`} />
                     <span>{isGeneratingAi ? 'Drafting...' : 'AI Draft'}</span>
                   </button>
+                </div>
+
+                {/* Quick Query Format Presets */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mr-1">Try preset:</span>
+                  {[
+                    { label: 'Definition', q: 'what is competitor seo analysis', fmt: 'PARAGRAPH' as SnippetFormat, h: 'What is Competitor SEO Analysis?' },
+                    { label: 'How-To Steps', q: 'how to win featured snippets', fmt: 'NUMBERED_LIST' as SnippetFormat, h: 'How to Win Google Featured Snippets' },
+                    { label: 'Best List', q: 'best on page seo checklist', fmt: 'BULLETED_LIST' as SnippetFormat, h: 'Best On-Page SEO Checklist Items' },
+                    { label: 'Comparison Table', q: 'ahrefs vs semrush pricing', fmt: 'TABLE' as SnippetFormat, h: 'SEO Tool Pricing Comparison' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setQuery(preset.q);
+                        setHeading(preset.h);
+                        handleSelectFormat(preset.fmt);
+                      }}
+                      className="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08] transition-colors cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
@@ -1110,6 +1126,9 @@ export default function FeaturedSnippetOptimizerPage() {
             })}
           </div>
         </section>
+
+        {/* Complementary SEO Tools Dock */}
+        <CompactToolDock currentTool="featured-snippet-optimizer" />
       </main>
 
       <Footer />

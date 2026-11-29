@@ -33,19 +33,19 @@ export default function SerpSnippetPreviewPage() {
 
   const steps = [
     {
-      title: '01. Input Title Tag & Meta Description',
+      title: '01. Fetch Live URL or Enter Meta Tags',
       description:
-        'Type or paste your proposed title tag, meta description, and destination URL into the interactive input panel above.',
+        'Paste any live page URL and click Fetch Meta to load existing title, description, and OG image tags—or type your own metadata directly.',
     },
     {
-      title: '02. Monitor Real-Time Pixel Meters',
+      title: '02. Check Real Pixel Width & Keywords',
       description:
-        'Watch our title tag pixel counter enforce the 600px desktop limit and our meta description length checker ensure you stay under 960px (~155 chars).',
+        'Monitor real-time canvas pixel meters (600px desktop / 580px mobile title, 920px description) and bold-highlight your target keyword.',
     },
     {
-      title: '03. Preview Search & Social Cards',
+      title: '03. Preview Cards & Copy HTML Tags',
       description:
-        'Switch seamlessly between Google Desktop SERP, Mobile SERP, Facebook, and Twitter/X Open Graph preview cards before publishing.',
+        'Switch between Google Desktop, Mobile, Facebook OG, and Twitter/X cards, then click Copy HTML to export ready-to-paste meta tags.',
     },
   ];
 
@@ -53,52 +53,32 @@ export default function SerpSnippetPreviewPage() {
     {
       question: 'What is a Google SERP snippet preview tool?',
       answer:
-        'A Google SERP snippet preview tool is an interactive search engine simulator that enables webmasters, SEO copywriters, and content creators to test how title tags, meta descriptions, and page URLs will appear on Google Desktop and Mobile search results pages before publishing content live.',
+        'A Google SERP snippet preview tool (or Google SERP simulator) lets you test how your title tag, meta description, and URL breadcrumb will look on Google Desktop and Mobile search results before publishing.',
     },
     {
-      question: 'What is the exact title tag length limit in pixels for Google?',
+      question: 'What is the exact title tag pixel width limit for Google?',
       answer:
-        'Google limits title tag display width to 600 pixels on Desktop search results (approximately 55 to 60 characters) and around 580 pixels on Mobile devices. Titles exceeding this pixel width are truncated with an ellipsis (...).',
+        'Google limits title tag display width to 600 pixels on Desktop search results and around 580 pixels on Mobile devices. Titles exceeding this pixel width are truncated with an ellipsis (...).',
+    },
+    {
+      question: 'Can I fetch and preview meta tags from a live URL?',
+      answer:
+        'Yes. Paste any live page URL into the Target Page URL field and click Fetch Meta to automatically load its current title tag, meta description, and Open Graph image for editing.',
     },
     {
       question: 'Why does Google rewrite meta descriptions and title tags?',
       answer:
-        'According to search data studies, Google dynamically rewrites meta descriptions roughly 60% to 70% of the time when it determines that custom metadata does not adequately match the user search query or when the metadata is thin, repetitive, or missing.',
-    },
-    {
-      question: 'What is the difference between Google Desktop and Mobile search previews?',
-      answer:
-        'Google Desktop SERP displays title tags up to 600px width with two-line meta descriptions up to 960px (~155–160 chars). Mobile SERP renders larger favicon icons, full-width domain breadcrumbs, and tighter 580px title limits.',
+        'Google may dynamically rewrite meta descriptions or titles when custom metadata does not match the search query, is truncated, or is missing/repetitive.',
     },
     {
       question: 'Do meta descriptions directly impact Google search rankings?',
       answer:
-        'Meta descriptions are not a direct Google algorithmic ranking factor. However, a compelling, keyword-rich meta description significantly improves organic Click-Through Rate (CTR), which drives more traffic and positive user engagement signals.',
+        'Meta descriptions are not a direct ranking factor, but a clear, keyword-relevant snippet improves organic Click-Through Rate (CTR) and prevents awkward mid-sentence truncation.',
     },
   ];
 
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -127,7 +107,7 @@ export default function SerpSnippetPreviewPage() {
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Test title tag pixel width (600px desktop / 580px mobile), meta description length, and Open Graph social preview cards in real time to prevent truncation and maximize organic CTR.
+            Fetch meta tags from any live URL, measure exact title (600px desktop / 580px mobile) and meta description (920px) pixel widths, and preview Google &amp; Open Graph cards before publishing.
           </p>
         </header>
 
@@ -244,7 +224,7 @@ export default function SerpSnippetPreviewPage() {
                     </div>
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Meta Description Width:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">~960px (~155 chars)</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">~920px (~160 chars)</span>
                     </div>
                   </div>
                 </div>

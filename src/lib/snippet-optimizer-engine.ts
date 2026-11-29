@@ -147,13 +147,21 @@ export function countWords(text: string): number {
 export function calculateSnippetReadiness(input: SnippetInput): SnippetReadinessReport {
   const { query, format, heading, paragraphText = '', listItems = [], tableData } = input;
   const classification = classifySnippetIntent(query);
-  const detectedFluff = detectFluffPhrases(paragraphText + ' ' + listItems.join(' '));
+
+  const activeTextForFluff =
+    format === 'PARAGRAPH'
+      ? paragraphText
+      : format === 'TABLE'
+      ? `${(tableData?.headers || []).join(' ')} ${(tableData?.rows || []).flat().join(' ')}`
+      : listItems.join(' ');
+
+  const detectedFluff = detectFluffPhrases(activeTextForFluff);
   const checks: SnippetRuleCheck[] = [];
   const feedback: string[] = [];
 
   let totalScore = 0;
   const qLower = query.trim().toLowerCase();
-  const hLower = heading.trim().toLowerCase();
+  const hLower = heading.trim().replace(/^#+\s*/, '').toLowerCase();
 
   // --- Rule 1: Preceding Question Heading (H2 / H3) (Max 20 pts) ---
   if (!heading.trim()) {
@@ -416,38 +424,73 @@ export function calculateSnippetReadiness(input: SnippetInput): SnippetReadiness
   }
 
   // --- Rule 6: Concise Syntax & Punctuation (Max 10 pts) ---
-  const textBlob = paragraphText + ' ' + listItems.join(' ');
-  const sentenceCount = textBlob.split(/[.!?]+/).filter((s) => s.trim().length > 0).length || 1;
-  const avgWordsPerSentence = wordCount / sentenceCount;
+  if (format === 'TABLE') {
+    const allCells = (tableData?.rows || []).flat().filter((c) => c.trim().length > 0);
+    const avgWordsPerCell = allCells.length > 0 ? countWords(allCells.join(' ')) / allCells.length : 0;
 
-  if (avgWordsPerSentence <= 20 && wordCount > 0) {
-    checks.push({
-      id: 'sentence-conciseness',
-      label: 'Sentence Syntax & Reading Rhythm',
-      description: `Crisp sentence length (avg ${Math.round(avgWordsPerSentence)} words/sentence), optimal for 7th–8th grade readability.`,
-      status: 'pass',
-      score: 10,
-      maxScore: 10,
-    });
-  } else if (wordCount === 0) {
-    checks.push({
-      id: 'sentence-conciseness',
-      label: 'Sentence Syntax & Reading Rhythm',
-      description: 'No text entered yet.',
-      status: 'fail',
-      score: 0,
-      maxScore: 10,
-    });
+    if (allCells.length === 0) {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Table Cell Conciseness',
+        description: 'No table cell data entered yet.',
+        status: 'fail',
+        score: 0,
+        maxScore: 10,
+      });
+    } else if (avgWordsPerCell <= 8) {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Table Cell Conciseness',
+        description: `Scannable table cells (avg ${avgWordsPerCell.toFixed(1)} words/cell), ideal for mobile SERP cards.`,
+        status: 'pass',
+        score: 10,
+        maxScore: 10,
+      });
+    } else {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Table Cell Conciseness',
+        description: `Table cells are wordy (avg ${avgWordsPerCell.toFixed(1)} words/cell). Keep cells under 8 words.`,
+        status: 'warn',
+        score: 6,
+        maxScore: 10,
+      });
+      feedback.push('Shorten table cell values to concise phrases (under 8 words per cell) for clean SERP rendering.');
+    }
   } else {
-    checks.push({
-      id: 'sentence-conciseness',
-      label: 'Sentence Syntax & Reading Rhythm',
-      description: `Sentences are relatively long (avg ${Math.round(avgWordsPerSentence)} words/sentence). Split compound sentences.`,
-      status: 'warn',
-      score: 6,
-      maxScore: 10,
-    });
-    feedback.push('Keep sentences under 18 words to ensure clear, punchy snippet parsing.');
+    const textBlob = format === 'PARAGRAPH' ? paragraphText : listItems.join('. ');
+    const sentenceCount = textBlob.split(/[.!?]+/).filter((s) => s.trim().length > 0).length || 1;
+    const avgWordsPerSentence = wordCount / sentenceCount;
+
+    if (wordCount === 0) {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Sentence Syntax & Reading Rhythm',
+        description: 'No text entered yet.',
+        status: 'fail',
+        score: 0,
+        maxScore: 10,
+      });
+    } else if (avgWordsPerSentence <= 20) {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Sentence Syntax & Reading Rhythm',
+        description: `Crisp sentence length (avg ${Math.round(avgWordsPerSentence)} words/sentence), optimal for 7th–8th grade readability.`,
+        status: 'pass',
+        score: 10,
+        maxScore: 10,
+      });
+    } else {
+      checks.push({
+        id: 'sentence-conciseness',
+        label: 'Sentence Syntax & Reading Rhythm',
+        description: `Sentences are relatively long (avg ${Math.round(avgWordsPerSentence)} words/sentence). Split compound sentences.`,
+        status: 'warn',
+        score: 6,
+        maxScore: 10,
+      });
+      feedback.push('Keep sentences under 18 words to ensure clear, punchy snippet parsing.');
+    }
   }
 
   // Calculate total score
@@ -476,7 +519,7 @@ export function calculateSnippetReadiness(input: SnippetInput): SnippetReadiness
  */
 export function generateSnippetHtml(input: SnippetInput): string {
   const { heading, format, paragraphText = '', listItems = [], tableData } = input;
-  const cleanHeading = heading.trim() || 'Frequently Asked Question';
+  const cleanHeading = heading.trim().replace(/^#+\s*/, '') || 'Frequently Asked Question';
 
   let bodyHtml = '';
 
@@ -516,7 +559,7 @@ export function generateSnippetHtml(input: SnippetInput): string {
  */
 export function generateSnippetMarkdown(input: SnippetInput): string {
   const { heading, format, paragraphText = '', listItems = [], tableData } = input;
-  const cleanHeading = heading.trim() || 'Frequently Asked Question';
+  const cleanHeading = heading.trim().replace(/^#+\s*/, '') || 'Frequently Asked Question';
 
   let bodyMd = '';
 

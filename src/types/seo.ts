@@ -41,6 +41,9 @@ export interface LinkItem {
   text: string;
   isExternal: boolean;
   isNofollow: boolean;
+  isSponsored?: boolean;
+  isUgc?: boolean;
+  rel?: string;
   anchorCategory: AnchorCategory;
   isAffiliate: boolean;
   affiliateNetwork?: string | null;
@@ -51,6 +54,8 @@ export interface LinkAudit {
   internalCount: number;
   externalCount: number;
   nofollowCount: number;
+  sponsoredCount?: number;
+  untaggedAffiliateCount?: number;
   affiliateCount: number;
   anchorBreakdown: {
     keywordRichCount: number;
@@ -89,6 +94,16 @@ export interface ReadabilityMetrics {
   avgSyllablesPerWord: number;
   complexWordsCount: number;
   complexWordsPercentage: number;
+  totalWords?: number;
+  readingTimeMinutes?: number;
+  passiveVoiceCount?: number;
+  passiveVoicePercentage?: number;
+  hardSentences?: {
+    text: string;
+    wordCount: number;
+    level: 'hard' | 'very-hard';
+  }[];
+  complexWordsSample?: string[];
 }
 
 export interface TechnicalAudit {

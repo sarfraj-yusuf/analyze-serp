@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ContentScratchpadModal } from '@/components/ContentScratchpadModal';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
-import { AuthModal } from '@/components/AuthModal';
+import { CompactToolDock } from '@/components/CompactToolDock';
 import {
   FileText,
   Key,
@@ -32,6 +32,7 @@ import {
   SlidersHorizontal,
   Maximize2,
   Share2,
+  X,
 } from 'lucide-react';
 import {
   analyzeScratchpad,
@@ -99,11 +100,18 @@ const FAQS = [
   },
 ];
 
+const SCRATCHPAD_STORAGE_KEY = 'analyzeserp_scratchpad_draft';
+
 export default function ContentScratchpadPage() {
   const [title, setTitle] = useState(SAMPLE_INITIAL_TITLE);
   const [body, setBody] = useState(SAMPLE_INITIAL_BODY);
   const [focusKeyword, setFocusKeyword] = useState('technical seo audit');
   const [targetWordCount, setTargetWordCount] = useState(1000);
+  const [gapKeywords, setGapKeywords] = useState<Array<{ phrase: string; targetMin?: number; targetMax?: number }>>(
+    DEFAULT_GAP_KEYWORDS
+  );
+  const [newKeywordInput, setNewKeywordInput] = useState('');
+  const [hasHydratedDraft, setHasHydratedDraft] = useState(false);
   const [keywordFilter, setKeywordFilter] = useState<'all' | 'missing' | 'optimal' | 'over'>('all');
   const [activeRightTab, setActiveRightTab] = useState<'keywords' | 'headings'>('keywords');
   const [isScoreDetailsOpen, setIsScoreDetailsOpen] = useState(false);
@@ -115,16 +123,78 @@ export default function ContentScratchpadPage() {
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Restore draft from localStorage on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = localStorage.getItem(SCRATCHPAD_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (typeof saved.title === 'string') setTitle(saved.title);
+        if (typeof saved.body === 'string') setBody(saved.body);
+        if (typeof saved.focusKeyword === 'string') setFocusKeyword(saved.focusKeyword);
+        if (typeof saved.targetWordCount === 'number') setTargetWordCount(saved.targetWordCount);
+        if (Array.isArray(saved.gapKeywords)) setGapKeywords(saved.gapKeywords);
+      }
+    } catch {
+      // Ignore corrupted localStorage
+    } finally {
+      setHasHydratedDraft(true);
+    }
+  }, []);
+
+  // Auto-save draft to localStorage
+  useEffect(() => {
+    if (!hasHydratedDraft || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(
+        SCRATCHPAD_STORAGE_KEY,
+        JSON.stringify({ title, body, focusKeyword, targetWordCount, gapKeywords })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [hasHydratedDraft, title, body, focusKeyword, targetWordCount, gapKeywords]);
+
+  const handleAddKeyword = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = newKeywordInput.trim().toLowerCase();
+    if (!cleaned) return;
+    if (gapKeywords.some((k) => k.phrase.toLowerCase() === cleaned)) {
+      setNewKeywordInput('');
+      return;
+    }
+    setGapKeywords((prev) => [{ phrase: cleaned, targetMin: 1, targetMax: 4 }, ...prev]);
+    setNewKeywordInput('');
+  };
+
+  const handleRemoveKeyword = (phrase: string) => {
+    setGapKeywords((prev) => prev.filter((k) => k.phrase.toLowerCase() !== phrase.toLowerCase()));
+  };
+
+  const handleClearDraft = () => {
+    setTitle('');
+    setBody('');
+  };
+
+  const handleLoadSample = () => {
+    setTitle(SAMPLE_INITIAL_TITLE);
+    setBody(SAMPLE_INITIAL_BODY);
+    setFocusKeyword('technical seo audit');
+    setTargetWordCount(1000);
+    setGapKeywords(DEFAULT_GAP_KEYWORDS);
+  };
+
   // Synchronous keystroke analysis
   const analysis: ScratchpadAnalysisResult = useMemo(() => {
     return analyzeScratchpad({
       title,
       body,
       targetKeyword: focusKeyword,
-      gapKeywords: DEFAULT_GAP_KEYWORDS,
+      gapKeywords,
       targetWordCount,
     });
-  }, [title, body, focusKeyword, targetWordCount]);
+  }, [title, body, focusKeyword, gapKeywords, targetWordCount]);
 
   const filteredKeywords = useMemo(() => {
     if (keywordFilter === 'all') return analysis.keywords;
@@ -201,25 +271,8 @@ export default function ContentScratchpadPage() {
     slate: '#64748b',
   }[analysis.scoreBreakdown.ratingColor];
 
-  const jsonLdFaq = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQS.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.a,
-      },
-    })),
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
-      />
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-12">
@@ -243,13 +296,13 @@ export default function ContentScratchpadPage() {
         <section className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <FileText className="w-3.5 h-3.5" />
-            <span>SurferSEO & Yoast Alternative • 100% In-Memory & Free</span>
+            <span>Free SurferSEO &amp; Yoast Alternative &bull; 100% Browser-Based</span>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight text-balance">
-            Real-Time Live SEO Content Scratchpad & Content Score Studio
+            Free SEO Content Editor &amp; Live Writing Assistant
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed text-balance">
-            Write or paste your article draft, benchmark word count against top-ranking SERP competitors, and watch your <strong>0–100% Content Score</strong> and missing keyword checklist update live on every keystroke.
+            Write or paste your article draft, track focus and custom keywords, and watch your <strong>0–100% Content Score</strong>, placement checks, and readability update live—with automatic browser draft saving.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -310,7 +363,23 @@ export default function ContentScratchpadPage() {
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLoadSample}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                title="Load sample SEO article"
+              >
+                Sample
+              </button>
+              <button
+                type="button"
+                onClick={handleClearDraft}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                title="Clear draft"
+              >
+                Clear
+              </button>
               <button
                 onClick={handleCopyMarkdown}
                 className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-white/10 transition-colors"
@@ -517,7 +586,34 @@ export default function ContentScratchpadPage() {
                     >
                       Optimal ({optimalKeywordsCount})
                     </button>
+                    {gapKeywords.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setGapKeywords([])}
+                        className="ml-auto text-[10px] text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                        title="Remove all secondary keywords"
+                      >
+                        Clear All
+                      </button>
+                    )}
                   </div>
+
+                  {/* Add Custom Secondary Keyword */}
+                  <form onSubmit={handleAddKeyword} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={newKeywordInput}
+                      onChange={(e) => setNewKeywordInput(e.target.value)}
+                      placeholder="Add keyword to track..."
+                      className="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      Add
+                    </button>
+                  </form>
 
                   <div className="space-y-1.5">
                     {filteredKeywords.map((kw, i) => {
@@ -537,17 +633,28 @@ export default function ContentScratchpadPage() {
                           <span className="font-medium truncate text-slate-800 dark:text-slate-200">
                             {kw.phrase}
                           </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
                               {kw.currentCount}/{kw.minCount}–{kw.maxCount}
                             </span>
                             <button
+                              type="button"
                               onClick={() => insertAtCursor(` ${kw.phrase} `)}
-                              className="p-1 rounded text-slate-400 hover:text-emerald-500"
-                              title="Insert"
+                              className="p-1 rounded text-slate-400 hover:text-emerald-500 cursor-pointer"
+                              title="Insert into draft"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
+                            {!kw.isPrimary && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveKeyword(kw.phrase)}
+                                className="p-1 rounded text-slate-400 hover:text-rose-500 cursor-pointer"
+                                title="Remove keyword"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -602,10 +709,10 @@ export default function ContentScratchpadPage() {
                 1
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Set Target Keyword & Word Count
+                Set Focus Keyword, Custom Terms &amp; Word Count
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Specify your primary search query and target word count benchmark (synthesized from ranking competitor pages).
+                Enter your primary keyword, add custom secondary keywords to track, and set a target word count for your article.
               </p>
             </div>
 
@@ -614,10 +721,10 @@ export default function ContentScratchpadPage() {
                 2
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Write & Watch Keyword Checkboxes Turn Green
+                Write Live with Auto-Save &amp; Score Feedback
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                As you type, missing competitor gaps are detected on every keystroke. Watch the Content Score climb from 30 to 85+.
+                As you type, keyword placement, readability, and density update instantly while your draft auto-saves in your browser.
               </p>
             </div>
 
@@ -729,6 +836,9 @@ export default function ContentScratchpadPage() {
             })}
           </div>
         </section>
+
+        {/* Complementary SEO Tools Dock */}
+        <CompactToolDock currentTool="content-scratchpad" />
       </main>
 
       <Footer />
@@ -742,7 +852,7 @@ export default function ContentScratchpadPage() {
           initialContent={body}
           targetKeyword={focusKeyword}
           targetWordCount={targetWordCount}
-          competitorKeywords={DEFAULT_GAP_KEYWORDS}
+          competitorKeywords={gapKeywords}
           suggestedHeadings={DEFAULT_COMPETITOR_HEADINGS}
         />
       )}

@@ -8,11 +8,12 @@ export function detectAffiliateNetwork(href: string): { isAffiliate: boolean; ne
 
   const lowerHref = href.toLowerCase();
 
-  // 1. Amazon Associates
+  // 1. Amazon Associates (global TLDs + shorteners)
   if (
-    lowerHref.includes('amazon.com') && (lowerHref.includes('tag=') || lowerHref.includes('ascsubtag=')) ||
+    (/amazon\.(?:com|co\.uk|in|de|fr|es|it|ca|com\.au|co\.jp)/.test(lowerHref) &&
+      (lowerHref.includes('tag=') || lowerHref.includes('ascsubtag='))) ||
     lowerHref.includes('amzn.to') ||
-    lowerHref.includes('amazon.co.uk') && lowerHref.includes('tag=')
+    lowerHref.includes('amzn.in')
   ) {
     return { isAffiliate: true, network: 'Amazon Associates' };
   }
@@ -59,14 +60,36 @@ export function detectAffiliateNetwork(href: string): { isAffiliate: boolean; ne
     return { isAffiliate: true, network: 'Awin' };
   }
 
-  // 8. Generic Affiliate URL Parameters
+  // 8. SaaS & Creator Affiliate Networks
+  if (
+    lowerHref.includes('partnerstack.com') ||
+    lowerHref.includes('grsm.io') ||
+    lowerHref.includes('firstpromoter.com') ||
+    lowerHref.includes('getrewardful.com') ||
+    lowerHref.includes('tapfiliate.com')
+  ) {
+    return { isAffiliate: true, network: 'SaaS Partner Network' };
+  }
+
+  // 9. Generic Affiliate URL Parameters
   if (
     lowerHref.includes('aff=') ||
     lowerHref.includes('affiliate=') ||
     /[?&]ref=/.test(lowerHref) ||
+    /[?&]via=/.test(lowerHref) ||
     lowerHref.includes('utm_medium=affiliate')
   ) {
     return { isAffiliate: true, network: 'Generic Affiliate' };
+  }
+
+  // 10. Cloaked Internal/Redirect Affiliate Paths (e.g. /go/, /recommends/, /out/)
+  try {
+    const pathname = new URL(href, 'https://placeholder.local').pathname.toLowerCase();
+    if (/^\/(go|out|recommends|visit|aff|deal|refer)\/[^/]+/.test(pathname)) {
+      return { isAffiliate: true, network: 'Cloaked Affiliate' };
+    }
+  } catch {
+    // Ignore malformed paths
   }
 
   return { isAffiliate: false, network: null };
@@ -146,13 +169,23 @@ export function classifyAnchorText(anchorText: string, targetHref: string, sourc
  * Enhances raw link array into a full LinkAudit with anchor categorization and affiliate footprint detection
  */
 export function enhanceLinkAudit(
-  rawLinks: { href: string; text: string; isExternal: boolean; isNofollow: boolean }[],
+  rawLinks: {
+    href: string;
+    text: string;
+    isExternal: boolean;
+    isNofollow: boolean;
+    isSponsored?: boolean;
+    isUgc?: boolean;
+    rel?: string;
+  }[],
   sourceUrl: string
 ): LinkAudit {
   const totalLinks = rawLinks.length;
   let internalCount = 0;
   let externalCount = 0;
   let nofollowCount = 0;
+  let sponsoredCount = 0;
+  let untaggedAffiliateCount = 0;
   let affiliateCount = 0;
 
   let keywordRichCount = 0;
@@ -166,6 +199,7 @@ export function enhanceLinkAudit(
     else internalCount++;
 
     if (link.isNofollow) nofollowCount++;
+    if (link.isSponsored) sponsoredCount++;
 
     // Anchor Classification
     const anchorCategory = classifyAnchorText(link.text, link.href, sourceUrl);
@@ -177,6 +211,9 @@ export function enhanceLinkAudit(
     const { isAffiliate, network } = detectAffiliateNetwork(link.href);
     if (isAffiliate) {
       affiliateCount++;
+      if (!link.isSponsored && !link.isNofollow) {
+        untaggedAffiliateCount++;
+      }
       if (network) networksSet.add(network);
     }
 
@@ -193,6 +230,8 @@ export function enhanceLinkAudit(
     internalCount,
     externalCount,
     nofollowCount,
+    sponsoredCount,
+    untaggedAffiliateCount,
     affiliateCount,
     anchorBreakdown: {
       keywordRichCount,

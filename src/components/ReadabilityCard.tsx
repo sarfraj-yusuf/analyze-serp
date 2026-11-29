@@ -1,6 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ReadabilityMetrics } from '@/types/seo';
-import { BookOpen, Award, AlignLeft, Hash, Percent, Sparkles, MessageSquare } from 'lucide-react';
+import {
+  AlignLeft,
+  Hash,
+  Percent,
+  Sparkles,
+  MessageSquare,
+  AlertTriangle,
+  MicOff,
+  CheckCircle2,
+} from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 const AiSimplifyModal = dynamic(
@@ -11,11 +20,21 @@ const AiSimplifyModal = dynamic(
 interface ReadabilityCardProps {
   readability: ReadabilityMetrics;
   sampleText?: string;
+  onApplyText?: (simplifiedText: string) => void;
 }
 
-export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, sampleText = '' }) => {
+export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
+  readability,
+  sampleText = '',
+  onApplyText,
+}) => {
   const [isSimplifyModalOpen, setIsSimplifyModalOpen] = useState(false);
   const [customText, setCustomText] = useState(sampleText);
+
+  useEffect(() => {
+    setCustomText(sampleText);
+  }, [sampleText]);
+
   const {
     fleschReadingEase,
     fleschGradeLevel,
@@ -26,6 +45,10 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
     avgSyllablesPerWord,
     complexWordsCount,
     complexWordsPercentage,
+    passiveVoiceCount = 0,
+    passiveVoicePercentage = 0,
+    hardSentences = [],
+    complexWordsSample = [],
   } = readability;
 
   // Badge Color
@@ -37,6 +60,8 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
       : fleschReadingEase >= 40
       ? 'text-amber-600 dark:text-amber-400 border-amber-500/40 bg-amber-500/10'
       : 'text-purple-600 dark:text-purple-400 border-purple-500/40 bg-purple-500/10';
+
+  const hasActionableHighlights = hardSentences.length > 0 || complexWordsSample.length > 0;
 
   return (
     <div className="space-y-6">
@@ -56,7 +81,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
             </div>
             <h4 className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">Readability &amp; Tone Profile</h4>
             <p className="text-xs text-slate-500 dark:text-gray-400">
-              Evaluated via Flesch-Kincaid sentence length and syllable metrics.
+              Evaluated via Flesch-Kincaid sentence length, syllable metrics, and passive voice detection.
             </p>
           </div>
         </div>
@@ -75,12 +100,13 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
       </div>
 
       {/* Contextual AI Plain-English Rewriter Opportunity */}
-      {(fleschReadingEase < 65 || fleschGradeLevel > 10) && (
+      {(fleschReadingEase < 65 || fleschGradeLevel > 10 || passiveVoicePercentage > 20) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-950 dark:text-amber-200">
           <div className="flex items-start sm:items-center gap-2.5">
             <Sparkles className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>Readability Opportunity:</strong> Text is currently rated at <strong>{gradeLabel}</strong>. Simplifying sentences to 7th–8th grade increases comprehension and lowers dwell bounce rate.
+              <strong>Readability Opportunity:</strong> Text is currently rated at <strong>{gradeLabel}</strong>
+              {passiveVoicePercentage > 20 ? ` with ${passiveVoicePercentage}% passive voice` : ''}. Simplifying sentences to 7th–8th grade increases comprehension and lowers bounce rate.
             </span>
           </div>
 
@@ -97,13 +123,15 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
       )}
 
       {/* Detail Metrics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <AlignLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Sentence Length</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{avgSentenceLength} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">words/sent</span></div>
+          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {avgSentenceLength} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">words/sent</span>
+          </div>
         </div>
 
         <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
@@ -111,7 +139,9 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
             <Hash className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
             <span>Syllables per Word</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{avgSyllablesPerWord} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">avg</span></div>
+          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {avgSyllablesPerWord} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">avg</span>
+          </div>
         </div>
 
         <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
@@ -119,17 +149,100 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
             <Percent className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>Complex Words</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{complexWordsPercentage}% <span className="text-xs font-normal text-slate-500 dark:text-gray-400">({complexWordsCount})</span></div>
+          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {complexWordsPercentage}% <span className="text-xs font-normal text-slate-500 dark:text-gray-400">({complexWordsCount})</span>
+          </div>
         </div>
 
         <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
+            <MicOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+            <span>Passive Voice</span>
+          </div>
+          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {passiveVoicePercentage}% <span className="text-xs font-normal text-slate-500 dark:text-gray-400">({passiveVoiceCount})</span>
+          </div>
+        </div>
+
+        <div className="col-span-2 sm:col-span-1 bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+          <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <MessageSquare className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
             <span>Total Sentences</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{totalSentences} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">sentences</span></div>
+          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">
+            {totalSentences} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">sentences</span>
+          </div>
         </div>
       </div>
+
+      {/* Actionable Highlights: Long Sentences & Complex Words */}
+      {hasActionableHighlights && (
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 space-y-4 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              What to Simplify
+            </h5>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              Target: &lt; 18 words per sentence
+            </span>
+          </div>
+
+          {hardSentences.length > 0 ? (
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                <span>Long Sentences to Shorten ({hardSentences.length})</span>
+              </div>
+              <div className="space-y-2">
+                {hardSentences.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className={`p-3 rounded-xl border text-xs leading-relaxed flex flex-col sm:flex-row sm:items-start justify-between gap-2 ${
+                      item.level === 'very-hard'
+                        ? 'bg-rose-500/5 border-rose-500/25 text-slate-800 dark:text-slate-200'
+                        : 'bg-amber-500/5 border-amber-500/25 text-slate-800 dark:text-slate-200'
+                    }`}
+                  >
+                    <p className="line-clamp-3">{item.text}</p>
+                    <span
+                      className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold shrink-0 self-start ${
+                        item.level === 'very-hard'
+                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {item.wordCount} words
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>All sentences are concise (&lt; 18 words).</span>
+            </div>
+          )}
+
+          {complexWordsSample.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Complex Words (3+ Syllables)
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {complexWordsSample.map((word) => (
+                  <span
+                    key={word}
+                    className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
+                  >
+                    {word}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* AI Plain-English Simplify Modal */}
       {isSimplifyModalOpen && (
@@ -137,7 +250,10 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({ readability, s
           isOpen={isSimplifyModalOpen}
           onClose={() => setIsSimplifyModalOpen(false)}
           text={customText || 'Enter or paste complex website sentences here to simplify them for web searchers.'}
-          onApply={(simplified) => setCustomText(simplified)}
+          onApply={(simplified) => {
+            setCustomText(simplified);
+            onApplyText?.(simplified);
+          }}
         />
       )}
     </div>

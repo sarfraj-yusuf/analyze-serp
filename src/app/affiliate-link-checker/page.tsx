@@ -45,9 +45,9 @@ export default function AffiliateLinkCheckerPage() {
         'Paste any affiliate article, review post, or product comparison URL into the input bar above.',
     },
     {
-      title: '02. Extract DOM Link Footprints',
+      title: '02. Detect Affiliate & Cloaked Links',
       description:
-        'Our non-AI DOM parser extracts all internal links, external citations, commercial referral links, and anchor text types in real time.',
+        'Our DOM parser extracts all internal, external, and cloaked (/go/, /recommends/, /out/) affiliate links along with anchor text types.',
     },
     {
       title: '03. Audit rel="sponsored" Compliance',
@@ -84,25 +84,10 @@ export default function AffiliateLinkCheckerPage() {
     },
   ];
 
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
+  const runInspect = async (rawTarget: string) => {
+    let targetUrl = rawTarget.trim();
+    if (!targetUrl) return;
 
-  const handleInspectUrl = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!urlInput.trim()) return;
-
-    let targetUrl = urlInput.trim();
     if (!/^https?:\/\//i.test(targetUrl)) {
       targetUrl = `https://${targetUrl}`;
       setUrlInput(targetUrl);
@@ -118,16 +103,16 @@ export default function AffiliateLinkCheckerPage() {
         body: JSON.stringify({ urls: [targetUrl] }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error('Failed to fetch link footprint data');
+        throw new Error(data.error || 'Failed to fetch link footprint data.');
       }
 
-      const data = await res.json();
       if (data.results && data.results[0] && data.results[0].status === 'success') {
         setLinkAudit(data.results[0].linkAudit);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results[0]?.errorMessage || 'Failed to inspect link footprint');
+        throw new Error(data.results?.[0]?.errorMessage || 'Failed to inspect link footprint.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred while inspecting links.');
@@ -136,14 +121,19 @@ export default function AffiliateLinkCheckerPage() {
     }
   };
 
+  const handleInspectUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runInspect(urlInput);
+  };
+
+  const handleTrySample = async () => {
+    const sampleUrl = 'https://ahrefs.com/blog/seo-tools/';
+    setUrlInput(sampleUrl);
+    await runInspect(sampleUrl);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -172,7 +162,7 @@ export default function AffiliateLinkCheckerPage() {
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Audit outbound links for affiliate parameters (Amazon, ShareASale, CJ, Impact), verify rel=&quot;sponsored&quot; &amp; rel=&quot;nofollow&quot; compliance, and align with Google link spam guidelines.
+            Audit outbound and cloaked (/go/, /out/) affiliate links (Amazon, ShareASale, CJ, Impact), spot untagged links, and verify Google rel=&quot;sponsored&quot; &amp; rel=&quot;nofollow&quot; compliance.
           </p>
         </header>
 
@@ -211,9 +201,21 @@ export default function AffiliateLinkCheckerPage() {
             <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5 font-mono">
                 <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Zero data logging · Transient client fetch</span>
+                <span>Zero data logging · Transient URL scan</span>
               </div>
-              <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Checks Amazon, CJ, ShareASale, Impact</span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">
+                  Checks Amazon, CJ, ShareASale, Impact &amp; /go/ links
+                </span>
+                <button
+                  type="button"
+                  onClick={handleTrySample}
+                  disabled={isLoading}
+                  className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Try Sample
+                </button>
+              </div>
             </div>
 
             {error && <div className="text-xs text-red-600 dark:text-red-400 text-center font-semibold pt-1">{error}</div>}
