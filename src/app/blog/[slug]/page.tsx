@@ -38,14 +38,17 @@ interface SingleBlogPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const revalidate = 60;
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  const posts = getAllBlogPosts();
+  const posts = await getAllBlogPosts();
   return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: SingleBlogPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) {
     return { title: 'Post Not Found' };
@@ -53,14 +56,15 @@ export async function generateMetadata({ params }: SingleBlogPageProps): Promise
 
   const { meta } = post;
   const canonicalUrl = `https://analyzeserp.com/blog/${slug}`;
+  const effectiveTitle = meta.seoTitle || meta.title;
 
   return {
-    title: meta.title,
+    title: effectiveTitle,
     description: meta.description,
     authors: [{ name: meta.author, url: meta.authorTwitter }],
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: meta.title,
+      title: effectiveTitle,
       description: meta.description,
       url: canonicalUrl,
       type: 'article',
@@ -80,14 +84,14 @@ export async function generateMetadata({ params }: SingleBlogPageProps): Promise
 
 export default async function SingleBlogPostPage({ params }: SingleBlogPageProps) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
   const { meta, content, toc } = post;
-  const allPosts = getAllBlogPosts();
+  const allPosts = await getAllBlogPosts();
 
   // Find previous and next articles for bottom navigation
   const currentIndex = allPosts.findIndex((p) => p.slug === slug);
@@ -277,9 +281,9 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
             className="rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm max-w-full h-auto mx-auto"
             loading="lazy"
           />
-          {props.alt && (
+          {(props.title || props.alt) && (
             <figcaption className="text-center text-xs text-slate-500 dark:text-slate-400 italic">
-              {props.alt}
+              {props.title || props.alt}
             </figcaption>
           )}
         </figure>
@@ -403,7 +407,7 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
               <div className="w-full rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-sm bg-slate-100 dark:bg-slate-900 mb-8 aspect-[16/9] sm:aspect-[21/10] max-h-[360px] relative">
                 <Image
                   src={meta.image}
-                  alt={meta.title}
+                  alt={meta.imageAlt || meta.title}
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 840px"

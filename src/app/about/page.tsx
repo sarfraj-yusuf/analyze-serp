@@ -91,7 +91,7 @@ export default function AboutPage() {
               className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-gray-300 font-semibold text-xs transition-all cursor-pointer flex items-center gap-1.5"
             >
               <History className="w-3.5 h-3.5 text-slate-500" />
-              <span>Explore Changelog (v2.5)</span>
+              <span>Explore Changelog (v2.7)</span>
             </Link>
           </div>
         </div>

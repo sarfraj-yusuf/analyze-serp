@@ -421,6 +421,59 @@ export async function initDatabaseTables(): Promise<void> {
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS blog_posts (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          slug VARCHAR(191) NOT NULL UNIQUE,
+          title VARCHAR(255) NOT NULL,
+          seo_title VARCHAR(255) NULL,
+          description VARCHAR(500) NOT NULL DEFAULT '',
+          content_mdx LONGTEXT NOT NULL,
+          category VARCHAR(100) NOT NULL DEFAULT 'General SEO',
+          tags TEXT NOT NULL,
+          image VARCHAR(500) NOT NULL DEFAULT '/og-image.jpg',
+          image_alt VARCHAR(300) NOT NULL DEFAULT '',
+          author VARCHAR(120) NOT NULL DEFAULT 'Sarfraj Yusuf',
+          author_role VARCHAR(150) NOT NULL DEFAULT 'Founder & Senior SEO Strategist',
+          status VARCHAR(20) NOT NULL DEFAULT 'draft',
+          featured TINYINT(1) NOT NULL DEFAULT 0,
+          published_at DATETIME NULL,
+          scheduled_at DATETIME NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_blog_status_pub (status, published_at, scheduled_at),
+          INDEX idx_blog_category (category)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      try {
+        const [schedCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_posts' AND COLUMN_NAME = 'scheduled_at'
+        `)) as any;
+        if (schedCol && schedCol[0] && Number(schedCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE blog_posts ADD COLUMN scheduled_at DATETIME NULL AFTER published_at`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] blog_posts scheduled_at check:', colErr);
+      }
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS blog_media (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          filename VARCHAR(255) NOT NULL UNIQUE,
+          url VARCHAR(500) NOT NULL,
+          alt_text VARCHAR(300) NOT NULL DEFAULT '',
+          caption VARCHAR(500) NOT NULL DEFAULT '',
+          description TEXT NOT NULL,
+          mime_type VARCHAR(100) NOT NULL DEFAULT 'image/webp',
+          size_bytes INT NOT NULL DEFAULT 0,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_media_created (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
     } finally {
       connection.release();
     }
@@ -2491,6 +2544,555 @@ export async function getWaitlistEntries(): Promise<WaitlistEntry[]> {
   }
 
   return memoryWaitlistStore;
+}
+
+// ---------------------------------------------------------------------------
+// Blog Posts & Centralized Media Library (Hybrid CMS + SEO Metadata)
+// ---------------------------------------------------------------------------
+
+export interface DbBlogPost {
+  id: number;
+  slug: string;
+  title: string;
+  seo_title: string | null;
+  description: string;
+  content_mdx: string;
+  category: string;
+  tags: string[];
+  image: string;
+  image_alt: string;
+  author: string;
+  author_role: string;
+  status: 'draft' | 'published' | 'scheduled';
+  featured: boolean;
+  published_at: string | null;
+  scheduled_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbBlogMedia {
+  id: number;
+  filename: string;
+  url: string;
+  alt_text: string;
+  caption: string;
+  description: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+  updated_at: string;
+}
+
+const memoryBlogPosts: DbBlogPost[] = [];
+const memoryBlogMedia: DbBlogMedia[] = [];
+let localBlogPostIdCounter = 1;
+let localBlogMediaIdCounter = 1;
+
+function parseBlogRow(row: any): DbBlogPost {
+  let parsedTags: string[] = ['SEO'];
+  if (Array.isArray(row.tags)) {
+    parsedTags = row.tags;
+  } else if (typeof row.tags === 'string' && row.tags.trim()) {
+    try {
+      const json = JSON.parse(row.tags);
+      parsedTags = Array.isArray(json) ? json.map(String) : ['SEO'];
+    } catch {
+      parsedTags = row.tags
+        .split(',')
+        .map((t: string) => t.trim())
+        .filter(Boolean);
+    }
+  }
+
+  return {
+    id: Number(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    seo_title: row.seo_title ? String(row.seo_title) : null,
+    description: String(row.description || ''),
+    content_mdx: String(row.content_mdx || ''),
+    category: String(row.category || 'General SEO'),
+    tags: parsedTags.length > 0 ? parsedTags : ['SEO'],
+    image: String(row.image || '/og-image.jpg'),
+    image_alt: String(row.image_alt || ''),
+    author: String(row.author || 'Sarfraj Yusuf'),
+    author_role: String(row.author_role || 'Founder & Senior SEO Strategist'),
+    status:
+      row.status === 'published'
+        ? 'published'
+        : row.status === 'scheduled'
+          ? 'scheduled'
+          : 'draft',
+    featured: Boolean(row.featured),
+    published_at: row.published_at ? new Date(row.published_at).toISOString() : null,
+    scheduled_at: row.scheduled_at ? new Date(row.scheduled_at).toISOString() : null,
+    created_at: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+    updated_at: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+  };
+}
+
+function parseMediaRow(row: any): DbBlogMedia {
+  return {
+    id: Number(row.id),
+    filename: String(row.filename),
+    url: String(row.url),
+    alt_text: String(row.alt_text || ''),
+    caption: String(row.caption || ''),
+    description: String(row.description || ''),
+    mime_type: String(row.mime_type || 'image/webp'),
+    size_bytes: Number(row.size_bytes || 0),
+    created_at: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+    updated_at: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+  };
+}
+
+function isBlogPostLive(post: DbBlogPost): boolean {
+  if (post.status === 'published') return true;
+  if (post.status === 'scheduled' && post.scheduled_at) {
+    return new Date(post.scheduled_at).getTime() <= Date.now();
+  }
+  return false;
+}
+
+export async function getDbBlogPosts(includeDrafts: boolean = false): Promise<DbBlogPost[]> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const query = includeDrafts
+          ? `SELECT * FROM blog_posts ORDER BY updated_at DESC`
+          : `SELECT * FROM blog_posts
+             WHERE status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= NOW())
+             ORDER BY COALESCE(published_at, scheduled_at, created_at) DESC`;
+        const [rows] = (await connection.query(query)) as any;
+        return Array.isArray(rows) ? rows.map(parseBlogRow) : [];
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog posts:', error);
+    }
+  }
+
+  return includeDrafts
+    ? [...memoryBlogPosts]
+    : memoryBlogPosts.filter(isBlogPostLive);
+}
+
+export async function getDbBlogPostBySlug(
+  slug: string,
+  includeDrafts: boolean = false
+): Promise<DbBlogPost | null> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const query = includeDrafts
+          ? `SELECT * FROM blog_posts WHERE slug = ? LIMIT 1`
+          : `SELECT * FROM blog_posts
+             WHERE slug = ? AND (status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= NOW()))
+             LIMIT 1`;
+        const [rows] = (await connection.query(query, [slug])) as any;
+        if (Array.isArray(rows) && rows.length > 0) {
+          return parseBlogRow(rows[0]);
+        }
+        return null;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog post by slug:', error);
+    }
+  }
+
+  const found = memoryBlogPosts.find(
+    (p) => p.slug === slug && (includeDrafts || isBlogPostLive(p))
+  );
+  return found || null;
+}
+
+export async function getDbBlogPostById(id: number): Promise<DbBlogPost | null> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(`SELECT * FROM blog_posts WHERE id = ? LIMIT 1`, [id])) as any;
+        return Array.isArray(rows) && rows.length > 0 ? parseBlogRow(rows[0]) : null;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog post by id:', error);
+    }
+  }
+  return memoryBlogPosts.find((p) => p.id === id) || null;
+}
+
+export async function createDbBlogPost(input: {
+  slug: string;
+  title: string;
+  seo_title?: string | null;
+  description: string;
+  content_mdx: string;
+  category: string;
+  tags: string[];
+  image: string;
+  image_alt: string;
+  author: string;
+  author_role: string;
+  status: 'draft' | 'published' | 'scheduled';
+  featured: boolean;
+  scheduled_at?: string | null;
+}): Promise<DbBlogPost> {
+  const publishedAt = input.status === 'published' ? new Date() : null;
+  const scheduledAt =
+    input.status === 'scheduled' && input.scheduled_at ? new Date(input.scheduled_at) : null;
+  const serializedTags = JSON.stringify(input.tags);
+  const db = getPool();
+
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [result] = (await connection.query(
+        `INSERT INTO blog_posts
+          (slug, title, seo_title, description, content_mdx, category, tags, image, image_alt, author, author_role, status, featured, published_at, scheduled_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          input.slug,
+          input.title,
+          input.seo_title || null,
+          input.description,
+          input.content_mdx,
+          input.category,
+          serializedTags,
+          input.image,
+          input.image_alt,
+          input.author,
+          input.author_role,
+          input.status,
+          input.featured ? 1 : 0,
+          publishedAt,
+          scheduledAt,
+        ]
+      )) as any;
+
+      const inserted = await getDbBlogPostById(Number(result.insertId));
+      if (inserted) return inserted;
+    } finally {
+      connection.release();
+    }
+  }
+
+  const now = new Date().toISOString();
+  const created: DbBlogPost = {
+    id: localBlogPostIdCounter++,
+    slug: input.slug,
+    title: input.title,
+    seo_title: input.seo_title || null,
+    description: input.description,
+    content_mdx: input.content_mdx,
+    category: input.category,
+    tags: input.tags,
+    image: input.image,
+    image_alt: input.image_alt,
+    author: input.author,
+    author_role: input.author_role,
+    status: input.status,
+    featured: input.featured,
+    published_at: publishedAt ? publishedAt.toISOString() : null,
+    scheduled_at: scheduledAt ? scheduledAt.toISOString() : null,
+    created_at: now,
+    updated_at: now,
+  };
+  memoryBlogPosts.unshift(created);
+  return created;
+}
+
+export async function updateDbBlogPost(
+  id: number,
+  input: Partial<{
+    slug: string;
+    title: string;
+    seo_title: string | null;
+    description: string;
+    content_mdx: string;
+    category: string;
+    tags: string[];
+    image: string;
+    image_alt: string;
+    author: string;
+    author_role: string;
+    status: 'draft' | 'published' | 'scheduled';
+    featured: boolean;
+    scheduled_at: string | null;
+  }>
+): Promise<DbBlogPost | null> {
+  const existing = await getDbBlogPostById(id);
+  if (!existing) return null;
+
+  const nextStatus = input.status ?? existing.status;
+  const nextPublishedAt =
+    nextStatus === 'published'
+      ? existing.published_at
+        ? new Date(existing.published_at)
+        : new Date()
+      : null;
+  const nextScheduledAt =
+    nextStatus === 'scheduled'
+      ? input.scheduled_at !== undefined
+        ? input.scheduled_at
+          ? new Date(input.scheduled_at)
+          : null
+        : existing.scheduled_at
+          ? new Date(existing.scheduled_at)
+          : null
+      : null;
+
+  const merged = {
+    slug: input.slug ?? existing.slug,
+    title: input.title ?? existing.title,
+    seo_title: input.seo_title !== undefined ? input.seo_title : existing.seo_title,
+    description: input.description ?? existing.description,
+    content_mdx: input.content_mdx ?? existing.content_mdx,
+    category: input.category ?? existing.category,
+    tags: input.tags ?? existing.tags,
+    image: input.image ?? existing.image,
+    image_alt: input.image_alt ?? existing.image_alt,
+    author: input.author ?? existing.author,
+    author_role: input.author_role ?? existing.author_role,
+    status: nextStatus,
+    featured: input.featured ?? existing.featured,
+  };
+
+  const db = getPool();
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.query(
+        `UPDATE blog_posts
+         SET slug = ?, title = ?, seo_title = ?, description = ?, content_mdx = ?,
+             category = ?, tags = ?, image = ?, image_alt = ?, author = ?,
+             author_role = ?, status = ?, featured = ?, published_at = ?, scheduled_at = ?
+         WHERE id = ?`,
+        [
+          merged.slug,
+          merged.title,
+          merged.seo_title || null,
+          merged.description,
+          merged.content_mdx,
+          merged.category,
+          JSON.stringify(merged.tags),
+          merged.image,
+          merged.image_alt,
+          merged.author,
+          merged.author_role,
+          merged.status,
+          merged.featured ? 1 : 0,
+          nextPublishedAt,
+          nextScheduledAt,
+          id,
+        ]
+      );
+      return await getDbBlogPostById(id);
+    } finally {
+      connection.release();
+    }
+  }
+
+  const idx = memoryBlogPosts.findIndex((p) => p.id === id);
+  if (idx !== -1) {
+    memoryBlogPosts[idx] = {
+      ...existing,
+      ...merged,
+      published_at: nextPublishedAt ? nextPublishedAt.toISOString() : null,
+      scheduled_at: nextScheduledAt ? nextScheduledAt.toISOString() : null,
+      updated_at: new Date().toISOString(),
+    };
+    return memoryBlogPosts[idx];
+  }
+  return null;
+}
+
+export async function deleteDbBlogPost(id: number): Promise<boolean> {
+  const db = getPool();
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [result] = (await connection.query(`DELETE FROM blog_posts WHERE id = ?`, [id])) as any;
+      return Number(result.affectedRows || 0) > 0;
+    } finally {
+      connection.release();
+    }
+  }
+
+  const idx = memoryBlogPosts.findIndex((p) => p.id === id);
+  if (idx !== -1) {
+    memoryBlogPosts.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+export async function getDbBlogMediaList(): Promise<DbBlogMedia[]> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(
+          `SELECT * FROM blog_media ORDER BY created_at DESC LIMIT 300`
+        )) as any;
+        return Array.isArray(rows) ? rows.map(parseMediaRow) : [];
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog media:', error);
+    }
+  }
+  return [...memoryBlogMedia];
+}
+
+export async function getDbBlogMediaById(id: number): Promise<DbBlogMedia | null> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(`SELECT * FROM blog_media WHERE id = ? LIMIT 1`, [id])) as any;
+        return Array.isArray(rows) && rows.length > 0 ? parseMediaRow(rows[0]) : null;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog media by id:', error);
+    }
+  }
+  return memoryBlogMedia.find((m) => m.id === id) || null;
+}
+
+export async function createDbBlogMedia(input: {
+  filename: string;
+  url: string;
+  alt_text: string;
+  caption: string;
+  description: string;
+  mime_type: string;
+  size_bytes: number;
+}): Promise<DbBlogMedia> {
+  const db = getPool();
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [result] = (await connection.query(
+        `INSERT INTO blog_media (filename, url, alt_text, caption, description, mime_type, size_bytes)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          input.filename,
+          input.url,
+          input.alt_text,
+          input.caption,
+          input.description,
+          input.mime_type,
+          input.size_bytes,
+        ]
+      )) as any;
+      const inserted = await getDbBlogMediaById(Number(result.insertId));
+      if (inserted) return inserted;
+    } finally {
+      connection.release();
+    }
+  }
+
+  const now = new Date().toISOString();
+  const created: DbBlogMedia = {
+    id: localBlogMediaIdCounter++,
+    ...input,
+    created_at: now,
+    updated_at: now,
+  };
+  memoryBlogMedia.unshift(created);
+  return created;
+}
+
+export async function updateDbBlogMedia(
+  id: number,
+  input: {
+    alt_text?: string;
+    caption?: string;
+    description?: string;
+  }
+): Promise<DbBlogMedia | null> {
+  const existing = await getDbBlogMediaById(id);
+  if (!existing) return null;
+
+  const altText = input.alt_text !== undefined ? input.alt_text : existing.alt_text;
+  const caption = input.caption !== undefined ? input.caption : existing.caption;
+  const description = input.description !== undefined ? input.description : existing.description;
+
+  const db = getPool();
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.query(
+        `UPDATE blog_media SET alt_text = ?, caption = ?, description = ? WHERE id = ?`,
+        [altText, caption, description, id]
+      );
+      return await getDbBlogMediaById(id);
+    } finally {
+      connection.release();
+    }
+  }
+
+  const idx = memoryBlogMedia.findIndex((m) => m.id === id);
+  if (idx !== -1) {
+    memoryBlogMedia[idx] = {
+      ...existing,
+      alt_text: altText,
+      caption,
+      description,
+      updated_at: new Date().toISOString(),
+    };
+    return memoryBlogMedia[idx];
+  }
+  return null;
+}
+
+export async function deleteDbBlogMedia(id: number): Promise<DbBlogMedia | null> {
+  const existing = await getDbBlogMediaById(id);
+  if (!existing) return null;
+
+  const db = getPool();
+  if (db) {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.query(`DELETE FROM blog_media WHERE id = ?`, [id]);
+      return existing;
+    } finally {
+      connection.release();
+    }
+  }
+
+  const idx = memoryBlogMedia.findIndex((m) => m.id === id);
+  if (idx !== -1) {
+    memoryBlogMedia.splice(idx, 1);
+  }
+  return existing;
 }
 
 

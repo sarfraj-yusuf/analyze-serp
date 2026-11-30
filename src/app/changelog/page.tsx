@@ -35,15 +35,76 @@ interface ChangelogEntry {
 
 const CHANGELOG_RELEASES: ChangelogEntry[] = [
   {
-    version: 'v2.5.0',
+    version: 'v2.7.0',
     badge: 'LATEST',
-    date: 'September 2026',
-    title: '11 Standalone Diagnostic Engines, Dedicated /audit Route & 60fps GPU Compositing',
+    date: 'November 2026',
+    title: '10-Tool Suite Overhaul, Live Scans, Decision Engine Hardening & ToolGuideDivider',
     summary:
-      'A major platform expansion delivering 3 brand-new diagnostic engines, dedicated workspace routing, and critical infrastructure hardening. Scaled the suite from 8 to 11 specialized tools with the launch of the Featured Snippet Optimizer, Live Content Scratchpad, and Internal Link Topology Mapper. Refactored the core multi-competitor comparison into a dedicated /audit workspace route, hardened MySQL connection pools, eliminated layout thrashing, and slashed initial JS bundles by ~500KB+ via on-demand code-splitting.',
+      'A comprehensive upgrade across all 10 standalone SEO tools, the competitor audit decision engine, and on-page SEO architecture. Shipped live URL scanning, real HTML5 Canvas SERP pixel measurement, CSV/JSON/Markdown exports, brand/boilerplate noise filtering, and unified ToolGuideDivider documentation across every tool.',
     categories: [
       {
-        label: 'New Diagnostic Engines (11-Tool Suite Expansion)',
+        label: 'Standalone Tool Upgrades & Live Diagnostics',
+        icon: Sparkles,
+        color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+        items: [
+          'SERP Snippet Preview (/serp-snippet-preview): Added lightweight /api/meta-preview live fetch (zero quota usage), real HTML5 Canvas measureText() pixel widths (600px/580px title, 920px description), OG image preview, and Copy HTML tags.',
+          'Readability Checker (/readability): Fixed newline sentence splitting and hyphenated tokenization; added passive voice heuristic, hard sentence highlights, word count, and reading time.',
+          'Featured Snippet Optimizer (/featured-snippet-optimizer): Fixed double ## heading bug in exports, added format-aware Table/List checks, quick presets, and clean plain-text export.',
+          'SEO Content Editor (/content-scratchpad): Added editable secondary keywords, localStorage draft auto-save/restore, and markdown-stripped word counting.',
+          'Affiliate Link Checker (/affiliate-link-checker): Added rel="sponsored" & rel="ugc" extraction, cloaked link (/go/, /out/, /recommends/) detection, and Untagged filter tab.',
+          'Technical Health, Site Speed & Redirect Checker: Added live URL scan flows, CSV/JSON/Markdown exports, and www/non-www canonical normalization.',
+          'Contrast Checker & Internal Link Mapper: Redesigned WCAG 2.2 contrast workflow with one-click accessible color fixes, plus live URL scanning, hub/orphan diagnostics, and CSV/JSON exports in Internal Link Mapper.',
+        ],
+      },
+      {
+        label: 'Audit Engine, Homepage & On-Page SEO',
+        icon: Search,
+        color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+        items: [
+          'Decision Engine Hardening: Added brand token & boilerplate noise filtering, topic/category overlap guard, QuickComparisonStrip, and 1-click Re-Audit.',
+          'Homepage Sample Preview & Pro Waitlist: Added interactive SampleComparisonPreview on the homepage and gated Pro pricing behind a waitlist feature flag.',
+          'ToolGuideDivider & SSR Schemas: Standardized ToolGuideDivider across all 10 tool pages with quiet documentation containers and SSR FAQPage + SoftwareApplication JSON-LD.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.6.0',
+    date: 'October 2026',
+    title: 'AI 4-Week Sprint Planner, Session History & Security Hardening',
+    summary:
+      'Overhauled AI workflows with the Topical Gap Blueprint and 4-Week Actionable Sprint Planner, shipped unified multi-URL session history and upgraded PDF exports, and completed a full P0–P2 security hardening pass across auth, CSRF, CSP, and SSRF protections.',
+    categories: [
+      {
+        label: 'AI Workflows, Session History & Reporting',
+        icon: Layers,
+        color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+        items: [
+          'Topical Gap Blueprint & 4-Week Sprint Planner: Repositioned AI insights into a structured 4-week execution roadmap with real-time multi-tab AI credit sync.',
+          'Unified Competitor Session History: Added multi-URL workspace restoration, decluttered audit result cards, and upgraded client-ready PDF exports.',
+          'PageSpeed Fix Guides: Modernized Core Web Vitals gauges with aligned dials and step-by-step remediation guides.',
+        ],
+      },
+      {
+        label: 'Security & Infrastructure Hardening (P0–P2)',
+        icon: ShieldCheck,
+        color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+        items: [
+          'CSRF, CSP & SSRF Protections: Implemented origin validation, Content-Security-Policy headers, redirect tracer SSRF guards, and admin privilege checks.',
+          'Auth & Quota Resilience: Added OAuth secret fallback chain, MySQL TLS support, bounded PageSpeed cache, and guest quota race-condition fixes.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.5.0',
+    date: 'September 2026',
+    title: '10 Standalone Diagnostic Engines, Dedicated /audit Route & 60fps GPU Compositing',
+    summary:
+      'A major platform expansion delivering 3 brand-new diagnostic engines, dedicated workspace routing, and critical infrastructure hardening. Expanded the standalone suite to 10 specialized tools with the launch of the Featured Snippet Optimizer, Live Content Scratchpad, and Internal Link Topology Mapper. Refactored the core multi-competitor comparison into a dedicated /audit workspace route, hardened MySQL connection pools, eliminated layout thrashing, and slashed initial JS bundles by ~500KB+ via on-demand code-splitting.',
+    categories: [
+      {
+        label: 'New Diagnostic Engines (10-Tool Suite Expansion)',
         icon: Sparkles,
         color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
         items: [
@@ -223,7 +284,7 @@ export default function ChangelogPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 text-xs">
           <div className="space-y-0.5">
             <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Current Release</p>
-            <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">v2.4.0</p>
+            <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{CHANGELOG_RELEASES[0].version}</p>
           </div>
           <div className="space-y-0.5">
             <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Engine Architecture</p>

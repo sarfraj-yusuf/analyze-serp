@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import { getDbBlogPostBySlug, getDbBlogPosts, type DbBlogPost } from '@/lib/db';
 
 export interface TOCItem {
   id: string;
@@ -11,6 +12,7 @@ export interface TOCItem {
 export interface BlogPostMeta {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   date: string;
   lastModified?: string;
@@ -21,6 +23,7 @@ export interface BlogPostMeta {
   category: string;
   tags: string[];
   image: string;
+  imageAlt?: string;
   featured?: boolean;
   readingTimeMinutes: number;
 }
@@ -128,14 +131,36 @@ export function normalizeBlogImagePath(rawImage?: string): string {
   return cleaned;
 }
 
+function mapDbPostToMeta(row: DbBlogPost): BlogPostMeta {
+  const publishDate = row.published_at || row.scheduled_at || row.created_at;
+  return {
+    slug: row.slug,
+    title: row.title,
+    seoTitle: row.seo_title || undefined,
+    description: row.description,
+    date: publishDate ? publishDate.slice(0, 10) : '',
+    lastModified: row.updated_at ? row.updated_at.slice(0, 10) : undefined,
+    author: row.author || 'Sarfraj Yusuf',
+    authorRole: row.author_role || 'Founder & Senior SEO Strategist',
+    authorTwitter: 'https://twitter.com/sarfrajyusuf',
+    authorLinkedin: 'https://linkedin.com/in/sarfrajyusuf',
+    category: row.category || 'General SEO',
+    tags: Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : ['SEO'],
+    image: normalizeBlogImagePath(row.image),
+    imageAlt: row.image_alt || undefined,
+    featured: Boolean(row.featured),
+    readingTimeMinutes: calculateReadingTime(row.content_mdx || ''),
+  };
+}
+
 /**
- * Fetches all blog posts sorted by publish date (newest first)
+ * Fetches all published blog posts (MySQL + content/blogs/*.mdx) sorted by publish date (newest first)
  */
-export function getAllBlogPosts(): BlogPostMeta[] {
+export async function getAllBlogPosts(): Promise<BlogPostMeta[]> {
   ensureBlogsDirectory();
   const fileNames = fs.readdirSync(blogsDirectory);
 
-  const posts: BlogPostMeta[] = fileNames
+  const filePosts: BlogPostMeta[] = fileNames
     .filter((fileName) => fileName.endsWith('.mdx') || fileName.endsWith('.md'))
     .map((fileName) => {
       const slug = fileName.replace(/\.mdx?$/, '');
@@ -146,6 +171,7 @@ export function getAllBlogPosts(): BlogPostMeta[] {
       return {
         slug,
         title: data.title || 'Untitled Post',
+        seoTitle: data.seoTitle ? String(data.seoTitle).trim() : undefined,
         description: data.description || '',
         date: data.date ? String(data.date).trim() : '',
         lastModified: data.lastModified || data.updatedAt ? String(data.lastModified || data.updatedAt).trim() : undefined,
@@ -156,24 +182,36 @@ export function getAllBlogPosts(): BlogPostMeta[] {
         category: data.category || 'General SEO',
         tags: Array.isArray(data.tags) ? data.tags : ['SEO'],
         image: normalizeBlogImagePath(data.image),
+        imageAlt: data.imageAlt ? String(data.imageAlt).trim() : undefined,
         featured: Boolean(data.featured),
         readingTimeMinutes: calculateReadingTime(content),
       };
     });
 
-  return posts.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+  const dbPostsRaw = await getDbBlogPosts(false);
+  const bySlug = new Map<string, BlogPostMeta>();
+  for (const post of filePosts) {
+    bySlug.set(post.slug, post);
+  }
+  for (const dbRow of dbPostsRaw) {
+    bySlug.set(dbRow.slug, mapDbPostToMeta(dbRow));
+  }
+
+  return Array.from(bySlug.values()).sort(
+    (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+  );
 }
 
 /**
  * Fetches paginated blog posts (limit = 9 per page)
  */
-export function getPaginatedBlogPosts(page: number = 1, limit: number = 9): {
+export async function getPaginatedBlogPosts(page: number = 1, limit: number = 9): Promise<{
   posts: BlogPostMeta[];
   totalPosts: number;
   totalPages: number;
   currentPage: number;
-} {
-  const allPosts = getAllBlogPosts();
+}> {
+  const allPosts = await getAllBlogPosts();
   const totalPosts = allPosts.length;
   const totalPages = Math.ceil(totalPosts / limit) || 1;
   const currentPage = Math.max(1, Math.min(page, totalPages));
@@ -190,9 +228,20 @@ export function getPaginatedBlogPosts(page: number = 1, limit: number = 9): {
 }
 
 /**
- * Fetches a single blog post by slug
+ * Fetches a single published blog post by slug (MySQL first, fallback to MDX file)
  */
-export function getBlogPostBySlug(slug: string): BlogPost | null {
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  try {
+    const dbRow = await getDbBlogPostBySlug(slug, false);
+    if (dbRow) {
+      const meta = mapDbPostToMeta(dbRow);
+      const toc = extractTableOfContents(dbRow.content_mdx, meta.title);
+      return { meta, content: dbRow.content_mdx, toc };
+    }
+  } catch (error) {
+    console.error(`Error reading DB blog post ${slug}:`, error);
+  }
+
   ensureBlogsDirectory();
   try {
     let fullPath = path.join(blogsDirectory, `${slug}.mdx`);
@@ -210,6 +259,7 @@ export function getBlogPostBySlug(slug: string): BlogPost | null {
     const meta: BlogPostMeta = {
       slug,
       title: data.title || 'Untitled Post',
+      seoTitle: data.seoTitle ? String(data.seoTitle).trim() : undefined,
       description: data.description || '',
       date: data.date ? String(data.date).trim() : '',
       lastModified: data.lastModified || data.updatedAt ? String(data.lastModified || data.updatedAt).trim() : undefined,
@@ -220,6 +270,7 @@ export function getBlogPostBySlug(slug: string): BlogPost | null {
       category: data.category || 'General SEO',
       tags: Array.isArray(data.tags) ? data.tags : ['SEO'],
       image: normalizeBlogImagePath(data.image),
+      imageAlt: data.imageAlt ? String(data.imageAlt).trim() : undefined,
       featured: Boolean(data.featured),
       readingTimeMinutes: calculateReadingTime(content),
     };
@@ -236,17 +287,58 @@ export function getBlogPostBySlug(slug: string): BlogPost | null {
 /**
  * Collects all unique categories/tags
  */
-export function getAllBlogCategories(): string[] {
-  const posts = getAllBlogPosts();
+export async function getAllBlogCategories(): Promise<string[]> {
+  const posts = await getAllBlogPosts();
   const categories = new Set(posts.map((p) => p.category));
   return Array.from(categories);
 }
 
 /**
+ * Lists raw MDX/MD files from content/blogs for Admin visibility and 1-click import into Studio.
+ */
+export function getFileSystemBlogPostsForAdmin(): Array<{
+  slug: string;
+  title: string;
+  description: string;
+  content_mdx: string;
+  category: string;
+  tags: string[];
+  image: string;
+  image_alt: string;
+  author: string;
+  author_role: string;
+  date: string;
+}> {
+  ensureBlogsDirectory();
+  const fileNames = fs.readdirSync(blogsDirectory);
+  return fileNames
+    .filter((fileName) => fileName.endsWith('.mdx') || fileName.endsWith('.md'))
+    .map((fileName) => {
+      const slug = fileName.replace(/\.mdx?$/, '');
+      const fullPath = path.join(blogsDirectory, fileName);
+      const fileContents = fs.readFileSync(fullPath, 'utf8');
+      const { data, content } = matter(fileContents);
+      return {
+        slug,
+        title: data.title || 'Untitled Post',
+        description: data.description || '',
+        content_mdx: content.trim(),
+        category: data.category || 'General SEO',
+        tags: Array.isArray(data.tags) ? data.tags.map(String) : ['SEO'],
+        image: normalizeBlogImagePath(data.image),
+        image_alt: data.imageAlt ? String(data.imageAlt).trim() : '',
+        author: data.author || 'Sarfraj Yusuf',
+        author_role: data.authorRole || 'Founder & Senior SEO Strategist',
+        date: data.date ? String(data.date).trim() : '',
+      };
+    });
+}
+
+/**
  * Generates valid RSS 2.0 XML Feed string
  */
-export function generateRssFeedXml(): string {
-  const posts = getAllBlogPosts();
+export async function generateRssFeedXml(): Promise<string> {
+  const posts = await getAllBlogPosts();
   const baseUrl = 'https://analyzeserp.com';
 
   const itemsXml = posts

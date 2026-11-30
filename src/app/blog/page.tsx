@@ -10,6 +10,8 @@ interface BlogPageProps {
   searchParams: Promise<{ category?: string; search?: string }>;
 }
 
+export const revalidate = 60;
+
 export async function generateMetadata({ searchParams }: BlogPageProps): Promise<Metadata> {
   const params = await searchParams;
   const isParameterized = Boolean(
@@ -65,8 +67,8 @@ export default async function BlogListingPage({ searchParams }: BlogPageProps) {
   const currentCategory = params.category || 'All';
   const searchQuery = params.search || '';
 
-  const allPosts = getAllBlogPosts();
-  const rawCategories = getAllBlogCategories();
+  const allPosts = await getAllBlogPosts();
+  const rawCategories = await getAllBlogCategories();
   const categories = ['All', ...rawCategories.filter(Boolean)];
 
   // Structured Data (JSON-LD) for CollectionPage / Knowledge Base

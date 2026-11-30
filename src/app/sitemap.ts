@@ -1,10 +1,12 @@
 import { MetadataRoute } from 'next';
 import { getAllBlogPosts } from '@/lib/blog';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://analyzeserp.com';
 
-  const blogPosts = getAllBlogPosts();
+  const blogPosts = await getAllBlogPosts();
 
   // Blog posts provide trustworthy editorial modification dates from frontmatter (lastModified or publish date)
   const blogSitemapEntries: MetadataRoute.Sitemap = blogPosts.map((post) => {

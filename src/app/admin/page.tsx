@@ -61,7 +61,9 @@ import {
   Menu,
   X,
   LogOut,
+  FileText,
 } from 'lucide-react';
+import { AdminBlogManager } from '@/components/AdminBlogManager';
 
 interface DbUser {
   id: string;
@@ -313,7 +315,7 @@ export interface SuspiciousBotInfo {
   status: 'active_flood' | 'quarantined' | 'banned';
 }
 
-export type AdminTab = 'overview' | 'users' | 'market' | 'security' | 'controls' | 'usage' | 'feedback' | 'waitlist';
+export type AdminTab = 'overview' | 'users' | 'market' | 'security' | 'controls' | 'blog' | 'usage' | 'feedback' | 'waitlist';
 
 export default function AdminPage() {
   const { data: session, status: authStatus } = useSession();
@@ -1070,6 +1072,7 @@ export default function AdminPage() {
                         badgeVariant: (adminData.suspiciousBots?.length || 0) > 0 ? 'alert' : 'normal',
                       },
                       { id: 'controls' as const, label: 'Site Controls', icon: Settings2, badge: null, badgeVariant: 'normal' },
+                      { id: 'blog' as const, label: 'Blog Studio', icon: FileText, badge: null, badgeVariant: 'normal' },
                       { id: 'usage' as const, label: 'Tool Logs', icon: Activity, badge: adminData.userTable?.length || 0, badgeVariant: 'normal' },
                       { id: 'feedback' as const, label: 'Inquiries & Feedback', icon: MessageSquare, badge: adminData.feedbackTable?.length || 0, badgeVariant: 'normal' },
                       { id: 'waitlist' as const, label: 'Pro Waitlist', icon: Clock, badge: adminData.waitlistEntries?.length ?? adminData.summary.waitlistCount ?? 0, badgeVariant: 'normal' },
@@ -1262,6 +1265,7 @@ export default function AdminPage() {
                         {activeTab === 'market' && `Competitor Intelligence & Search Trends (${adminData.marketIntelligence?.topDomains?.length || 0})`}
                         {activeTab === 'security' && `System Health & Threat Radar (${adminData.securityIncidents?.length || 0})`}
                         {activeTab === 'controls' && 'Live Site Controls & Announcements'}
+                        {activeTab === 'blog' && 'Blog Studio & Centralized Media Library'}
                         {activeTab === 'usage' && `Tool Activity & Session Logs (${adminData.userTable?.length || 0})`}
                         {activeTab === 'feedback' && `Contact Inquiries & Feedback (${adminData.feedbackTable?.length || 0})`}
                         {activeTab === 'waitlist' && `Pro Waitlist (${adminData.waitlistEntries?.length ?? adminData.summary.waitlistCount ?? 0})`}
@@ -1272,6 +1276,7 @@ export default function AdminPage() {
                         {activeTab === 'market' && 'Domain analysis trends, top keywords, and recent audit snapshots'}
                         {activeTab === 'security' && 'Infrastructure diagnostics, suspicious bot radar, and IP blacklist'}
                         {activeTab === 'controls' && 'Live maintenance alert, top banner, and default credits controller'}
+                        {activeTab === 'blog' && 'Write, format, upload SEO images, save drafts, and publish articles directly to /blog'}
                         {activeTab === 'usage' && 'Audit sessions, client IPs, and tool invocation history'}
                         {activeTab === 'feedback' && 'Contact messages, feature suggestions, and community ratings'}
                         {activeTab === 'waitlist' && 'Read-only list of users who joined the Pro launch waitlist'}
@@ -1281,7 +1286,7 @@ export default function AdminPage() {
 
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                     {/* Search Input */}
-                    {activeTab !== 'controls' && (
+                    {activeTab !== 'controls' && activeTab !== 'blog' && (
                       <div className="relative w-full sm:w-72 lg:w-80 transition-all">
                         <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
@@ -3448,6 +3453,11 @@ export default function AdminPage() {
                     </table>
                   </div>
                 </div>
+              )}
+
+              {/* TAB: BLOG STUDIO */}
+              {activeTab === 'blog' && (
+                <AdminBlogManager adminKey={adminKey} />
               )}
 
               {/* TAB: LIVE SITE CONTROLS */}

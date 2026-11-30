@@ -47,7 +47,7 @@ export default function TermsPage() {
           </h1>
 
           <p className="text-xs text-slate-500 dark:text-gray-400 font-mono">
-            Effective Date: September 2026 • Platform Release v2.5
+            Effective Date: November 2026 • Platform Release v2.7
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export default function TermsPage() {
                 <span>100% Free Public Beta</span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
-                All 11 diagnostic tools, multi-URL batching, and vector PDF exports are free. No credit card required and no surprise recurring charges.
+                All 10 standalone diagnostic tools, multi-URL batching, and vector PDF exports are free. No credit card required and no surprise recurring charges.
               </p>
             </div>
 
@@ -134,7 +134,7 @@ export default function TermsPage() {
               By accessing, browsing, or running audits on <strong>analyzeserp.com</strong> (&quot;Platform&quot;), you acknowledge that you have read, understood, and agreed to be legally bound by these Terms of Service (&quot;Terms&quot;) and our Privacy Policy. If you are entering into these Terms on behalf of a digital agency or corporate entity, you represent that you possess the authority to bind that entity.
             </p>
             <p>
-              AnalyzeSERP provides webmasters, technical SEO professionals, and content directors with high-speed, non-AI technical audit tooling, multi-URL competitor comparisons, Core Web Vitals checks, and white-label vector PDF reporting.
+              AnalyzeSERP provides webmasters, technical SEO professionals, and content directors with high-speed, deterministic DOM technical audit tooling (paired with optional AI writing assistance), multi-URL competitor comparisons, Core Web Vitals checks, and white-label vector PDF reporting.
             </p>
           </section>
 
@@ -149,7 +149,7 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-gray-400">
               <li>
-                <strong>No Credit Card Required:</strong> Access to all 11 diagnostic engines, competitor multi-URL batching (up to 5 URLs), and unbranded White-Label PDF exports is available at $0/month.
+                <strong>No Credit Card Required:</strong> Access to all 10 standalone diagnostic tools, competitor multi-URL batching (up to 5 URLs), and unbranded White-Label PDF exports is available at $0/month.
               </li>
               <li>
                 <strong>Early Adopter Grandfathering Guarantee:</strong> Users who create accounts and test our tooling during the Public Beta lock in an exclusive, permanent <strong>50% lifetime discount</strong> on all future paid subscription plans (regularly $19/mo Pro and $49/mo Agency).

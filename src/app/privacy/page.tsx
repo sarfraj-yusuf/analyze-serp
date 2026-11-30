@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           </h1>
 
           <p className="text-xs text-slate-500 dark:text-gray-400 font-mono">
-            Last Updated: September 2026 • Effective Version 2.5
+            Last Updated: November 2026 • Effective Version 2.7
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
               This Privacy Policy explains how <strong>AnalyzeSERP</strong> (&quot;AnalyzeSERP&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), operated under the leadership of Senior SEO Strategist Sarfraj Yusuf, collects, processes, and protects information when you visit and use <strong>analyzeserp.com</strong> (&quot;Platform&quot; or &quot;Service&quot;).
             </p>
             <p>
-              AnalyzeSERP provides high-speed, non-AI technical search diagnostics, multi-URL competitor audits, Core Web Vitals checks, and white-label vector PDF reports. Because search optimization queries often involve confidential commercial strategy, our technical architecture is built to minimize data collection by default.
+              AnalyzeSERP provides high-speed, deterministic DOM technical search diagnostics (with optional on-demand AI assistance), multi-URL competitor audits, Core Web Vitals checks, and white-label vector PDF reports. Because search optimization queries often involve confidential commercial strategy, our technical architecture is built to minimize data collection by default.
             </p>
           </section>
 

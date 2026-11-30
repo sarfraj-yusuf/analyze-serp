@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { generateRssFeedXml } from '@/lib/blog';
 
+export const revalidate = 60;
+
 export async function GET() {
-  const rssXml = generateRssFeedXml();
+  const rssXml = await generateRssFeedXml();
 
   return new NextResponse(rssXml, {
     headers: {
