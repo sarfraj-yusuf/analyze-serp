@@ -1,16 +1,16 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'WCAG Color Contrast Checker',
+  title: 'Free Color Contrast Checker (WCAG 2.1 AA / AAA)',
   description:
-    'Test foreground and background text color contrast ratios against WCAG 2.1 AA and AAA standards. Free online color contrast checker for web accessibility.',
+    'Test foreground and background text color contrast ratios against WCAG 2.1 AA (4.5:1) and AAA (7.0:1) standards or audit any live website URL free.',
   alternates: {
     canonical: 'https://analyzeserp.com/contrast-checker',
   },
   openGraph: {
     title: 'WCAG Color Contrast Checker | AnalyzeSERP',
     description:
-      'Test foreground and background text color contrast ratios against WCAG 2.1 AA and AAA standards.',
+      'Test foreground and background text color contrast ratios against WCAG 2.1 AA and AAA standards or audit any live website URL free.',
     url: 'https://analyzeserp.com/contrast-checker',
     type: 'website',
     images: [
@@ -28,36 +28,99 @@ export const metadata: Metadata = {
     creator: '@sarfrajyusuf',
     title: 'WCAG Color Contrast Checker | AnalyzeSERP',
     description:
-      'Test text color contrast ratios against WCAG 2.1 AA and AAA standards.',
+      'Test text color contrast ratios against WCAG 2.1 AA and AAA standards or audit any live website URL free.',
     images: ['/og-image.jpg'],
   },
 };
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: 'Home',
-      item: 'https://analyzeserp.com',
+const toolSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://analyzeserp.com',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Color Contrast Checker',
+        item: 'https://analyzeserp.com/contrast-checker',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'AnalyzeSERP WCAG 2.1 Color Contrast Checker',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    url: 'https://analyzeserp.com/contrast-checker',
+    description:
+      'Free WCAG 2.1 color contrast checker with live foreground/background picker, auto-fix contrast suggestions, CSS copy, and live website URL contrast audit.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
     },
-    {
-      '@type': 'ListItem',
-      position: 2,
-      name: 'Color Contrast Checker',
-      item: 'https://analyzeserp.com/contrast-checker',
-    },
-  ],
-};
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is a color contrast checker tool?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A color contrast checker tool measures the relative brightness between foreground text and background elements to determine whether a webpage meets W3C WCAG 2.1 visual accessibility standards.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the minimum WCAG 2.1 AA contrast ratio for web text?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'WCAG 2.1 Level AA requires a minimum contrast ratio of 4.5:1 for standard body text and 3.0:1 for large text (18pt+ or 14pt bold+).',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the difference between WCAG AA and WCAG AAA compliance?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Level AA is the standard legal and web benchmark (4.5:1 minimum). Level AAA is the enhanced gold standard (7.0:1 minimum) designed for high-contrast accessibility requirements.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why does color contrast impact mobile usability and Google rankings?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Low color contrast makes text unreadable under bright sunlight on mobile devices, increasing bounce rates and degrading user engagement signals evaluated by search engines.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How is color contrast ratio mathematically calculated?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Color contrast ratio is calculated using relative luminance values derived from sRGB color space components: Contrast Ratio = (L1 + 0.05) / (L2 + 0.05), ranging from 1:1 (identical colors) to 21:1 (black on white).',
+        },
+      },
+    ],
+  },
+];
 
 export default function ContrastCheckerLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchemas) }}
       />
       {children}
     </>

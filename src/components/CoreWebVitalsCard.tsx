@@ -24,6 +24,9 @@ import {
   ExternalLink,
   Layers,
   Server,
+  Copy,
+  Download,
+  FileCode,
 } from 'lucide-react';
 
 interface CoreWebVitalsCardProps {
@@ -138,6 +141,83 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
   const [data, setData] = useState<CoreWebVitalsData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(initialUrl));
   const [error, setError] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const buildMarkdownReport = (report: CoreWebVitalsData): string => {
+    const lines = [
+      `# PageSpeed & Core Web Vitals Report`,
+      `- **URL**: ${report.url}`,
+      `- **Strategy**: ${report.strategy.toUpperCase()}`,
+      `- **Core Web Vitals**: ${report.coreWebVitalsPassed ? 'PASSED' : 'NEEDS IMPROVEMENT'}`,
+      `- **Generated**: ${report.timestamp}`,
+      ``,
+      `## Lighthouse Scores`,
+      `- **Performance**: ${report.performanceScore}/100`,
+      report.seoScore !== undefined ? `- **SEO**: ${report.seoScore}/100` : '',
+      report.accessibilityScore !== undefined ? `- **Accessibility**: ${report.accessibilityScore}/100` : '',
+      report.bestPracticesScore !== undefined ? `- **Best Practices**: ${report.bestPracticesScore}/100` : '',
+      ``,
+      `## Core Web Vitals Metrics`,
+      `- **LCP**: ${report.lcp.displayValue} (${report.lcp.category})`,
+      `- **INP**: ${report.inp.displayValue} (${report.inp.category}${report.inp.label ? ` - ${report.inp.label}` : ''})`,
+      `- **CLS**: ${report.cls.displayValue} (${report.cls.category})`,
+      `- **FCP**: ${report.fcp.displayValue} (${report.fcp.category})`,
+      `- **TTFB**: ${report.ttfb.displayValue} (${report.ttfb.category})`,
+      report.speedIndex ? `- **Speed Index**: ${report.speedIndex.displayValue} (${report.speedIndex.category})` : '',
+    ].filter(Boolean);
+
+    if (report.opportunities?.length > 0) {
+      lines.push('', '## Top Optimization Opportunities');
+      report.opportunities.slice(0, 10).forEach((opp) => {
+        lines.push(`- **${opp.title}**${opp.displayValue ? ` (${opp.displayValue})` : ''}`);
+      });
+    }
+
+    return lines.join('\n');
+  };
+
+  const getSafeFilenameBase = (urlStr: string): string => {
+    try {
+      return new URL(urlStr).hostname.replace(/^www\./, '').replace(/[^a-z0-9.-]/gi, '-');
+    } catch {
+      return 'pagespeed-report';
+    }
+  };
+
+  const handleCopySummary = async () => {
+    if (!data) return;
+    try {
+      await navigator.clipboard.writeText(buildMarkdownReport(data));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const triggerDownload = (content: string, filename: string, mimeType: string) => {
+    const blob = new Blob([content], { type: mimeType });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+  };
+
+  const handleExportMarkdown = () => {
+    if (!data) return;
+    const base = getSafeFilenameBase(data.url);
+    triggerDownload(buildMarkdownReport(data), `${base}-${data.strategy}-speed.md`, 'text/markdown;charset=utf-8;');
+  };
+
+  const handleExportJson = () => {
+    if (!data) return;
+    const base = getSafeFilenameBase(data.url);
+    triggerDownload(JSON.stringify(data, null, 2), `${base}-${data.strategy}-pagespeed.json`, 'application/json;charset=utf-8;');
+  };
 
   const fetchSpeedData = async (url: string, strat: 'mobile' | 'desktop', forceRefresh: boolean = false) => {
     if (!url) return;
@@ -200,8 +280,8 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
           </p>
         </div>
 
-        {/* Strategy Switcher + Re-audit Button */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Strategy Switcher + Re-audit + Export Buttons */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/10 shadow-xs">
             <button
               onClick={() => setStrategy('mobile')}
@@ -231,12 +311,46 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
           <button
             onClick={() => fetchSpeedData(initialUrl, strategy, true)}
             disabled={isLoading}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
             title="Re-run Google PageSpeed audit"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-cyan-500 ${isLoading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
+
+          {data && !isLoading && (
+            <>
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                title="Copy Markdown summary"
+              >
+                {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedSummary ? 'Copied' : 'Copy'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportMarkdown}
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                title="Download Markdown report"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>MD</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                title="Download full raw JSON for developers"
+              >
+                <FileCode className="w-3.5 h-3.5" />
+                <span>JSON</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 

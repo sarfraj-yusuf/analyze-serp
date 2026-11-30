@@ -7,6 +7,7 @@ import { RedirectChainVisualizer } from '@/components/RedirectChainVisualizer';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { RedirectChainReportData } from '@/lib/redirect-tracer';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   Layers,
   RefreshCw,
@@ -52,9 +53,9 @@ export default function RedirectChainCheckerPage() {
         'Our parser recursively follows Location headers, measures latency per hop (ms), and flags status codes (301, 302, 307, 308, 404).',
     },
     {
-      title: '03. Review Flowchart Tree & Shorten Chains',
+      title: '03. Shorten Chains & Export Report',
       description:
-        'Inspect the visual step-by-step flowchart and apply direct 1-to-1 redirect updates to preserve link equity and crawler budget.',
+        'Inspect the visual step-by-step flowchart, apply direct 1-to-1 redirect fixes, and copy Markdown or download JSON for your dev team.',
     },
   ];
 
@@ -86,25 +87,10 @@ export default function RedirectChainCheckerPage() {
     },
   ];
 
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
+  const runTrace = async (rawTarget: string) => {
+    let targetUrl = rawTarget.trim();
+    if (!targetUrl) return;
 
-  const handleAudit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!urlInput.trim()) return;
-
-    let targetUrl = urlInput.trim();
     if (!/^https?:\/\//i.test(targetUrl)) {
       targetUrl = `https://${targetUrl}`;
       setUrlInput(targetUrl);
@@ -121,7 +107,7 @@ export default function RedirectChainCheckerPage() {
       });
 
       if (!res.ok) {
-        const errJson = await res.json();
+        const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || 'Failed to trace HTTP redirect chain.');
       }
 
@@ -135,14 +121,19 @@ export default function RedirectChainCheckerPage() {
     }
   };
 
+  const handleAudit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runTrace(urlInput);
+  };
+
+  const handleTrySample = async () => {
+    const sampleUrl = 'http://github.com';
+    setUrlInput(sampleUrl);
+    await runTrace(sampleUrl);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -167,7 +158,7 @@ export default function RedirectChainCheckerPage() {
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.025em]">
-            301/302 HTTP Redirect Chain Inspector
+            Free HTTP Redirect Checker &amp; Chain Tracer
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
@@ -215,7 +206,17 @@ export default function RedirectChainCheckerPage() {
                 <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Zero data logging · Transient HTTP trace</span>
               </div>
-              <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Follows 301, 302, 307, 308 headers</span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Follows 301, 302, 307, 308 headers</span>
+                <button
+                  type="button"
+                  onClick={handleTrySample}
+                  disabled={isLoading}
+                  className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Try Sample
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -235,7 +236,9 @@ export default function RedirectChainCheckerPage() {
         </section>
 
         {/* Editorial SEO & Technical Knowledge Container */}
-        <div className="max-w-5xl mx-auto w-full space-y-16 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">

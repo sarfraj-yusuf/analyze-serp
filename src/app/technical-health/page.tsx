@@ -5,8 +5,9 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { TechnicalHealthCard } from '@/components/TechnicalHealthCard';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
-import { TechnicalAudit } from '@/types/seo';
+import { SinglePageAudit } from '@/types/seo';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   Zap,
   Sparkles,
@@ -34,7 +35,7 @@ export default function TechnicalHealthPage() {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [technicalAudit, setTechnicalAudit] = useState<TechnicalAudit | null>(null);
+  const [auditResult, setAuditResult] = useState<SinglePageAudit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -88,25 +89,10 @@ export default function TechnicalHealthPage() {
     },
   ];
 
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
+  const runAudit = async (rawTarget: string) => {
+    let targetUrl = rawTarget.trim();
+    if (!targetUrl) return;
 
-  const handleAuditUrl = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!urlInput.trim()) return;
-
-    let targetUrl = urlInput.trim();
     if (!/^https?:\/\//i.test(targetUrl)) {
       targetUrl = `https://${targetUrl}`;
       setUrlInput(targetUrl);
@@ -122,16 +108,16 @@ export default function TechnicalHealthPage() {
         body: JSON.stringify({ urls: [targetUrl] }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error('Failed to fetch technical health audit data');
+        throw new Error(data.error || 'Failed to fetch technical health audit data.');
       }
 
-      const data = await res.json();
       if (data.results && data.results[0] && data.results[0].status === 'success') {
-        setTechnicalAudit(data.results[0].technicalAudit);
+        setAuditResult(data.results[0]);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results[0]?.errorMessage || 'Failed to inspect technical health');
+        throw new Error(data.results?.[0]?.errorMessage || 'Failed to inspect technical health.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred while executing technical health audit.');
@@ -140,14 +126,19 @@ export default function TechnicalHealthPage() {
     }
   };
 
+  const handleAuditUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runAudit(urlInput);
+  };
+
+  const handleTrySample = async () => {
+    const sampleUrl = 'https://stripe.com';
+    setUrlInput(sampleUrl);
+    await runAudit(sampleUrl);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -215,28 +206,46 @@ export default function TechnicalHealthPage() {
             <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5 font-mono">
                 <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Zero data logging · Transient client fetch</span>
+                <span>Zero data logging · Transient URL scan</span>
               </div>
-              <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Target: TTFB &lt;400ms · HTML &lt;150KB</span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Target: TTFB &lt;500ms · HTML &lt;150KB</span>
+                <button
+                  type="button"
+                  onClick={handleTrySample}
+                  disabled={isLoading}
+                  className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Try Sample
+                </button>
+              </div>
             </div>
 
             {error && <div className="text-xs text-red-600 dark:text-red-400 text-center font-semibold pt-1">{error}</div>}
           </div>
 
           {/* Immediate Audit Results Payoff */}
-          {technicalAudit && (
+          {auditResult?.technicalAudit && (
             <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4 mt-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">Technical Audit Scorecard</h3>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs">{urlInput}</span>
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs">{auditResult.url || urlInput}</span>
               </div>
-              <TechnicalHealthCard technicalAudit={technicalAudit} />
+              <TechnicalHealthCard
+                technicalAudit={auditResult.technicalAudit}
+                robotsValidation={auditResult.robotsValidation}
+                canonicalUrl={auditResult.meta?.canonicalUrl ?? undefined}
+                robotsDirective={auditResult.meta?.robotsDirective ?? undefined}
+                hasJsonLdSchema={auditResult.meta?.hasJsonLdSchema}
+              />
             </div>
           )}
         </section>
 
         {/* Editorial SEO & Technical Knowledge Container */}
-        <div className="max-w-5xl mx-auto w-full space-y-16 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">

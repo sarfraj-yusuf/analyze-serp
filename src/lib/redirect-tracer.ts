@@ -52,6 +52,7 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
 
   let currentUrl = initialUrl;
   let hasInfiniteLoop = false;
+  let loopTargetUrl: string | null = null;
   let hasTemporaryRedirectLeak = false;
   let totalLatencyMs = 0;
   const maxHops = 10;
@@ -59,6 +60,7 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
   for (let hopIndex = 1; hopIndex <= maxHops; hopIndex++) {
     if (visitedUrls.has(currentUrl)) {
       hasInfiniteLoop = true;
+      loopTargetUrl = currentUrl;
       break;
     }
     visitedUrls.add(currentUrl);
@@ -208,14 +210,16 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
 
   // Generate actionable SEO recommendations
   const recommendations: string[] = [];
+  const finalOkLatency = lastHop && lastHop.statusCode >= 200 && lastHop.statusCode < 300 ? lastHop.responseTimeMs : 0;
+  const redirectOverheadMs = Math.max(0, totalLatencyMs - finalOkLatency);
 
   if (hasInfiniteLoop) {
     recommendations.push(
-      'CRITICAL: Infinite Redirect Loop detected! Fix your .htaccess, Nginx rewrite rules, or Cloudflare Page Rules immediately.'
+      `CRITICAL: Infinite Redirect Loop detected${loopTargetUrl ? ` back to "${loopTargetUrl}"` : ''}! Fix your .htaccess, Nginx rewrite rules, or Cloudflare Page Rules immediately.`
     );
   }
 
-  if (lastHop.statusCode >= 400) {
+  if (lastHop && lastHop.statusCode >= 400) {
     recommendations.push(
       `CRITICAL: Final destination URL returned HTTP ${lastHop.statusCode}. Update the redirect target to an active 200 OK page.`
     );
@@ -223,7 +227,7 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
 
   if (totalHops > 1) {
     recommendations.push(
-      `Multi-Hop Chain Warning (${totalHops} redirects): Update Hop 1 directly to "${finalDestinationUrl}" to save ${totalLatencyMs}ms of latency and preserve crawl budget.`
+      `Multi-Hop Chain Warning (${totalHops} redirects): Update Hop 1 directly to "${finalDestinationUrl}" to save ~${redirectOverheadMs}ms of redirect overhead and preserve crawl budget.`
     );
   }
 

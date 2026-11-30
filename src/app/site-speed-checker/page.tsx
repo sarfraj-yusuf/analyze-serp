@@ -9,6 +9,7 @@ import { CoreWebVitalsCard } from '@/components/CoreWebVitalsCard';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { TechnicalAudit } from '@/types/seo';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   Zap,
   Sparkles,
@@ -77,16 +78,16 @@ function SiteSpeedCheckerContent() {
         body: JSON.stringify({ urls: [targetUrl] }),
       });
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error('Failed to audit technical site speed');
+        throw new Error(data.error || 'Failed to audit technical site speed.');
       }
 
-      const data = await res.json();
       if (data.results && data.results[0] && data.results[0].status === 'success') {
         setTechnicalAudit(data.results[0].technicalAudit);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results[0]?.errorMessage || 'Failed to analyze technical health');
+        throw new Error(data.results?.[0]?.errorMessage || 'Failed to analyze technical health.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred during speed analysis.');
@@ -120,9 +121,9 @@ function SiteSpeedCheckerContent() {
         'Evaluate 4 Google Lighthouse pillars (Performance, SEO, Best Practices, Accessibility) alongside LCP, INP, CLS, FCP, TTFB, and Speed Index.',
     },
     {
-      title: '03. Apply Copy-Ready Code Fixes',
+      title: '03. Apply Fix Code & Export Reports',
       description:
-        'Expand step-by-step resolution guides with tailored, copyable code snippets for Next.js/React, WordPress, or your Nginx/Apache web server.',
+        'Copy step-by-step code fixes for Next.js/React, WordPress, or Nginx/Apache, and export your full speed report as Markdown or raw JSON.',
     },
   ];
 
@@ -148,33 +149,19 @@ function SiteSpeedCheckerContent() {
         'Render-blocking scripts and stylesheets in the HTML <head> force the browser parser to pause until they download. You can eliminate render-blocking by adding defer/async to scripts, moving non-critical widgets to next/script (afterInteractive), and using critical CSS.',
     },
     {
+      question: 'Can I export or download my PageSpeed & Core Web Vitals report?',
+      answer:
+        'Yes. Unlike the standard Google PageSpeed web interface that only provides a share link, AnalyzeSERP lets you copy a clean Markdown summary or download full Markdown (.md) and raw JSON (.json) reports in 1 click for clients and developers.',
+    },
+    {
       question: 'How does page speed impact Google search rankings and mobile bounce rates?',
       answer:
         'Fast page speed reduces mobile bounce rates (by up to 32% as load time goes from 1s to 3s) and satisfies Google Page Experience ranking signals, directly improving organic search visibility.',
     },
   ];
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -199,11 +186,11 @@ function SiteSpeedCheckerContent() {
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.025em]">
-            Site Speed &amp; Core Web Vitals Auditor
+            Free Website Speed Test &amp; Core Web Vitals Checker
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Run an in-depth Google Lighthouse &amp; CrUX audit. Diagnose LCP, INP, CLS, TTFB, and render-blocking bottlenecks with step-by-step, copyable code fix guides.
+            Run a live Google PageSpeed &amp; Lighthouse test (LCP, INP, CLS, TTFB) in plain English—with copy-ready fix snippets and 1-click Markdown &amp; full JSON report exports.
           </p>
         </header>
 
@@ -316,7 +303,9 @@ function SiteSpeedCheckerContent() {
         )}
 
         {/* Editorial SEO & Technical Knowledge Container */}
-        <div className="max-w-5xl mx-auto w-full space-y-16 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ContrastReportData,
   calculateContrastRatio,
@@ -8,46 +8,50 @@ import {
   generateSuggestedColors,
 } from '@/lib/contrast-analyzer';
 import {
-  Sliders,
   CheckCircle2,
   XCircle,
   Sparkles,
   Palette,
+  ArrowLeftRight,
   ArrowRight,
   Type,
-  Gauge,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 interface ContrastPreviewControllerProps {
-  report: ContrastReportData;
+  report?: ContrastReportData | null;
+  onSwitchToPicker?: () => void;
 }
 
 type TextScale = 'body' | 'button' | 'heading';
 
 const UI_PRESETS = [
   { label: 'Emerald CTA', fg: '#000000', bg: '#10B981', text: 'Get Started Now' },
-  { label: 'Dark Surface', fg: '#F1F5F9', bg: '#0F172A', text: 'Executive Health Dashboard' },
-  { label: 'Clean Editorial', fg: '#1E293B', bg: '#FFFFFF', text: 'Fast Non-AI Competitor SERP Intelligence' },
-  { label: 'Accent Link', fg: '#2563EB', bg: '#F8FAFC', text: 'View Official Documentation' },
-  { label: 'Warning Alert', fg: '#B45309', bg: '#FEF3C7', text: 'Action Required: Fix Low Contrast' },
+  { label: 'Dark Surface', fg: '#F1F5F9', bg: '#0F172A', text: 'Readable Dark Card' },
+  { label: 'Light Paper', fg: '#1E293B', bg: '#FFFFFF', text: 'Clean Editorial Copy' },
+  { label: 'Warning Alert', fg: '#92400E', bg: '#FEF3C7', text: 'Low Contrast Warning' },
 ];
 
 export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps> = ({
   report,
+  onSwitchToPicker,
 }) => {
-  // Live Controller Custom State (Interactive Color Sandbox)
-  const firstPair = report.pairs[0] || {
-    fgColor: '#000000',
-    bgColor: '#10B981',
-    element: 'Primary Button',
-  };
+  const [customFg, setCustomFg] = useState<string>('#1E293B');
+  const [customBg, setCustomBg] = useState<string>('#FFFFFF');
+  const [previewText, setPreviewText] = useState<string>('The quick brown fox jumps over the lazy dog.');
+  const [textScale, setTextScale] = useState<TextScale>('body');
+  const [copiedCss, setCopiedCss] = useState(false);
 
-  const [customFg, setCustomFg] = useState<string>(firstPair.fgColor);
-  const [customBg, setCustomBg] = useState<string>(firstPair.bgColor);
-  const [previewText, setPreviewText] = useState<string>('Get Started Now');
-  const [textScale, setTextScale] = useState<TextScale>('button');
+  // Sync picker when a new URL audit report arrives
+  useEffect(() => {
+    if (report && report.pairs.length > 0) {
+      const firstFailing = report.pairs.find((p) => !p.wcagAaNormal) || report.pairs[0];
+      setCustomFg(firstFailing.fgColor);
+      setCustomBg(firstFailing.bgColor);
+    }
+  }, [report]);
 
-  // Compute live contrast ratio for controller
   const liveRatio = calculateContrastRatio(hexToRgb(customFg), hexToRgb(customBg));
   const isAaNormal = liveRatio >= 4.5;
   const isAaLarge = liveRatio >= 3.0;
@@ -55,467 +59,355 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
 
   const suggestions = generateSuggestedColors(customFg, customBg, 4.5);
 
+  const handleSwapColors = () => {
+    setCustomFg(customBg);
+    setCustomBg(customFg);
+  };
+
   const applySuggestedColors = () => {
     setCustomFg(suggestions.suggestedFg);
     setCustomBg(suggestions.suggestedBg);
   };
 
-  const handleSelectPreset = (preset: typeof UI_PRESETS[number]) => {
-    setCustomFg(preset.fg);
-    setCustomBg(preset.bg);
-    setPreviewText(preset.text);
+  const handleCopyCss = async () => {
+    const css = `color: ${customFg};\nbackground-color: ${customBg}; /* Contrast ${liveRatio}:1 */`;
+    try {
+      await navigator.clipboard.writeText(css);
+      setCopiedCss(true);
+      setTimeout(() => setCopiedCss(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
   };
 
-  // Piecewise gauge percentage mapping for intuitive visual representation of WCAG thresholds
-  const getGaugePercent = (ratio: number): number => {
-    if (ratio <= 1) return 0;
-    if (ratio < 3) return ((ratio - 1) / 2) * 25; // 1 to 3 -> 0% to 25%
-    if (ratio < 4.5) return 25 + ((ratio - 3) / 1.5) * 25; // 3 to 4.5 -> 25% to 50%
-    if (ratio < 7) return 50 + ((ratio - 4.5) / 2.5) * 25; // 4.5 to 7 -> 50% to 75%
-    return Math.min(100, 75 + ((ratio - 7) / 14) * 25); // 7 to 21 -> 75% to 100%
-  };
+  // If a URL audit report is provided, render the clean URL Audit Results view
+  if (report) {
+    return (
+      <div className="space-y-6">
+        {/* Audit Summary Card */}
+        <div className="glass-panel p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-16 h-16 rounded-2xl border flex flex-col items-center justify-center shrink-0 ${
+                report.overallScore >= 80
+                  ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
+                  : report.overallScore >= 50
+                  ? 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10'
+                  : 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10'
+              }`}
+            >
+              <span className="text-xl font-bold font-mono">{report.overallScore}%</span>
+              <span className="text-[9px] font-bold uppercase tracking-wider opacity-75">Pass</span>
+            </div>
 
-  return (
-    <div className="space-y-8">
-      {/* Overview Score Card */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-5">
-          <div
-            className={`w-20 h-20 rounded-2xl border flex flex-col items-center justify-center shrink-0 shadow-xs ${
-              report.overallScore >= 80
-                ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-                : report.overallScore >= 50
-                ? 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10'
-                : 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10'
-            }`}
-          >
-            <span className="text-2xl font-bold font-mono">{report.overallScore}%</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
-              WCAG Pass
-            </span>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+                Website Color Contrast Audit
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                {report.passedAaCount} of {report.totalPairsAudited} element pairs pass WCAG AA &bull;{' '}
+                {report.passedAaaCount} pass AAA
+              </p>
+            </div>
           </div>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                Official W3C WCAG 2.1 Standard
-              </span>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">
-              Visual Contrast Audit Report
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Audited <strong className="text-slate-800 dark:text-slate-100">{report.totalPairsAudited}</strong> element pairs: {report.passedAaCount} Passed AA, {report.passedAaaCount} Passed AAA.
-            </p>
-          </div>
-        </div>
-
-        {/* Discovered Brand Palette */}
-        {report.brandPalette.length > 0 && (
-          <div className="space-y-1.5 shrink-0 text-left sm:text-right">
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Discovered Brand Palette
-            </div>
-            <div className="flex items-center gap-1.5 justify-start sm:justify-end">
-              {report.brandPalette.map((hex, idx) => (
+          {report.brandPalette.length > 0 && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1">Palette:</span>
+              {report.brandPalette.slice(0, 6).map((hex, idx) => (
                 <button
                   type="button"
                   key={idx}
-                  onClick={() => setCustomBg(hex)}
-                  className="w-7 h-7 rounded-lg border border-slate-300 dark:border-white/20 cursor-pointer shadow-xs hover:scale-110 transition-transform"
+                  onClick={() => {
+                    setCustomBg(hex);
+                    onSwitchToPicker?.();
+                  }}
+                  className="w-6 h-6 rounded-md border border-slate-300 dark:border-white/20 cursor-pointer hover:scale-110 transition-transform"
                   style={{ backgroundColor: hex }}
-                  title={`Click to test background ${hex}`}
+                  title={`Test ${hex} in Color Picker`}
                 />
               ))}
             </div>
-          </div>
-        )}
-      </div>
-
-      {/* Interactive Live Color Controller & Sandbox */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-white/[0.08]">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                Interactive Color Controller
-              </span>
-            </div>
-            <h4 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-500" />
-              Real-Time Visual Contrast Sandbox
-            </h4>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Tweak hex values, pick colors, or select UI presets to see instant WCAG ratio &amp; preview updates.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={applySuggestedColors}
-            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0 active:scale-[0.98]"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Apply Compliant Colors</span>
-          </button>
+          )}
         </div>
 
-        {/* 1-Click Quick UI Presets */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-emerald-500" />
-              1-Click UI Presets:
-            </span>
-            <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">Test common design scenarios</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {UI_PRESETS.map((preset, idx) => (
-              <button
+        {/* Clean Element Pair Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {report.pairs.map((pair, idx) => {
+            const passed = pair.wcagAaNormal || pair.wcagAaLarge;
+            return (
+              <div
                 key={idx}
-                type="button"
-                onClick={() => handleSelectPreset(preset)}
-                className="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200/80 dark:border-white/[0.08] hover:border-emerald-500/40 dark:hover:border-emerald-500/40 bg-white/80 dark:bg-white/[0.03] text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+                className="p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-3 shadow-xs"
               >
-                <span
-                  className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-white/20 shrink-0"
-                  style={{ backgroundColor: preset.bg }}
-                />
-                <span>{preset.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Visual Contrast Spectrum Scale (1:1 to 21:1) */}
-        <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Gauge className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Contrast Spectrum Ratio:</span>
-              <strong className="font-mono text-sm text-slate-900 dark:text-white ml-1">
-                {liveRatio} : 1
-              </strong>
-            </span>
-            <span
-              className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase border ${
-                liveRatio >= 7.0
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
-                  : liveRatio >= 4.5
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
-                  : liveRatio >= 3.0
-                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
-                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
-              }`}
-            >
-              {liveRatio >= 7.0
-                ? 'WCAG AAA Gold Standard'
-                : liveRatio >= 4.5
-                ? 'WCAG AA Standard'
-                : liveRatio >= 3.0
-                ? 'WCAG AA Large Text Only'
-                : 'Fails WCAG Standards'}
-            </span>
-          </div>
-
-          {/* Continuum Track */}
-          <div className="relative pt-1 pb-3">
-            <div className="h-3 w-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 via-emerald-400 to-emerald-500 opacity-90 relative overflow-hidden" />
-            
-            {/* Needle / Marker */}
-            <div
-              className="absolute top-0 -translate-x-1/2 transition-all duration-200 flex flex-col items-center pointer-events-none"
-              style={{ left: `${getGaugePercent(liveRatio)}%` }}
-            >
-              <div className="w-3.5 h-3.5 bg-slate-900 dark:bg-white rounded-full shadow-md border-2 border-emerald-400" />
-              <div className="w-0.5 h-3 bg-slate-900 dark:bg-white" />
-            </div>
-
-            {/* Threshold Labels Below Track */}
-            <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 pt-1.5 px-0.5">
-              <span>1:1 (Fail)</span>
-              <span className="text-amber-600 dark:text-amber-400">3:1 (AA Large)</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">4.5:1 (AA Normal)</span>
-              <span className="text-cyan-600 dark:text-cyan-400 font-semibold">7:1 (AAA)</span>
-              <span>21:1 (Max)</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Color Controls */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Text Input Control */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                Preview Text Content:
-              </label>
-              <input
-                type="text"
-                value={previewText}
-                onChange={(e) => setPreviewText(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl glass-input text-xs font-semibold"
-                placeholder="Button Text"
-              />
-            </div>
-
-            {/* Foreground Text Color Picker */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/[0.08] space-y-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between">
-                <span>Text Color (Foreground)</span>
-                <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  {customFg}
-                </span>
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={customFg}
-                  onChange={(e) => setCustomFg(e.target.value.toUpperCase())}
-                  className="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent shrink-0"
-                />
-                <input
-                  type="text"
-                  value={customFg}
-                  onChange={(e) => setCustomFg(e.target.value.toUpperCase())}
-                  className="flex-1 px-3 py-2 rounded-lg glass-input font-mono text-xs font-bold uppercase"
-                />
-              </div>
-            </div>
-
-            {/* Background Container Color Picker */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/[0.08] space-y-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between">
-                <span>Background Container Color</span>
-                <span className="font-mono text-xs font-bold text-cyan-600 dark:text-cyan-400">
-                  {customBg}
-                </span>
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={customBg}
-                  onChange={(e) => setCustomBg(e.target.value.toUpperCase())}
-                  className="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent shrink-0"
-                />
-                <input
-                  type="text"
-                  value={customBg}
-                  onChange={(e) => setCustomBg(e.target.value.toUpperCase())}
-                  className="flex-1 px-3 py-2 rounded-lg glass-input font-mono text-xs font-bold uppercase"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Live Preview Sandbox & Compliance Badges */}
-          <div className="lg:col-span-7 space-y-5">
-            {/* Scale Toggle */}
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-white/[0.05]">
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-                <Type className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="font-medium">Preview Specimen Type:</span>
-              </div>
-              <div className="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-xs">
-                <button
-                  type="button"
-                  onClick={() => setTextScale('body')}
-                  className={`px-2.5 py-1 rounded-md transition-all font-medium cursor-pointer ${
-                    textScale === 'body'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Body (16px)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTextScale('button')}
-                  className={`px-2.5 py-1 rounded-md transition-all font-medium cursor-pointer ${
-                    textScale === 'button'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Button (14px Bold)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTextScale('heading')}
-                  className={`px-2.5 py-1 rounded-md transition-all font-medium cursor-pointer ${
-                    textScale === 'heading'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Headline (28px)
-                </button>
-              </div>
-            </div>
-
-            {/* Live Rendered Element Preview Box */}
-            <div
-              className="p-8 sm:p-10 rounded-2xl border-2 transition-all duration-200 shadow-sm flex flex-col items-center justify-center space-y-4 text-center min-h-[200px]"
-              style={{
-                backgroundColor: customBg,
-                color: customFg,
-                borderColor: liveRatio >= 4.5 ? '#10B981' : liveRatio >= 3.0 ? '#F59E0B' : '#EF4444',
-              }}
-            >
-              {textScale === 'heading' ? (
-                <div className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
-                  {previewText}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">
+                    {pair.element}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0 ${
+                      passed
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
+                        : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
+                    }`}
+                  >
+                    {pair.ratio}:1 &bull; {passed ? 'PASS AA' : 'FAIL AA'}
+                  </span>
                 </div>
-              ) : textScale === 'body' ? (
-                <p className="text-sm sm:text-base leading-relaxed max-w-md font-normal">
-                  {previewText}. Good contrast ensures quick readability under bright lighting conditions on mobile and desktop devices.
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  className="px-6 py-3 rounded-xl font-bold text-sm shadow-xs transition-transform cursor-pointer border"
+
+                <div
+                  className="px-4 py-3 rounded-xl border text-center font-semibold text-xs"
                   style={{
-                    backgroundColor: customBg,
-                    color: customFg,
-                    borderColor: customFg,
+                    backgroundColor: pair.bgColor,
+                    color: pair.fgColor,
+                    borderColor: 'rgba(148, 163, 184, 0.25)',
                   }}
                 >
-                  {previewText}
-                </button>
-              )}
-
-              <p className="text-[11px] opacity-75 max-w-md leading-relaxed font-mono">
-                Foreground: <span className="font-bold">{customFg}</span> · Background: <span className="font-bold">{customBg}</span>
-              </p>
-            </div>
-
-            {/* Live WCAG Compliance Badges Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div
-                className={`p-3.5 rounded-xl border text-center space-y-1 ${
-                  isAaNormal
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
-                }`}
-              >
-                <div className="text-[10px] font-mono font-bold uppercase">WCAG AA Normal</div>
-                <div className="text-base font-bold flex items-center justify-center gap-1 font-mono">
-                  {isAaNormal ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                  <span>{liveRatio} : 1</span>
+                  Sample {pair.element}
                 </div>
-                <div className="text-[9px] opacity-80 font-mono">Benchmark: &ge; 4.5:1</div>
-              </div>
 
-              <div
-                className={`p-3.5 rounded-xl border text-center space-y-1 ${
-                  isAaLarge
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
-                }`}
-              >
-                <div className="text-[10px] font-mono font-bold uppercase">WCAG AA Button/Large</div>
-                <div className="text-base font-bold flex items-center justify-center gap-1 font-mono">
-                  {isAaLarge ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                  <span>{liveRatio} : 1</span>
-                </div>
-                <div className="text-[9px] opacity-80 font-mono">Benchmark: &ge; 3.0:1</div>
-              </div>
-
-              <div
-                className={`p-3.5 rounded-xl border text-center space-y-1 ${
-                  isAaaNormal
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400'
-                }`}
-              >
-                <div className="text-[10px] font-mono font-bold uppercase">WCAG AAA Strict</div>
-                <div className="text-base font-bold flex items-center justify-center gap-1 font-mono">
-                  {isAaaNormal ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                  <span>{liveRatio} : 1</span>
-                </div>
-                <div className="text-[9px] opacity-80 font-mono">Benchmark: &ge; 7.0:1</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Audited Element Color Pair Cards */}
-      <div className="space-y-4">
-        <h4 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-          <Palette className="w-4 h-4 text-emerald-500" />
-          <span>Extracted Element Color Pair Audits ({report.pairs.length})</span>
-        </h4>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {report.pairs.map((pair, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-4 shadow-xs hover:border-slate-300 dark:hover:border-white/20 transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div className="font-bold text-sm text-slate-800 dark:text-slate-100 truncate max-w-[200px]">
-                  {pair.element}
-                </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase ${
-                    pair.wcagAaNormal || pair.wcagAaLarge
-                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-                      : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
-                  }`}
-                >
-                  {pair.wcagAaNormal || pair.wcagAaLarge ? 'PASSED AA' : 'FAILED AA'}
-                </span>
-              </div>
-
-              {/* Sample Element Render Box */}
-              <div
-                className="p-4 rounded-xl border text-center font-bold text-sm shadow-xs transition-transform"
-                style={{
-                  backgroundColor: pair.bgColor,
-                  color: pair.fgColor,
-                  borderColor: pair.fgColor,
-                }}
-              >
-                Sample {pair.element} Text
-              </div>
-
-              {/* Color Specs & Ratio */}
-              <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
-                <div className="p-2 rounded-lg bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06]">
-                  <div className="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Text</div>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{pair.fgColor}</div>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06]">
-                  <div className="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Background</div>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{pair.bgColor}</div>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06]">
-                  <div className="text-[9px] text-slate-500 dark:text-slate-400 uppercase">Ratio</div>
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400">{pair.ratio} : 1</div>
-                </div>
-              </div>
-
-              {/* Actionable Suggestion */}
-              <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] text-xs space-y-1">
-                <div className="font-bold flex items-center justify-between text-slate-800 dark:text-slate-200">
-                  <span>Suggested Fix:</span>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span>
+                    Text <strong className="text-slate-800 dark:text-slate-200">{pair.fgColor}</strong> &middot; BG{' '}
+                    <strong className="text-slate-800 dark:text-slate-200">{pair.bgColor}</strong>
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
-                      setCustomFg(pair.suggestedFgColor);
-                      setCustomBg(pair.suggestedBgColor);
+                      setCustomFg(pair.suggestedFgColor || pair.fgColor);
+                      setCustomBg(pair.suggestedBgColor || pair.bgColor);
+                      onSwitchToPicker?.();
                     }}
-                    className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-emerald-700 dark:text-emerald-400 hover:underline font-sans font-semibold inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Test in Sandbox</span>
+                    <span>Open in Picker</span>
                     <ArrowRight className="w-3 h-3" />
                   </button>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{pair.recommendation}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // Default Clean Color Picker View
+  return (
+    <div className="glass-panel p-5 sm:p-7 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Column (5 Cols): Color Controls */}
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            {/* Foreground */}
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
+              <label htmlFor="contrast-fg-hex" className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                <span>Text Color (Foreground)</span>
+                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{customFg}</span>
+              </label>
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="color"
+                  aria-label="Pick text color"
+                  value={customFg}
+                  onChange={(e) => setCustomFg(e.target.value.toUpperCase())}
+                  className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0"
+                />
+                <input
+                  id="contrast-fg-hex"
+                  type="text"
+                  value={customFg}
+                  onChange={(e) => setCustomFg(e.target.value.toUpperCase())}
+                  className="flex-1 px-3 py-2 rounded-lg glass-input font-mono text-xs font-semibold uppercase"
+                />
               </div>
             </div>
-          ))}
+
+            {/* Swap Button */}
+            <div className="flex justify-center -my-1">
+              <button
+                type="button"
+                onClick={handleSwapColors}
+                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 text-xs font-medium inline-flex items-center gap-1.5 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
+                title="Swap text and background colors"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>Swap Colors</span>
+              </button>
+            </div>
+
+            {/* Background */}
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
+              <label htmlFor="contrast-bg-hex" className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                <span>Background Color</span>
+                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{customBg}</span>
+              </label>
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="color"
+                  aria-label="Pick background color"
+                  value={customBg}
+                  onChange={(e) => setCustomBg(e.target.value.toUpperCase())}
+                  className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0"
+                />
+                <input
+                  id="contrast-bg-hex"
+                  type="text"
+                  value={customBg}
+                  onChange={(e) => setCustomBg(e.target.value.toUpperCase())}
+                  className="flex-1 px-3 py-2 rounded-lg glass-input font-mono text-xs font-semibold uppercase"
+                />
+              </div>
+            </div>
+
+            {/* Preview Text */}
+            <div className="space-y-1">
+              <label htmlFor="contrast-preview-text" className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Sample Text
+              </label>
+              <input
+                id="contrast-preview-text"
+                type="text"
+                value={previewText}
+                onChange={(e) => setPreviewText(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg glass-input text-xs"
+                placeholder="Type sample text..."
+              />
+            </div>
+          </div>
+
+          {/* Quick Presets */}
+          <div className="space-y-1.5 pt-1">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+              Presets:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {UI_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setCustomFg(preset.fg);
+                    setCustomBg(preset.bg);
+                    setPreviewText(preset.text);
+                  }}
+                  className="px-2 py-1 rounded-md text-[11px] font-medium border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.03] hover:border-emerald-500/40 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-white/20"
+                    style={{ backgroundColor: preset.bg }}
+                  />
+                  <span>{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column (7 Cols): Single Clear Ratio + Live Preview */}
+        <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
+          {/* Score & WCAG Status Header */}
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Contrast Ratio
+              </div>
+              <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+                {liveRatio} : 1
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { label: 'AA Normal (4.5:1)', pass: isAaNormal },
+                { label: 'AA Large (3:1)', pass: isAaLarge },
+                { label: 'AAA (7:1)', pass: isAaaNormal },
+              ].map((badge) => (
+                <span
+                  key={badge.label}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 border ${
+                    badge.pass
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-400'
+                  }`}
+                >
+                  {badge.pass ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                  <span>{badge.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Live Preview Box */}
+          <div
+            className="flex-1 p-6 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center text-center min-h-[170px] transition-colors"
+            style={{ backgroundColor: customBg, color: customFg }}
+          >
+            {textScale === 'heading' ? (
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+                {previewText}
+              </div>
+            ) : textScale === 'body' ? (
+              <p className="text-sm sm:text-base leading-relaxed max-w-md">
+                {previewText}
+              </p>
+            ) : (
+              <span
+                className="px-5 py-2.5 rounded-xl font-bold text-sm border"
+                style={{ backgroundColor: customBg, color: customFg, borderColor: customFg }}
+              >
+                {previewText}
+              </span>
+            )}
+          </div>
+
+          {/* Bottom Controls: Specimen Scale + Fix & Copy */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-xs">
+              <Type className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1" />
+              {(
+                [
+                  { id: 'body', label: 'Body' },
+                  { id: 'button', label: 'Button' },
+                  { id: 'heading', label: 'Heading' },
+                ] as const
+              ).map((scale) => (
+                <button
+                  key={scale.id}
+                  type="button"
+                  onClick={() => setTextScale(scale.id)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    textScale === scale.id
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {scale.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!isAaNormal && (
+                <button
+                  type="button"
+                  onClick={applySuggestedColors}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Auto-Fix Contrast</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyCss}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                {copiedCss ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedCss ? 'CSS Copied' : 'Copy CSS'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

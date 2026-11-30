@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { RedirectChainReportData } from '@/lib/redirect-tracer';
 import {
   ArrowRight,
@@ -12,9 +12,11 @@ import {
   ShieldAlert,
   Server,
   Zap,
-  HelpCircle,
   ExternalLink,
   Layers,
+  Copy,
+  Check,
+  FileCode,
 } from 'lucide-react';
 
 interface RedirectChainVisualizerProps {
@@ -22,6 +24,58 @@ interface RedirectChainVisualizerProps {
 }
 
 export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = ({ report }) => {
+  const [copied, setCopied] = useState(false);
+
+  const buildMarkdownReport = () => {
+    const lines = [
+      `# Redirect Chain Trace Report`,
+      `- **Initial URL**: ${report.initialUrl}`,
+      `- **Final Destination**: ${report.finalDestinationUrl}`,
+      `- **Verdict**: ${report.statusVerdict} (${report.overallScore}%)`,
+      `- **Total Hops**: ${report.totalHops}`,
+      `- **Total Delay**: ${report.totalLatencyMs}ms`,
+      ``,
+      `## Hops`,
+      ...report.hops.map(
+        (h) =>
+          `${h.hopNumber}. **HTTP ${h.statusCode || 'ERR'}** (${h.responseTimeMs}ms) — \`${h.url}\`${
+            h.destinationUrl ? ` -> \`${h.destinationUrl}\`` : ''
+          }`
+      ),
+      ``,
+      `## Recommendations`,
+      ...report.recommendations.map((r) => `- ${r}`),
+    ];
+    return lines.join('\n');
+  };
+
+  const handleCopyReport = async () => {
+    try {
+      await navigator.clipboard.writeText(buildMarkdownReport());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(report, null, 2)], {
+      type: 'application/json;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    let host = 'redirect-trace';
+    try {
+      host = new URL(report.initialUrl).hostname.replace(/^www\./, '');
+    } catch {}
+    a.download = `${host}-redirect-trace.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
   return (
     <div className="space-y-8">
       {/* Overview Status Banner */}
@@ -45,7 +99,7 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
           <div>
             <div className="flex items-center gap-2">
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-extrabold tracking-wider border ${
+                className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-extrabold tracking-wider border inline-flex items-center gap-1.5 ${
                   report.statusVerdict === 'EXCELLENT'
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                     : report.statusVerdict === 'WARNING'
@@ -53,10 +107,30 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
                     : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                 }`}
               >
-                {report.statusVerdict === 'EXCELLENT' && '🟢 Optimal Redirect Route'}
-                {report.statusVerdict === 'WARNING' && '🟡 Multi-Hop / 302 Temporary Warning'}
-                {report.statusVerdict === 'CRITICAL_LOOP' && '🔴 Infinite Loop Detected'}
-                {report.statusVerdict === 'BROKEN_CHAIN' && '🔴 Broken Redirect Chain'}
+                {report.statusVerdict === 'EXCELLENT' && (
+                  <>
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>Optimal Redirect Route</span>
+                  </>
+                )}
+                {report.statusVerdict === 'WARNING' && (
+                  <>
+                    <AlertTriangle className="w-3 h-3" />
+                    <span>Multi-Hop / 302 Temporary Warning</span>
+                  </>
+                )}
+                {report.statusVerdict === 'CRITICAL_LOOP' && (
+                  <>
+                    <XCircle className="w-3 h-3" />
+                    <span>Infinite Loop Detected</span>
+                  </>
+                )}
+                {report.statusVerdict === 'BROKEN_CHAIN' && (
+                  <>
+                    <XCircle className="w-3 h-3" />
+                    <span>Broken Redirect Chain</span>
+                  </>
+                )}
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">
@@ -68,23 +142,44 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
           </div>
         </div>
 
-        {/* Quick Stats Grid */}
-        <div className="grid grid-cols-2 gap-3 shrink-0 w-full md:w-auto">
-          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-            <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
-              Total Hops
+        {/* Quick Stats Grid + Export Actions */}
+        <div className="flex flex-col items-end gap-2.5 shrink-0 w-full md:w-auto">
+          <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+            <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
+                Total Hops
+              </div>
+              <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-0.5">
+                {report.totalHops}
+              </div>
             </div>
-            <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-0.5">
-              {report.totalHops}
+            <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
+                Total Delay
+              </div>
+              <div className="text-xl font-bold text-emerald-500 font-mono mt-0.5">
+                {report.totalLatencyMs}ms
+              </div>
             </div>
           </div>
-          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-            <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
-              Total Delay
-            </div>
-            <div className="text-xl font-bold text-emerald-500 font-mono mt-0.5">
-              {report.totalLatencyMs}ms
-            </div>
+
+          <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+            <button
+              type="button"
+              onClick={handleCopyReport}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <FileCode className="w-3.5 h-3.5" />
+              <span>JSON</span>
+            </button>
           </div>
         </div>
       </div>

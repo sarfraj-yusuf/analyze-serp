@@ -7,9 +7,18 @@ import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
 interface TechnicalHealthCardProps {
   technicalAudit: TechnicalAudit;
   robotsValidation?: RobotsValidationResult;
+  canonicalUrl?: string;
+  robotsDirective?: string;
+  hasJsonLdSchema?: boolean;
 }
 
-export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({ technicalAudit, robotsValidation }) => {
+export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
+  technicalAudit,
+  robotsValidation,
+  canonicalUrl,
+  robotsDirective,
+  hasJsonLdSchema,
+}) => {
   const {
     ttfbMs,
     totalDownloadTimeMs,
@@ -90,9 +99,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({ techni
             <span className="text-slate-500 dark:text-slate-400">
               {ttfbMs <= 300
                 ? 'Fast server response: Keeps initial visitors from bouncing.'
-                : ttfbMs <= 600
+                : ttfbMs <= 500
                 ? 'Moderate latency: Minor delay before content starts rendering.'
-                : 'High latency risk: Sluggish server increases mobile bounce rate by ~32%.'}
+                : 'High latency risk (>500ms): Sluggish server increases mobile bounce rate.'}
             </span>
           </div>
         </div>
@@ -128,9 +137,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({ techni
           <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
-              {domNodeCount < 800 && maxDomDepth <= 32
+              {domNodeCount <= 1000 && maxDomDepth <= 32
                 ? 'Clean DOM structure: Smooth page scrolling with zero layout stutter.'
-                : 'Deep DOM tree: Causes UI lag and hurts Google Core Web Vitals (INP).'}
+                : 'Heavy/deep DOM tree: Increases memory usage and hurts Core Web Vitals (INP).'}
             </span>
           </div>
         </div>
@@ -147,9 +156,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({ techni
           <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
-              {inlineScriptSizeKb < 25
+              {inlineScriptSizeKb <= 50
                 ? 'Unblocked parser: Browsers render headline text without script pause.'
-                : 'Render-blocking scripts: Delays the moment visitors can interact with page.'}
+                : 'Heavy inline scripts (>50kB): Delays initial parsing and interactivity.'}
             </span>
           </div>
         </div>
@@ -219,6 +228,64 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({ techni
             </div>
             <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
               {hasCharsetMeta ? 'Renders foreign characters and symbols without corruption.' : 'Risk of distorted text and symbol rendering on mobile.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Indexability & Asset Overhead Summary */}
+      <div className="p-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3">
+        <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+          Indexability &amp; Asset Overhead
+        </h5>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
+            <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
+              <span>Canonical Tag</span>
+              {canonicalUrl ? (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                  Declared
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
+                  Missing
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] font-mono text-slate-500 dark:text-gray-400 truncate" title={canonicalUrl || 'No canonical link tag found'}>
+              {canonicalUrl || 'Add <link rel="canonical"> to avoid duplicate URL indexing.'}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
+            <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
+              <span>Meta Robots &amp; Schema</span>
+              {robotsDirective?.toLowerCase().includes('noindex') ? (
+                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold">
+                  noindex
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                  Indexable
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+              Directive: <span className="font-mono">{robotsDirective || 'index, follow (default)'}</span>
+              {hasJsonLdSchema !== undefined && ` · JSON-LD: ${hasJsonLdSchema ? 'Present' : 'None'}`}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
+            <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
+              <span>External &amp; Style Assets</span>
+              <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400 font-bold">
+                {externalScriptCount} JS / {externalStyleCount} CSS
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+              Inline CSS: {inlineStyleSizeKb} kB ({inlineStyleCount} blocks)
             </p>
           </div>
         </div>

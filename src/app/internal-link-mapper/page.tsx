@@ -6,6 +6,9 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { InternalLinkTopologyModal } from '@/components/InternalLinkTopologyModal';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
+import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
+import { triggerToolExecutionFeedback } from '@/lib/feedback-trigger';
 import {
   Network,
   Link2,
@@ -16,6 +19,7 @@ import {
   Copy,
   Sparkles,
   AlertTriangle,
+  AlertCircle,
   CheckCircle2,
   Download,
   Key,
@@ -28,6 +32,8 @@ import {
   TrendingUp,
   Maximize2,
   ChevronDown,
+  Globe,
+  RefreshCw,
 } from 'lucide-react';
 import { LinkItem, SinglePageAudit } from '@/types/seo';
 import {
@@ -76,7 +82,14 @@ const FAQS = [
 ];
 
 export default function InternalLinkMapperPage() {
+  const [urlInput, setUrlInput] = useState('');
   const [targetUrl, setTargetUrl] = useState(SAMPLE_INITIAL_URL);
+  const [activeLinks, setActiveLinks] = useState<LinkItem[]>(SAMPLE_LINKS);
+  const [activeWordCount, setActiveWordCount] = useState<number>(1400);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLiveScan, setIsLiveScan] = useState(false);
+
   const [keyword, setKeyword] = useState('technical seo audit');
   const [activeMainTab, setActiveMainTab] = useState<'hubs' | 'all-links'>('hubs');
   const [anchorFilter, setAnchorFilter] = useState<'all' | DetailedAnchorCategory>('all');
@@ -85,10 +98,61 @@ export default function InternalLinkMapperPage() {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  const handleMapUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!urlInput.trim()) return;
+
+    let normalized = urlInput.trim();
+    if (!/^https?:\/\//i.test(normalized)) {
+      normalized = `https://${normalized}`;
+      setUrlInput(normalized);
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls: [normalized], keyword: keyword.trim() || undefined }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to map internal links for this URL.');
+      }
+
+      const result = data.results?.[0];
+      if (result && result.status === 'success' && result.linkAudit) {
+        setTargetUrl(result.url || normalized);
+        setActiveLinks(result.linkAudit.links || []);
+        setActiveWordCount(result.wordCount || 1000);
+        setIsLiveScan(true);
+        triggerToolExecutionFeedback();
+      } else {
+        throw new Error(result?.errorMessage || 'Unable to extract internal links from this page.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred while mapping links.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetSample = () => {
+    setUrlInput('');
+    setTargetUrl(SAMPLE_INITIAL_URL);
+    setActiveLinks(SAMPLE_LINKS);
+    setActiveWordCount(1400);
+    setIsLiveScan(false);
+    setError(null);
+  };
+
   // Compute topology
   const topology: LinkTopologyAnalysisResult = useMemo(() => {
-    return analyzeLinkTopology(SAMPLE_LINKS, targetUrl, 1400, keyword);
-  }, [targetUrl, keyword]);
+    return analyzeLinkTopology(activeLinks, targetUrl, activeWordCount, keyword);
+  }, [activeLinks, targetUrl, activeWordCount, keyword]);
 
   const filteredLinks = useMemo(() => {
     return topology.detailedLinks.filter((l) => {
@@ -128,25 +192,8 @@ export default function InternalLinkMapperPage() {
     'naked-url': 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
   };
 
-  const jsonLdFaq = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQS.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.a,
-      },
-    })),
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }}
-      />
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-12">
@@ -173,10 +220,10 @@ export default function InternalLinkMapperPage() {
             <span>PageRank Flow &amp; Topic Cluster Intelligence • 100% Free</span>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight text-balance">
-            Competitor Internal Linking Topology &amp; Anchor Text Distribution Mapper
+            Free Internal Link Checker &amp; Anchor Text Mapper
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed text-balance">
-            Uncover how top-ranking Google competitors architect their topic clusters, distribute PageRank to target hubs, and balance anchor text diversity to avoid search spam penalties.
+            Scan any live webpage URL to map internal link hubs, check anchor text diversity, detect over-optimization risks, and improve PageRank flow.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -199,7 +246,57 @@ export default function InternalLinkMapperPage() {
 
         {/* Embedded Interactive Workbench */}
         <section className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-950 shadow-xl overflow-hidden">
-          
+          {/* Live URL Scan Bar */}
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-900/80 space-y-2.5">
+            <form onSubmit={handleMapUrl} className="flex flex-col sm:flex-row items-center gap-2.5">
+              <div className="relative flex-1 w-full">
+                <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="Enter any webpage URL to map live internal links (e.g. https://yourdomain.com/blog-post)"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="submit"
+                  disabled={isLoading || !urlInput.trim()}
+                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  {isLoading ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Mapping...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-3.5 h-3.5" />
+                      <span>Map Live URL</span>
+                    </>
+                  )}
+                </button>
+                {isLiveScan && (
+                  <button
+                    type="button"
+                    onClick={handleResetSample}
+                    className="px-3 py-2.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer shrink-0"
+                  >
+                    Sample
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {error && (
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+          </div>
+
           {/* Top Workbench Header */}
           <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -207,7 +304,7 @@ export default function InternalLinkMapperPage() {
                 <Network className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                Topology Studio Demo Workbench
+                {isLiveScan ? `Live Map: ${targetUrl}` : 'Sample Topology Workbench'}
               </span>
             </div>
 
@@ -492,6 +589,9 @@ export default function InternalLinkMapperPage() {
           </div>
         </section>
 
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
         {/* 3 Steps Workflow */}
         <section className="space-y-6 pt-4">
           <div className="text-center max-w-2xl mx-auto space-y-2">
@@ -636,6 +736,9 @@ export default function InternalLinkMapperPage() {
             })}
           </div>
         </section>
+
+        <CompactToolDock currentTool="internal-link-mapper" />
+        </div>
       </main>
 
       <Footer />
@@ -646,8 +749,8 @@ export default function InternalLinkMapperPage() {
           onClose={() => setIsModalOpen(false)}
           initialUrl={targetUrl}
           initialKeyword={keyword}
-          links={SAMPLE_LINKS}
-          wordCount={1400}
+          links={activeLinks}
+          wordCount={activeWordCount}
         />
       )}
 

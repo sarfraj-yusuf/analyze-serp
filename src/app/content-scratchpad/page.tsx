@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { ContentScratchpadModal } from '@/components/ContentScratchpadModal';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   FileText,
   Key,
@@ -691,6 +692,8 @@ export default function ContentScratchpadPage() {
             </div>
           </div>
         </section>
+
+        <ToolGuideDivider />
 
         {/* 3 Steps Workflow */}
         <section className="space-y-6 pt-4">

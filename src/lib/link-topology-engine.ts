@@ -134,15 +134,15 @@ export function classifyDetailedAnchor(
   const cleanText = text.toLowerCase().trim();
   const cleanKw = targetKeyword.toLowerCase().trim();
 
-  // 1. Naked URL check (anchor text looks like a URL or matches href)
+  // 1. Naked URL check (anchor text must be a single URL/domain token or match href)
+  const isSingleToken = !/\s/.test(cleanText);
   if (
-    cleanText.startsWith('http://') ||
-    cleanText.startsWith('https://') ||
-    cleanText.startsWith('www.') ||
-    cleanText.includes('.com') ||
-    cleanText.includes('.org') ||
-    cleanText.includes('.io') ||
-    cleanText === href.toLowerCase().trim()
+    cleanText === href.toLowerCase().trim() ||
+    (isSingleToken &&
+      (cleanText.startsWith('http://') ||
+        cleanText.startsWith('https://') ||
+        cleanText.startsWith('www.') ||
+        /^[a-z0-9-]+(?:\.[a-z]{2,})+(?:\/\S*)?$/i.test(cleanText)))
   ) {
     return 'naked-url';
   }

@@ -7,6 +7,7 @@ import { WhiteLabelPdfModal } from '@/components/WhiteLabelPdfModal';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { SinglePageAudit } from '@/types/seo';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   FileText,
   Sparkles,
@@ -240,7 +241,9 @@ export default function PdfReportsPage() {
         </section>
 
         {/* Editorial SEO & Reporting Knowledge Container */}
-        <div className="max-w-5xl mx-auto w-full space-y-16 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">

@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { AuthModal } from '@/components/AuthModal';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   Award,
   Sparkles,
@@ -991,6 +992,8 @@ export default function FeaturedSnippetOptimizerPage() {
             </div>
           </div>
         </div>
+
+        <ToolGuideDivider />
 
         {/* 4-Pillar Position 0 Algorithmic Bento Grid */}
         <section className="space-y-6 pt-4">

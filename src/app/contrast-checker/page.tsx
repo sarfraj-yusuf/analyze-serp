@@ -7,6 +7,7 @@ import { ContrastPreviewController } from '@/components/ContrastPreviewControlle
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
 import { ContrastReportData } from '@/lib/contrast-analyzer';
 import { CompactToolDock } from '@/components/CompactToolDock';
+import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
   Palette,
   Sparkles,
@@ -97,9 +98,10 @@ const DEFAULT_SAMPLE_REPORT: ContrastReportData = {
 
 export default function ColorContrastCheckerPage() {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
+  const [activeMode, setActiveMode] = useState<'picker' | 'url'>('picker');
   const [urlInput, setUrlInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [report, setReport] = useState<ContrastReportData | null>(DEFAULT_SAMPLE_REPORT);
+  const [report, setReport] = useState<ContrastReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -109,19 +111,19 @@ export default function ColorContrastCheckerPage() {
 
   const steps = [
     {
-      title: '01. Enter Target Webpage URL',
+      title: '01. Pick Hex Colors or Audit a URL',
       description:
-        'Submit any landing page URL to trigger server-side DOM parsing and CSS background/text color pair extraction.',
+        'Test foreground and background colors in the Color Picker—or switch to Audit Website URL to extract live page color pairs.',
     },
     {
-      title: '02. Compute W3C Relative Luminance & Contrast Ratios',
+      title: '02. Check WCAG 2.1 AA & AAA Ratios',
       description:
-        'Our algorithm calculates official W3C relative luminance values and tests color pairs against WCAG 2.1 AA (4.5:1) and AAA (7.0:1) requirements.',
+        'See instant contrast ratios against 4.5:1 (AA Normal), 3.0:1 (AA Large), and 7.0:1 (AAA) accessibility thresholds.',
     },
     {
-      title: '03. Tweak Live Color Controller & Apply Suggestions',
+      title: '03. Auto-Fix Contrast & Copy CSS',
       description:
-        'Select color pairs or tweak Hex values live in our interactive sandbox preview to achieve 100% WCAG visual accessibility compliance.',
+        'Swap colors, click Auto-Fix Contrast to generate compliant shades automatically, and copy ready-to-use CSS in 1 click.',
     },
   ];
 
@@ -153,20 +155,6 @@ export default function ColorContrastCheckerPage() {
     },
   ];
 
-  // FAQPage JSON-LD Structured Data
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
-
   const handleAudit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!urlInput.trim()) return;
@@ -188,7 +176,7 @@ export default function ColorContrastCheckerPage() {
       });
 
       if (!res.ok) {
-        const errJson = await res.json();
+        const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || 'Failed to analyze color contrast.');
       }
 
@@ -198,7 +186,7 @@ export default function ColorContrastCheckerPage() {
     } catch (err: any) {
       setError(
         err.message ||
-          'Unable to automatically extract CSS colors from this page. You can still test any custom color pair using our Live Color Sandbox below!'
+          'Unable to automatically extract CSS colors from this page. Try switching to the Color Picker tab to test custom hex pairs.'
       );
     } finally {
       setIsLoading(false);
@@ -207,12 +195,6 @@ export default function ColorContrastCheckerPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* FAQ Schema Script Injection */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -237,74 +219,115 @@ export default function ColorContrastCheckerPage() {
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.025em]">
-            WCAG 2.1 Color Contrast Checker
+            Free WCAG 2.1 Color Contrast Checker
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Audit webpage color accessibility, test W3C relative luminance ratios against WCAG 2.1 AA (4.5:1) &amp; AAA (7.0:1) thresholds, and tweak hex values in real time.
+            Check foreground and background contrast ratios against WCAG 2.1 AA (4.5:1) &amp; AAA (7.0:1), auto-fix low-contrast pairs, or audit any live website URL.
           </p>
         </header>
 
-        {/* Top-Fold Tool Input Dock & Live Sandbox */}
-        <section aria-label="Color Contrast Audit Input Form" className="space-y-6">
-          <div className="max-w-3xl mx-auto glass-panel hero-input-dock rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08] space-y-4">
-            <form onSubmit={handleAudit} className="flex flex-col sm:flex-row items-center gap-3">
-              <div className="relative flex-1 w-full">
-                <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="example.com or https://example.com/landing-page"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none font-mono transition-all"
-                />
-              </div>
+        {/* Top-Fold Clean 2-Mode Workbench */}
+        <section aria-label="Color Contrast Checker Tool" className="max-w-5xl mx-auto w-full space-y-5">
+          {/* Mode Tabs */}
+          <div className="flex justify-center">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08]">
+              <button
+                type="button"
+                onClick={() => setActiveMode('picker')}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeMode === 'picker'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Color Picker</span>
+              </button>
 
               <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer shrink-0 disabled:opacity-50 active:scale-[0.98]"
+                type="button"
+                onClick={() => setActiveMode('url')}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeMode === 'url'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
               >
-                {isLoading ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Extracting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-4 h-4" />
-                    <span>Extract Live Colors</span>
-                  </>
-                )}
+                <Globe className="w-3.5 h-3.5 text-cyan-500" />
+                <span>Audit Website URL</span>
               </button>
-            </form>
-
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
-              <div className="flex items-center gap-1.5 font-mono">
-                <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Zero data logging · Client-side analysis</span>
-              </div>
-              <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">WCAG AA: &ge;4.5:1 · WCAG AAA: &ge;7.0:1</span>
             </div>
-
-            {error && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
           </div>
 
-          {/* Interactive Live Controller & Sandbox always available */}
-          {report && (
-            <div className="animate-in fade-in duration-200">
-              <ContrastPreviewController report={report} />
+          {activeMode === 'picker' ? (
+            <div className="animate-in fade-in duration-150">
+              <ContrastPreviewController />
+            </div>
+          ) : (
+            <div className="space-y-6 animate-in fade-in duration-150">
+              <div className="max-w-3xl mx-auto glass-panel hero-input-dock rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/[0.08] space-y-4">
+                <form onSubmit={handleAudit} className="flex flex-col sm:flex-row items-center gap-3">
+                  <div className="relative flex-1 w-full">
+                    <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="example.com or https://example.com/landing-page"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none font-mono transition-all"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer shrink-0 disabled:opacity-50 active:scale-[0.98]"
+                  >
+                    {isLoading ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Extracting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4" />
+                        <span>Audit Colors</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-1.5 font-mono">
+                    <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span>Zero data logging · Transient URL scan</span>
+                  </div>
+                  <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">WCAG AA: &ge;4.5:1 · WCAG AAA: &ge;7.0:1</span>
+                </div>
+
+                {error && (
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+              </div>
+
+              {report && (
+                <ContrastPreviewController
+                  report={report}
+                  onSwitchToPicker={() => setActiveMode('picker')}
+                />
+              )}
             </div>
           )}
         </section>
 
         {/* Editorial SEO & Accessibility Knowledge Container */}
-        <div className="max-w-5xl mx-auto w-full space-y-16 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+        <ToolGuideDivider />
+
+        <div className="max-w-5xl mx-auto w-full space-y-16 rounded-3xl bg-slate-100/60 dark:bg-white/[0.015] border border-slate-200/70 dark:border-white/[0.06] px-5 sm:px-8 py-10">
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
