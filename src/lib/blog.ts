@@ -123,10 +123,19 @@ function ensureBlogsDirectory(): void {
 export function normalizeBlogImagePath(rawImage?: string): string {
   if (!rawImage) return '/blog/images/competitor-analysis-hero-7-steps.webp';
   let cleaned = rawImage.trim().replace(/^\.\//, '');
+  if (cleaned.startsWith('http://') || cleaned.startsWith('https://')) {
+    return cleaned;
+  }
   if (cleaned.startsWith('blog/')) {
     cleaned = '/' + cleaned;
   } else if (!cleaned.startsWith('/')) {
     cleaned = '/' + cleaned;
+  }
+  if (cleaned.startsWith('/uploads/blog/')) {
+    const filename = cleaned.slice('/uploads/blog/'.length);
+    if (filename && !filename.includes('/')) {
+      return `/api/media/blog/${filename}`;
+    }
   }
   return cleaned;
 }

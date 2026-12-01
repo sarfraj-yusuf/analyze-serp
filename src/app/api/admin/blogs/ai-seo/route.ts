@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminSession } from '@/lib/auth-admin';
+import { callGeminiApi } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,14 +8,6 @@ export async function POST(req: Request) {
   const authResult = await verifyAdminSession(req, '/api/admin/blogs/ai-seo');
   if (!authResult.authorized) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'GEMINI_API_KEY is not configured on the server.' },
-      { status: 503 }
-    );
   }
 
   try {
@@ -40,33 +33,11 @@ Title: ${title || 'Untitled'}
 Content Excerpt:
 ${contentMdx || '(No content yet — base suggestions on title)'}`;
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.4,
-            responseMimeType: 'application/json',
-          },
-        }),
-      }
-    );
+    const rawText = await callGeminiApi(prompt, {
+      jsonMode: true,
+      temperature: 0.4,
+    });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      console.error('[AI SEO Suggest Error]:', res.status, errText);
-      return NextResponse.json(
-        { error: 'AI SEO service returned an error. Please try again.' },
-        { status: 502 }
-      );
-    }
-
-    const json = await res.json();
-    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
 
@@ -81,8 +52,12 @@ ${contentMdx || '(No content yet — base suggestions on title)'}`;
           : [],
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[AI SEO Suggest Exception]:', error);
-    return NextResponse.json({ error: 'Failed to generate AI SEO suggestions.' }, { status: 500 });
+    const status = error?.message?.includes('GEMINI_API_KEY') ? 503 : 500;
+    return NextResponse.json(
+      { error: error?.message || 'Failed to generate AI SEO suggestions.' },
+      { status }
+    );
   }
 }

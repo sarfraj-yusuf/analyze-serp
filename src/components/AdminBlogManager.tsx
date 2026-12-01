@@ -446,6 +446,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   const [mediaModalMode, setMediaModalMode] = useState<'cover' | 'inline' | 'manage'>('manage');
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const skipNextAutosaveRef = useRef(false);
 
   const loadPosts = async () => {
     setLoading(true);
@@ -486,9 +487,13 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
     }
   }, []);
 
-  // Auto-save active editor draft to localStorage
+  // Auto-save active editor draft to localStorage (only after real user edits)
   useEffect(() => {
     if (view !== 'editor') return;
+    if (skipNextAutosaveRef.current) {
+      skipNextAutosaveRef.current = false;
+      return;
+    }
     if (!title.trim() && !contentMdx.trim()) return;
 
     const timer = setTimeout(() => {
@@ -556,6 +561,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   }, [view, isFullscreen, saving, status, title, slug, seoTitle, description, contentMdx, category, tagsInput, image, imageAlt, author, authorRole, featured]);
 
   const startNewPost = () => {
+    skipNextAutosaveRef.current = true;
     setEditingId(null);
     setTitle('');
     setSlug('');
@@ -582,6 +588,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   };
 
   const startEditPost = (post: DbBlogPost) => {
+    skipNextAutosaveRef.current = true;
     setEditingId(post.id);
     setTitle(post.title);
     setSlug(post.slug);
@@ -882,8 +889,8 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
     );
   });
 
-  return (
-    <div className="space-y-5">
+  const statusBanners = (
+    <>
       {error && (
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -910,9 +917,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
           )}
         </div>
       )}
+    </>
+  );
 
+  return (
+    <div className="space-y-5">
       {view === 'list' ? (
         <div className="space-y-4">
+          {statusBanners}
           {savedBackup && (
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 text-amber-800 dark:text-amber-200">
@@ -1161,6 +1173,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
               : 'space-y-4'
           }
         >
+          {statusBanners}
           {/* Top Studio Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10">
             <div className="flex items-center gap-2.5">
@@ -1476,8 +1489,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     value={slug}
                     onChange={(e) => {
                       setSlugLocked(true);
-                      setSlug(slugifyBlogTitle(e.target.value));
+                      setSlug(
+                        e.target.value
+                          .toLowerCase()
+                          .replace(/[^a-z0-9-]+/g, '-')
+                          .replace(/-{2,}/g, '-')
+                      );
                     }}
+                    onBlur={() => setSlug((prev) => slugifyBlogTitle(prev))}
                     placeholder="url-slug-here"
                     className="w-full px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
@@ -1523,7 +1542,10 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                       onChange={(e) => setCategory(e.target.value)}
                       className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
-                      {DEFAULT_CATEGORIES.map((c) => (
+                      {(DEFAULT_CATEGORIES.includes(category)
+                        ? DEFAULT_CATEGORIES
+                        : [category, ...DEFAULT_CATEGORIES]
+                      ).map((c) => (
                         <option key={c} value={c}>
                           {c}
                         </option>

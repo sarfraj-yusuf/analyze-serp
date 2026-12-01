@@ -2662,12 +2662,19 @@ export async function getDbBlogPosts(includeDrafts: boolean = false): Promise<Db
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
-        const query = includeDrafts
-          ? `SELECT * FROM blog_posts ORDER BY updated_at DESC`
-          : `SELECT * FROM blog_posts
-             WHERE status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= NOW())
-             ORDER BY COALESCE(published_at, scheduled_at, created_at) DESC`;
-        const [rows] = (await connection.query(query)) as any;
+        if (includeDrafts) {
+          const [rows] = (await connection.query(
+            `SELECT * FROM blog_posts ORDER BY updated_at DESC`
+          )) as any;
+          return Array.isArray(rows) ? rows.map(parseBlogRow) : [];
+        }
+        const now = new Date();
+        const [rows] = (await connection.query(
+          `SELECT * FROM blog_posts
+           WHERE status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= ?)
+           ORDER BY COALESCE(published_at, scheduled_at, created_at) DESC`,
+          [now]
+        )) as any;
         return Array.isArray(rows) ? rows.map(parseBlogRow) : [];
       } finally {
         connection.release();
@@ -2692,12 +2699,17 @@ export async function getDbBlogPostBySlug(
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
-        const query = includeDrafts
-          ? `SELECT * FROM blog_posts WHERE slug = ? LIMIT 1`
-          : `SELECT * FROM blog_posts
-             WHERE slug = ? AND (status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= NOW()))
-             LIMIT 1`;
-        const [rows] = (await connection.query(query, [slug])) as any;
+        const [rows] = includeDrafts
+          ? ((await connection.query(
+              `SELECT * FROM blog_posts WHERE slug = ? LIMIT 1`,
+              [slug]
+            )) as any)
+          : ((await connection.query(
+              `SELECT * FROM blog_posts
+               WHERE slug = ? AND (status = 'published' OR (status = 'scheduled' AND scheduled_at IS NOT NULL AND scheduled_at <= ?))
+               LIMIT 1`,
+              [slug, new Date()]
+            )) as any);
         if (Array.isArray(rows) && rows.length > 0) {
           return parseBlogRow(rows[0]);
         }

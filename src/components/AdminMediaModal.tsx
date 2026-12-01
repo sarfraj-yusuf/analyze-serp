@@ -30,6 +30,14 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function resolveMediaUrl(rawUrl: string): string {
+  if (!rawUrl) return rawUrl;
+  if (rawUrl.startsWith('/uploads/blog/')) {
+    return rawUrl.replace('/uploads/blog/', '/api/media/blog/');
+  }
+  return rawUrl;
+}
+
 export function AdminMediaModal({
   isOpen,
   adminKey,
@@ -72,9 +80,13 @@ export function AdminMediaModal({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch media');
-      setItems(data.media || []);
-      if (data.media?.length > 0 && !selectedId) {
-        setSelectedId(data.media[0].id);
+      const normalized = (data.media || []).map((m: DbBlogMedia) => ({
+        ...m,
+        url: resolveMediaUrl(m.url),
+      }));
+      setItems(normalized);
+      if (normalized.length > 0 && !selectedId) {
+        setSelectedId(normalized[0].id);
       }
     } catch (err: any) {
       setError(err.message || 'Could not load media library.');

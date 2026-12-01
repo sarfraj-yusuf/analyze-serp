@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { MDXRemote } from 'next-mdx-remote/rsc';
+import { compileMDX } from 'next-mdx-remote/rsc';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
@@ -272,6 +272,8 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
         src = src.replace('images/', '/blog/images/');
       } else if (src.startsWith('blogs/images/')) {
         src = src.replace('blogs/images/', '/blog/images/');
+      } else if (src.startsWith('/uploads/blog/')) {
+        src = src.replace('/uploads/blog/', '/api/media/blog/');
       }
       return (
         <figure className="my-8 space-y-2">
@@ -410,6 +412,7 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
                   alt={meta.imageAlt || meta.title}
                   fill
                   priority
+                  unoptimized={meta.image.startsWith('/api/media/') || meta.image.startsWith('/uploads/')}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 840px"
                   className="object-cover"
                 />
@@ -417,16 +420,43 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
             )}
 
             <article className="text-slate-800 dark:text-slate-200">
-              <MDXRemote
-                source={sanitizedContent}
-                components={mdxComponents}
-                options={{
-                  mdxOptions: {
-                    remarkPlugins: [remarkGfm],
-                    rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
-                  },
-                }}
-              />
+              {await (async () => {
+                try {
+                  const { content: compiled } = await compileMDX({
+                    source: sanitizedContent,
+                    components: mdxComponents,
+                    options: {
+                      mdxOptions: {
+                        remarkPlugins: [remarkGfm],
+                        rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+                      },
+                    },
+                  });
+                  return compiled;
+                } catch (mdxErr) {
+                  console.error(`[Blog MDX Fallback] Slug "${slug}" failed MDX compile:`, mdxErr);
+                  try {
+                    const { content: mdCompiled } = await compileMDX({
+                      source: sanitizedContent,
+                      components: mdxComponents,
+                      options: {
+                        mdxOptions: {
+                          format: 'md',
+                          remarkPlugins: [remarkGfm],
+                          rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
+                        },
+                      },
+                    });
+                    return mdCompiled;
+                  } catch {
+                    return (
+                      <div className="space-y-4 text-sm leading-relaxed whitespace-pre-wrap">
+                        {sanitizedContent}
+                      </div>
+                    );
+                  }
+                }
+              })()}
             </article>
 
             {/* Reader Sentiment & Feedback Widget */}

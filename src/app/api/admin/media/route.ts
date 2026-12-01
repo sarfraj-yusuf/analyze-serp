@@ -114,7 +114,7 @@ export async function POST(req: Request) {
 
     const created = await createDbBlogMedia({
       filename: safeFilename,
-      url: `/uploads/blog/${safeFilename}`,
+      url: `/api/media/blog/${safeFilename}`,
       alt_text: altText,
       caption,
       description,

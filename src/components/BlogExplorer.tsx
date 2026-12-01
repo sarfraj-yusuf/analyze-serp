@@ -293,6 +293,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                   alt={featuredPost.title}
                   fill
                   priority
+                  unoptimized={featuredPost.image.startsWith('/api/media/') || featuredPost.image.startsWith('/uploads/')}
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -319,6 +320,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                         src={post.image}
                         alt={post.title}
                         fill
+                        unoptimized={post.image.startsWith('/api/media/') || post.image.startsWith('/uploads/')}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
