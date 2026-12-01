@@ -10,7 +10,7 @@ interface BlogPageProps {
   searchParams: Promise<{ category?: string; search?: string }>;
 }
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ searchParams }: BlogPageProps): Promise<Metadata> {
   const params = await searchParams;

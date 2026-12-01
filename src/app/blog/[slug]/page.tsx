@@ -38,48 +38,48 @@ interface SingleBlogPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  const posts = await getAllBlogPosts();
-  return posts.map((post) => ({ slug: post.slug }));
-}
-
 export async function generateMetadata({ params }: SingleBlogPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getBlogPostBySlug(slug);
+  try {
+    const { slug } = await params;
+    const post = await getBlogPostBySlug(slug);
 
-  if (!post) {
-    return { title: 'Post Not Found' };
-  }
+    if (!post) {
+      return { title: 'Post Not Found' };
+    }
 
-  const { meta } = post;
-  const canonicalUrl = `https://analyzeserp.com/blog/${slug}`;
-  const effectiveTitle = meta.seoTitle || meta.title;
+    const { meta } = post;
+    const canonicalUrl = `https://analyzeserp.com/blog/${slug}`;
+    const effectiveTitle = meta.seoTitle || meta.title;
 
-  return {
-    title: effectiveTitle,
-    description: meta.description,
-    authors: [{ name: meta.author, url: meta.authorTwitter }],
-    alternates: { canonical: canonicalUrl },
-    openGraph: {
+    return {
       title: effectiveTitle,
       description: meta.description,
-      url: canonicalUrl,
-      type: 'article',
-      publishedTime: meta.date || undefined,
-      modifiedTime: meta.lastModified || meta.date || undefined,
-      authors: [meta.author],
-      images: [{ url: meta.image || '/og-image.jpg', width: 1200, height: 630 }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: meta.title,
-      description: meta.description,
-      images: [meta.image || '/og-image.jpg'],
-    },
-  };
+      authors: [{ name: meta.author, url: meta.authorTwitter }],
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        title: effectiveTitle,
+        description: meta.description,
+        url: canonicalUrl,
+        type: 'article',
+        publishedTime: meta.date || undefined,
+        modifiedTime: meta.lastModified || meta.date || undefined,
+        authors: [meta.author],
+        images: [{ url: meta.image || '/og-image.jpg', width: 1200, height: 630 }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: effectiveTitle,
+        description: meta.description,
+        images: [meta.image || '/og-image.jpg'],
+      },
+    };
+  } catch (err) {
+    console.error('[Blog Metadata Error]:', err);
+    return { title: 'AnalyzeSERP Blog' };
+  }
 }
 
 export default async function SingleBlogPostPage({ params }: SingleBlogPageProps) {
@@ -407,15 +407,22 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
             {/* Featured Editorial Cover Image: Proportional to reading column, flanked by sidebar with zero empty space */}
             {meta.image && (
               <div className="w-full rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-sm bg-slate-100 dark:bg-slate-900 mb-8 aspect-[16/9] sm:aspect-[21/10] max-h-[360px] relative">
-                <Image
-                  src={meta.image}
-                  alt={meta.imageAlt || meta.title}
-                  fill
-                  priority
-                  unoptimized={meta.image.startsWith('/api/media/') || meta.image.startsWith('/uploads/')}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 840px"
-                  className="object-cover"
-                />
+                {meta.image.startsWith('/api/media/') || meta.image.startsWith('/uploads/') ? (
+                  <img
+                    src={meta.image}
+                    alt={meta.imageAlt || meta.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={meta.image}
+                    alt={meta.imageAlt || meta.title}
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 840px"
+                    className="object-cover"
+                  />
+                )}
               </div>
             )}
 

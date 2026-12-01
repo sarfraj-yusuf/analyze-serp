@@ -59,14 +59,22 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
               <Link href={`/blog/${post.slug}`} className="block w-full h-full relative">
                 {post.image ? (
-                  <Image
-                    src={post.image}
-                    alt={post.title}
-                    fill
-                    unoptimized={post.image.startsWith('/api/media/') || post.image.startsWith('/uploads/')}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+                  post.image.startsWith('/api/media/') || post.image.startsWith('/uploads/') ? (
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <Image
+                      src={post.image}
+                      alt={post.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  )
                 ) : (
                   <div className="w-full h-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                     <BookOpen className="size-8 text-emerald-500/40" />

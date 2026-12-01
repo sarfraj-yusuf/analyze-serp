@@ -288,15 +288,22 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
             {/* Right Visual Image Column */}
             <div className="w-full lg:w-5/12 relative rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-lg min-h-[240px] sm:min-h-[300px]">
               <Link href={`/blog/${featuredPost.slug}`} className="block w-full h-full relative">
-                <Image
-                  src={featuredPost.image}
-                  alt={featuredPost.title}
-                  fill
-                  priority
-                  unoptimized={featuredPost.image.startsWith('/api/media/') || featuredPost.image.startsWith('/uploads/')}
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {featuredPost.image.startsWith('/api/media/') || featuredPost.image.startsWith('/uploads/') ? (
+                  <img
+                    src={featuredPost.image}
+                    alt={featuredPost.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <Image
+                    src={featuredPost.image}
+                    alt={featuredPost.title}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
               </Link>
             </div>
           </div>
@@ -316,14 +323,22 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                 <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-slate-900">
                   <Link href={`/blog/${post.slug}`} className="block w-full h-full relative">
                     {post.image ? (
-                      <Image
-                        src={post.image}
-                        alt={post.title}
-                        fill
-                        unoptimized={post.image.startsWith('/api/media/') || post.image.startsWith('/uploads/')}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                      post.image.startsWith('/api/media/') || post.image.startsWith('/uploads/') ? (
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <Image
+                          src={post.image}
+                          alt={post.title}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      )
                     ) : (
                       <div className="w-full h-full bg-gradient-to-tr from-emerald-500/10 via-slate-900/10 to-teal-500/20 flex items-center justify-center">
                         <BookOpen className="w-10 h-10 text-emerald-500/40" />
