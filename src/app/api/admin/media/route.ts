@@ -120,6 +120,7 @@ export async function POST(req: Request) {
       description,
       mime_type: file.type.toLowerCase(),
       size_bytes: file.size,
+      data: buffer,
     });
 
     return NextResponse.json({ success: true, media: created }, { status: 201 });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
+import { getDbBlogMediaBinaryByFilename } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,14 +22,15 @@ export async function GET(
 ) {
   try {
     const { filename } = await context.params;
-    const safeFilename = path.basename(decodeURIComponent(filename || ''));
-    if (!safeFilename || safeFilename !== filename) {
+    const decoded = decodeURIComponent(filename || '');
+    const safeFilename = path.basename(decoded);
+    if (!safeFilename || safeFilename !== decoded || decoded.includes('/') || decoded.includes('\\')) {
       return NextResponse.json({ error: 'Invalid filename' }, { status: 400 });
     }
 
     const ext = path.extname(safeFilename).toLowerCase();
-    const contentType = EXT_TO_MIME[ext];
-    if (!contentType) {
+    const defaultMime = EXT_TO_MIME[ext];
+    if (!defaultMime) {
       return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 });
     }
 
@@ -37,15 +39,38 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const fileBuffer = await fs.readFile(filePath);
-    return new NextResponse(fileBuffer, {
-      status: 200,
-      headers: {
-        'Content-Type': contentType,
-        'Cache-Control': 'public, max-age=31536000, immutable',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    // 1. Try fast local disk cache first
+    try {
+      const fileBuffer = await fs.readFile(filePath);
+      return new NextResponse(new Uint8Array(fileBuffer), {
+        status: 200,
+        headers: {
+          'Content-Type': defaultMime,
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    } catch {
+      // 2. Fallback to MySQL LONGBLOB (persists across redeploys/container restarts)
+      const dbMedia = await getDbBlogMediaBinaryByFilename(safeFilename);
+      if (dbMedia) {
+        // Re-warm local disk cache asynchronously
+        fs.mkdir(UPLOAD_DIR, { recursive: true })
+          .then(() => fs.writeFile(filePath, dbMedia.data))
+          .catch(() => {});
+
+        return new NextResponse(new Uint8Array(dbMedia.data), {
+          status: 200,
+          headers: {
+            'Content-Type': dbMedia.mime_type || defaultMime,
+            'Cache-Control': 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
+    }
+
+    return NextResponse.json({ error: 'Image not found' }, { status: 404 });
   } catch {
     return NextResponse.json({ error: 'Image not found' }, { status: 404 });
   }

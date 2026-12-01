@@ -469,11 +469,24 @@ export async function initDatabaseTables(): Promise<void> {
           description TEXT NOT NULL,
           mime_type VARCHAR(100) NOT NULL DEFAULT 'image/webp',
           size_bytes INT NOT NULL DEFAULT 0,
+          data LONGBLOB NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           INDEX idx_media_created (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+
+      try {
+        const [dataCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_media' AND COLUMN_NAME = 'data'
+        `)) as any;
+        if (dataCol && dataCol[0] && Number(dataCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE blog_media ADD COLUMN data LONGBLOB NULL AFTER size_bytes`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] blog_media data check:', colErr);
+      }
     } finally {
       connection.release();
     }
@@ -2955,6 +2968,8 @@ export async function deleteDbBlogPost(id: number): Promise<boolean> {
   return false;
 }
 
+const memoryBlogMediaBinaries = new Map<string, { data: Buffer; mime_type: string }>();
+
 export async function getDbBlogMediaList(): Promise<DbBlogMedia[]> {
   const db = getPool();
   if (db) {
@@ -2963,7 +2978,8 @@ export async function getDbBlogMediaList(): Promise<DbBlogMedia[]> {
       const connection = await db.getConnection();
       try {
         const [rows] = (await connection.query(
-          `SELECT * FROM blog_media ORDER BY created_at DESC LIMIT 300`
+          `SELECT id, filename, url, alt_text, caption, description, mime_type, size_bytes, created_at, updated_at
+           FROM blog_media ORDER BY created_at DESC LIMIT 300`
         )) as any;
         return Array.isArray(rows) ? rows.map(parseMediaRow) : [];
       } finally {
@@ -2983,7 +2999,11 @@ export async function getDbBlogMediaById(id: number): Promise<DbBlogMedia | null
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
-        const [rows] = (await connection.query(`SELECT * FROM blog_media WHERE id = ? LIMIT 1`, [id])) as any;
+        const [rows] = (await connection.query(
+          `SELECT id, filename, url, alt_text, caption, description, mime_type, size_bytes, created_at, updated_at
+           FROM blog_media WHERE id = ? LIMIT 1`,
+          [id]
+        )) as any;
         return Array.isArray(rows) && rows.length > 0 ? parseMediaRow(rows[0]) : null;
       } finally {
         connection.release();
@@ -2995,6 +3015,36 @@ export async function getDbBlogMediaById(id: number): Promise<DbBlogMedia | null
   return memoryBlogMedia.find((m) => m.id === id) || null;
 }
 
+export async function getDbBlogMediaBinaryByFilename(
+  filename: string
+): Promise<{ data: Buffer; mime_type: string } | null> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(
+          `SELECT data, mime_type FROM blog_media WHERE filename = ? AND data IS NOT NULL LIMIT 1`,
+          [filename]
+        )) as any;
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          return {
+            data: Buffer.isBuffer(rows[0].data) ? rows[0].data : Buffer.from(rows[0].data),
+            mime_type: String(rows[0].mime_type || 'image/webp'),
+          };
+        }
+        return null;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog media binary:', error);
+    }
+  }
+  return memoryBlogMediaBinaries.get(filename) || null;
+}
+
 export async function createDbBlogMedia(input: {
   filename: string;
   url: string;
@@ -3003,6 +3053,7 @@ export async function createDbBlogMedia(input: {
   description: string;
   mime_type: string;
   size_bytes: number;
+  data?: Buffer;
 }): Promise<DbBlogMedia> {
   const db = getPool();
   if (db) {
@@ -3010,8 +3061,8 @@ export async function createDbBlogMedia(input: {
     const connection = await db.getConnection();
     try {
       const [result] = (await connection.query(
-        `INSERT INTO blog_media (filename, url, alt_text, caption, description, mime_type, size_bytes)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO blog_media (filename, url, alt_text, caption, description, mime_type, size_bytes, data)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           input.filename,
           input.url,
@@ -3020,6 +3071,7 @@ export async function createDbBlogMedia(input: {
           input.description,
           input.mime_type,
           input.size_bytes,
+          input.data || null,
         ]
       )) as any;
       const inserted = await getDbBlogMediaById(Number(result.insertId));
@@ -3032,10 +3084,22 @@ export async function createDbBlogMedia(input: {
   const now = new Date().toISOString();
   const created: DbBlogMedia = {
     id: localBlogMediaIdCounter++,
-    ...input,
+    filename: input.filename,
+    url: input.url,
+    alt_text: input.alt_text,
+    caption: input.caption,
+    description: input.description,
+    mime_type: input.mime_type,
+    size_bytes: input.size_bytes,
     created_at: now,
     updated_at: now,
   };
+  if (input.data) {
+    memoryBlogMediaBinaries.set(input.filename, {
+      data: input.data,
+      mime_type: input.mime_type,
+    });
+  }
   memoryBlogMedia.unshift(created);
   return created;
 }
