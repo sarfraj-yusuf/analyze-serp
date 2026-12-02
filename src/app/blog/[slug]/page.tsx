@@ -3,34 +3,25 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { compileMDX } from 'next-mdx-remote/rsc';
-import remarkGfm from 'remark-gfm';
-import rehypeSlug from 'rehype-slug';
-import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AuthorBio } from '@/components/AuthorBio';
-import { ToolCTAWidget } from '@/components/ToolCTAWidget';
 import { ReadingProgressBar } from '@/components/ReadingProgressBar';
 import { BlogTableOfContents } from '@/components/BlogTableOfContents';
 import { BlogShareDock } from '@/components/BlogShareDock';
 import { RelatedBlogPosts } from '@/components/RelatedBlogPosts';
-import { BlogCallout } from '@/components/BlogCallout';
-import { BlogCodeBlock } from '@/components/BlogCodeBlock';
 import { ArticleFeedback } from '@/components/ArticleFeedback';
 import { BlogArticleNavigation } from '@/components/BlogArticleNavigation';
+import { BlogMdxRenderer } from '@/components/BlogMdxRenderer';
 import { getBlogPostBySlug, getAllBlogPosts } from '@/lib/blog';
 import {
-  ArrowLeft,
   Clock,
   Calendar,
   ShieldCheck,
   Sparkles,
   ArrowUpRight,
   ChevronRight,
-  Search,
-  Hash,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -140,156 +131,6 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': `https://analyzeserp.com/blog/${slug}`,
-    },
-  };
-
-  const mdxComponents = {
-    ToolCTAWidget,
-    BlogCallout,
-    Callout: BlogCallout,
-    Tip: (props: any) => <BlogCallout type="tip" {...props} />,
-    Warning: (props: any) => <BlogCallout type="warning" {...props} />,
-    Takeaway: (props: any) => <BlogCallout type="takeaway" {...props} />,
-    Note: (props: any) => <BlogCallout type="note" {...props} />,
-    h1: (props: any) => (
-      <h1
-        className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-12 mb-4 tracking-tight border-b border-slate-200/80 dark:border-white/10 pb-3 text-balance"
-        {...props}
-      />
-    ),
-    h2: (props: any) => {
-      const id = props.id || '';
-      return (
-        <h2
-          className="group text-2xl sm:text-[1.75rem] font-bold text-slate-900 dark:text-slate-100 mt-14 mb-4 tracking-tight scroll-mt-28 pb-3 border-b border-slate-200/80 dark:border-white/10 text-balance flex items-center justify-between"
-          {...props}
-        >
-          <span>{props.children}</span>
-          {id && (
-            <a
-              href={`#${id}`}
-              aria-label="Direct section link"
-              className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-xs shrink-0 ml-2"
-              title="Direct section link"
-            >
-              <Hash className="size-4" />
-            </a>
-          )}
-        </h2>
-      );
-    },
-    h3: (props: any) => {
-      const id = props.id || '';
-      return (
-        <h3
-          className="group text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 mt-8 mb-3 tracking-tight scroll-mt-28 text-balance flex items-center justify-between"
-          {...props}
-        >
-          <span>{props.children}</span>
-          {id && (
-            <a
-              href={`#${id}`}
-              aria-label="Direct section link"
-              className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-xs shrink-0 ml-2"
-              title="Direct section link"
-            >
-              <Hash className="size-3.5" />
-            </a>
-          )}
-        </h3>
-      );
-    },
-    p: (props: any) => (
-      <p
-        className="text-[17px] sm:text-[18px] text-slate-700 dark:text-slate-300 leading-[1.8] mb-6 font-normal text-pretty"
-        {...props}
-      />
-    ),
-    ul: (props: any) => (
-      <ul
-        className="my-6 space-y-2.5 list-disc list-outside pl-6 text-[16px] sm:text-[17px] text-slate-700 dark:text-slate-300 marker:text-emerald-500 font-normal leading-relaxed text-pretty"
-        {...props}
-      />
-    ),
-    ol: (props: any) => (
-      <ol
-        className="my-6 space-y-2.5 list-decimal list-outside pl-6 text-[16px] sm:text-[17px] text-slate-700 dark:text-slate-300 marker:text-slate-500 dark:marker:text-slate-400 font-normal leading-relaxed text-pretty"
-        {...props}
-      />
-    ),
-    li: (props: any) => (
-      <li className="pl-1 leading-relaxed text-slate-700 dark:text-slate-300" {...props} />
-    ),
-    blockquote: (props: any) => (
-      <blockquote
-        className="my-8 pl-5 sm:pl-6 py-3 border-l-4 border-emerald-500 bg-emerald-500/[0.03] rounded-r-2xl text-[17px] sm:text-[18px] text-slate-800 dark:text-slate-200 italic font-medium leading-relaxed not-prose"
-        {...props}
-      />
-    ),
-    pre: (props: any) => <BlogCodeBlock {...props} />,
-    code: (props: any) => {
-      if (!props.className) {
-        return (
-          <code
-            className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-emerald-700 dark:text-emerald-400 font-mono text-xs sm:text-[13px] border border-slate-200/80 dark:border-white/10"
-            {...props}
-          />
-        );
-      }
-      return <code {...props} />;
-    },
-    table: (props: any) => (
-      <div className="my-8 overflow-x-auto rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 shadow-xs not-prose">
-        <table className="w-full text-left border-collapse text-xs sm:text-sm" {...props} />
-      </div>
-    ),
-    thead: (props: any) => (
-      <thead
-        className="bg-slate-100 dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-100 font-bold uppercase text-[11px] tracking-wider"
-        {...props}
-      />
-    ),
-    tbody: (props: any) => (
-      <tbody
-        className="divide-y divide-slate-200/80 dark:divide-white/10 text-slate-700 dark:text-slate-300"
-        {...props}
-      />
-    ),
-    tr: (props: any) => (
-      <tr className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors" {...props} />
-    ),
-    th: (props: any) => (
-      <th className="px-5 py-3.5 font-bold text-slate-800 dark:text-slate-100 shrink-0" {...props} />
-    ),
-    td: (props: any) => (
-      <td className="px-5 py-3.5 leading-relaxed font-normal" {...props} />
-    ),
-    img: (props: any) => {
-      let src = props.src || '';
-      if (src.startsWith('./images/')) {
-        src = src.replace('./images/', '/blog/images/');
-      } else if (src.startsWith('images/')) {
-        src = src.replace('images/', '/blog/images/');
-      } else if (src.startsWith('blogs/images/')) {
-        src = src.replace('blogs/images/', '/blog/images/');
-      } else if (src.startsWith('/uploads/blog/')) {
-        src = src.replace('/uploads/blog/', '/api/media/blog/');
-      }
-      return (
-        <figure className="my-8 space-y-2">
-          <img
-            {...props}
-            src={src}
-            className="rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm max-w-full h-auto mx-auto"
-            loading="lazy"
-          />
-          {(props.title || props.alt) && (
-            <figcaption className="text-center text-xs text-slate-500 dark:text-slate-400 italic">
-              {props.title || props.alt}
-            </figcaption>
-          )}
-        </figure>
-      );
     },
   };
 
@@ -427,43 +268,7 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
             )}
 
             <article className="text-slate-800 dark:text-slate-200">
-              {await (async () => {
-                try {
-                  const { content: compiled } = await compileMDX({
-                    source: sanitizedContent,
-                    components: mdxComponents,
-                    options: {
-                      mdxOptions: {
-                        remarkPlugins: [remarkGfm],
-                        rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
-                      },
-                    },
-                  });
-                  return compiled;
-                } catch (mdxErr) {
-                  console.error(`[Blog MDX Fallback] Slug "${slug}" failed MDX compile:`, mdxErr);
-                  try {
-                    const { content: mdCompiled } = await compileMDX({
-                      source: sanitizedContent,
-                      components: mdxComponents,
-                      options: {
-                        mdxOptions: {
-                          format: 'md',
-                          remarkPlugins: [remarkGfm],
-                          rehypePlugins: [rehypeSlug, rehypeAutolinkHeadings],
-                        },
-                      },
-                    });
-                    return mdCompiled;
-                  } catch {
-                    return (
-                      <div className="space-y-4 text-sm leading-relaxed whitespace-pre-wrap">
-                        {sanitizedContent}
-                      </div>
-                    );
-                  }
-                }
-              })()}
+              <BlogMdxRenderer content={sanitizedContent} />
             </article>
 
             {/* Reader Sentiment & Feedback Widget */}
