@@ -1599,9 +1599,22 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     type="text"
                     value={image}
                     onChange={(e) => setImage(e.target.value)}
-                    placeholder="/uploads/blog/..."
+                    placeholder="/api/media/blog/..."
                     className="w-full px-3 py-1.5 rounded-lg font-mono text-[11px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
+                  {image && (
+                    <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-950">
+                      <img
+                        src={
+                          image.startsWith('/uploads/blog/')
+                            ? image.replace('/uploads/blog/', '/api/media/blog/')
+                            : image
+                        }
+                        alt={imageAlt || title || 'Cover preview'}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   <input
                     type="text"
                     value={imageAlt}
