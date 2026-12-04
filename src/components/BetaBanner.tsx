@@ -24,7 +24,7 @@ export const BetaBanner: React.FC<BetaBannerProps> = ({ onOpenFeedback }) => {
 
   return (
     <div className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white py-2 px-4 shadow-md text-xs relative z-50 animate-in fade-in">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left pr-6 sm:pr-0">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left pr-6 sm:pr-0">
         <div className="flex items-center justify-center gap-2 font-medium tracking-tight">
           <span className="bg-white/20 backdrop-blur-md px-2 py-0.5 rounded-md font-bold uppercase text-[10px] tracking-wider shrink-0 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-amber-300" /> Public Beta

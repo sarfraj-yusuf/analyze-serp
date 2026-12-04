@@ -61,7 +61,7 @@ export function LiveAnnouncementBanner() {
             : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-900 dark:text-amber-200'
         }`}
       >
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-1 min-w-[260px]">
             <div
               className={`p-1 rounded-md shrink-0 ${
@@ -138,7 +138,7 @@ export function LiveAnnouncementBanner() {
         aria-label="Announcement"
         className={`w-full py-2 px-4 text-xs font-medium border-b transition-all duration-200 ${currentVariant.banner}`}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             {currentVariant.icon}
             {badge && (

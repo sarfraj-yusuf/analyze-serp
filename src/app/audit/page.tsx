@@ -443,7 +443,7 @@ function AuditWorkspaceClient() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
       <Navbar />
 
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         {/* Navigation Breadcrumb Bar with Action Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-white/[0.04] text-xs">
           <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
@@ -886,7 +886,7 @@ function AuditWorkspaceFooter() {
   const currentYear = new Date().getFullYear();
   return (
     <footer className="border-t border-slate-200/80 dark:border-white/10 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-gray-400 bg-white/40 dark:bg-slate-900/40 mt-12">
-      <div className="max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
+      <div className="max-w-7xl 2xl:max-w-[1536px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
         <div>
           &copy; {currentYear} <strong>AnalyzeSERP</strong> &bull; Competitor SEO Audit Workspace
         </div>
@@ -919,7 +919,7 @@ export default function AuditPage() {
       fallback={
         <div className="min-h-screen flex flex-col bg-[var(--bg-main)]">
           <Navbar />
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-12">
+          <main className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 py-12">
             <AuditSkeleton />
           </main>
           <AuditWorkspaceFooter />

@@ -507,7 +507,7 @@ export default function DashboardPage() {
       {/* Global Navigation Bar */}
       <Navbar />
 
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-8 space-y-6">
+      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-8 space-y-6">
         {/* Workspace Breadcrumbs & Action Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-white/10">
           <div>

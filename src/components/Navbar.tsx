@@ -268,7 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
 
       <LiveAnnouncementBanner />
       <header className="glass-panel border-b border-slate-200/80 dark:border-white/10 px-4 lg:px-8 py-3 shadow-xs backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto flex items-center justify-between gap-4">
           {/* AnalyzeSERP Brand Logo */}
           <Link href="/" aria-label="AnalyzeSERP Home" className="flex items-center shrink-0">
             <Logo size="md" variant="full" />

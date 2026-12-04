@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="glass-panel border-t border-slate-200/80 dark:border-white/10 mt-16 pt-12 pb-10 text-xs text-slate-600 dark:text-gray-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Main 5-Column Sitemap Directory */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 sm:gap-10">
           {/* Brand & Trust Column (Spans 2 columns on desktop) */}

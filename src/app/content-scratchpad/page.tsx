@@ -276,7 +276,7 @@ export default function ContentScratchpadPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
-      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-12">
+      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl 2xl:max-w-[1536px] mx-auto w-full space-y-12">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
           <Link

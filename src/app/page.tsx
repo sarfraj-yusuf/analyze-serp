@@ -445,7 +445,7 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] selection:bg-emerald-500 selection:text-black transition-colors duration-200">
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* AnalyzeSERP Brand Hero */}
         <div className="text-center space-y-2.5 max-w-3xl mx-auto pt-2 pb-1">
           {process.env.NEXT_PUBLIC_SHOW_PRICING === 'true' && (
