@@ -409,7 +409,8 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     isUgc?: boolean;
     rel?: string;
   }[] = [];
-  const baseUrlObj = new URL(formattedUrl);
+  const effectiveBaseUrl = finalUrl || formattedUrl;
+  const baseUrlObj = new URL(effectiveBaseUrl);
 
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href')?.trim() || '';
@@ -425,9 +426,9 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     let isExternal = false;
     let resolvedHref = href;
     try {
-      const resolvedUrl = new URL(href, formattedUrl);
+      const resolvedUrl = new URL(href, effectiveBaseUrl);
       resolvedHref = resolvedUrl.href;
-      isExternal = resolvedUrl.hostname !== baseUrlObj.hostname;
+      isExternal = resolvedUrl.hostname.toLowerCase() !== baseUrlObj.hostname.toLowerCase();
     } catch {
       // If URL resolution fails entirely, keep the raw href
       isExternal = false;
@@ -445,7 +446,7 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
   });
 
   // Enhanced Link Audit with Anchor Classification & Affiliate Network Detection
-  const linkAudit: LinkAudit = enhanceLinkAudit(rawLinks, formattedUrl);
+  const linkAudit: LinkAudit = enhanceLinkAudit(rawLinks, effectiveBaseUrl);
 
   // 5. DOM Sanitization & Clean Body Text Isolation
   const cleanDom = cheerio.load(html);

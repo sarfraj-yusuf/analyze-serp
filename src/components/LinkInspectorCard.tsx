@@ -20,6 +20,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
     'all' | 'affiliate' | 'untagged' | 'keyword' | 'branded' | 'generic'
   >('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   const {
     totalLinks,
@@ -310,7 +311,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                 </td>
               </tr>
             ) : (
-              filteredList.slice(0, 50).map((l, idx) => {
+              (showAll ? filteredList : filteredList.slice(0, 50)).map((l, idx) => {
                 const isUntaggedAffiliate = l.isAffiliate && !l.isSponsored && !l.isNofollow;
                 return (
                   <tr key={idx} className="hover:bg-slate-200/50 dark:hover:bg-white/5 transition-all">
@@ -365,14 +366,14 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                         <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">
                           nofollow
                         </span>
-                      ) : l.isUgc ? (
-                        <span className="px-2 py-0.5 rounded bg-slate-500/20 text-slate-700 dark:text-slate-300 border border-slate-500/30 text-[10px] font-bold">
-                          ugc
-                        </span>
                       ) : isUntaggedAffiliate ? (
                         <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold inline-flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
-                          <span>Missing sponsored</span>
+                          <span>{l.isUgc ? 'Missing sponsored (ugc)' : 'Missing sponsored'}</span>
+                        </span>
+                      ) : l.isUgc ? (
+                        <span className="px-2 py-0.5 rounded bg-slate-500/20 text-slate-700 dark:text-slate-300 border border-slate-500/30 text-[10px] font-bold">
+                          ugc
                         </span>
                       ) : (
                         <span className="text-slate-400 dark:text-gray-500 text-[10px]">dofollow</span>
@@ -397,6 +398,21 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           </tbody>
         </table>
       </div>
+
+      {filteredList.length > 50 && (
+        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+          <span className="font-mono">
+            Showing {showAll ? filteredList.length : 50} of {filteredList.length} matching links
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+          >
+            {showAll ? 'Show first 50' : `Show all (${filteredList.length})`}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

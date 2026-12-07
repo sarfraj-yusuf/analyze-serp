@@ -1,95 +1,128 @@
 import { LinkAudit, LinkItem, AnchorCategory } from '@/types/seo';
 
+function matchesDomain(hostname: string, domain: string): boolean {
+  return hostname === domain || hostname.endsWith(`.${domain}`);
+}
+
+function matchesAnyDomain(hostname: string, domains: string[]): boolean {
+  return domains.some((domain) => matchesDomain(hostname, domain));
+}
+
+const AMAZON_DOMAINS = [
+  'amazon.com',
+  'amazon.co.uk',
+  'amazon.in',
+  'amazon.de',
+  'amazon.fr',
+  'amazon.es',
+  'amazon.it',
+  'amazon.ca',
+  'amazon.com.au',
+  'amazon.co.jp',
+];
+
 /**
  * Detects whether an outbound link is an affiliate link and identifies the affiliate network
  */
-export function detectAffiliateNetwork(href: string): { isAffiliate: boolean; network: string | null } {
+export function detectAffiliateNetwork(
+  href: string,
+  isExternal?: boolean
+): { isAffiliate: boolean; network: string | null } {
   if (!href) return { isAffiliate: false, network: null };
 
-  const lowerHref = href.toLowerCase();
+  let parsed: URL;
+  try {
+    parsed = new URL(href, 'https://placeholder.local');
+  } catch {
+    return { isAffiliate: false, network: null };
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  const pathname = parsed.pathname.toLowerCase();
+  const params = new Set<string>();
+  parsed.searchParams.forEach((_, key) => {
+    params.add(key.toLowerCase());
+  });
 
   // 1. Amazon Associates (global TLDs + shorteners)
   if (
-    (/amazon\.(?:com|co\.uk|in|de|fr|es|it|ca|com\.au|co\.jp)/.test(lowerHref) &&
-      (lowerHref.includes('tag=') || lowerHref.includes('ascsubtag='))) ||
-    lowerHref.includes('amzn.to') ||
-    lowerHref.includes('amzn.in')
+    matchesAnyDomain(hostname, ['amzn.to', 'amzn.in']) ||
+    (matchesAnyDomain(hostname, AMAZON_DOMAINS) && (params.has('tag') || params.has('ascsubtag')))
   ) {
     return { isAffiliate: true, network: 'Amazon Associates' };
   }
 
   // 2. ShareASale
-  if (lowerHref.includes('shareasale.com') || lowerHref.includes('shareasale-analytics.com')) {
+  if (matchesAnyDomain(hostname, ['shareasale.com', 'shareasale-analytics.com'])) {
     return { isAffiliate: true, network: 'ShareASale' };
   }
 
   // 3. Impact / ImpactRadius
-  if (
-    lowerHref.includes('impact.com') ||
-    lowerHref.includes('impactradius.com') ||
-    lowerHref.includes('sjv.io') ||
-    lowerHref.includes('pxf.io') ||
-    lowerHref.includes('evyy.net')
-  ) {
+  if (matchesAnyDomain(hostname, ['impact.com', 'impactradius.com', 'sjv.io', 'pxf.io', 'evyy.net', '7eer.net', 'ojrq.net'])) {
     return { isAffiliate: true, network: 'Impact' };
   }
 
   // 4. CJ Affiliate (Commission Junction)
-  if (
-    lowerHref.includes('anrdoezrs.net') ||
-    lowerHref.includes('dpbolvf.net') ||
-    lowerHref.includes('jdoqocy.com') ||
-    lowerHref.includes('tkqlhce.com') ||
-    lowerHref.includes('cj.com')
-  ) {
+  if (matchesAnyDomain(hostname, ['anrdoezrs.net', 'dpbolvf.net', 'jdoqocy.com', 'tkqlhce.com', 'kqzyfj.com', 'cj.com'])) {
     return { isAffiliate: true, network: 'CJ Affiliate' };
   }
 
   // 5. Rakuten Advertising
-  if (lowerHref.includes('linksynergy.com') || lowerHref.includes('rakuten.com')) {
+  if (matchesAnyDomain(hostname, ['linksynergy.com', 'rakuten.com'])) {
     return { isAffiliate: true, network: 'Rakuten' };
   }
 
   // 6. ClickBank
-  if (lowerHref.includes('hop.clickbank.net') || lowerHref.includes('clickbank.net')) {
+  if (matchesAnyDomain(hostname, ['clickbank.net'])) {
     return { isAffiliate: true, network: 'ClickBank' };
   }
 
   // 7. Awin
-  if (lowerHref.includes('awin1.com') || lowerHref.includes('zenaps.com')) {
+  if (matchesAnyDomain(hostname, ['awin1.com', 'zenaps.com', 'tidd.ly'])) {
     return { isAffiliate: true, network: 'Awin' };
   }
 
-  // 8. SaaS & Creator Affiliate Networks
-  if (
-    lowerHref.includes('partnerstack.com') ||
-    lowerHref.includes('grsm.io') ||
-    lowerHref.includes('firstpromoter.com') ||
-    lowerHref.includes('getrewardful.com') ||
-    lowerHref.includes('tapfiliate.com')
-  ) {
+  // 8. Skimlinks, VigLink, Partnerize, Geniuslink, LTK
+  if (matchesAnyDomain(hostname, ['skimlinks.com', 'skimresources.com', 'fave.co'])) {
+    return { isAffiliate: true, network: 'Skimlinks' };
+  }
+  if (matchesAnyDomain(hostname, ['viglink.com'])) {
+    return { isAffiliate: true, network: 'VigLink' };
+  }
+  if (matchesAnyDomain(hostname, ['prf.hn', 'partnerize.com'])) {
+    return { isAffiliate: true, network: 'Partnerize' };
+  }
+  if (matchesAnyDomain(hostname, ['geni.us'])) {
+    return { isAffiliate: true, network: 'Geniuslink' };
+  }
+  if (matchesAnyDomain(hostname, ['rstyle.me'])) {
+    return { isAffiliate: true, network: 'LTK / RewardStyle' };
+  }
+
+  // 9. SaaS & Creator Affiliate Networks
+  if (matchesAnyDomain(hostname, ['partnerstack.com', 'grsm.io', 'firstpromoter.com', 'getrewardful.com', 'tapfiliate.com'])) {
     return { isAffiliate: true, network: 'SaaS Partner Network' };
   }
 
-  // 9. Generic Affiliate URL Parameters
+  // 10. Generic Affiliate URL Parameters (exact key match)
+  const utmMedium = parsed.searchParams.get('utm_medium')?.toLowerCase();
   if (
-    lowerHref.includes('aff=') ||
-    lowerHref.includes('affiliate=') ||
-    /[?&]ref=/.test(lowerHref) ||
-    /[?&]via=/.test(lowerHref) ||
-    lowerHref.includes('utm_medium=affiliate')
+    params.has('aff') ||
+    params.has('affiliate') ||
+    params.has('aff_id') ||
+    params.has('affiliate_id') ||
+    params.has('ref') ||
+    params.has('via') ||
+    params.has('irclickid') ||
+    params.has('sscid') ||
+    utmMedium === 'affiliate'
   ) {
     return { isAffiliate: true, network: 'Generic Affiliate' };
   }
 
-  // 10. Cloaked Internal/Redirect Affiliate Paths (e.g. /go/, /recommends/, /out/)
-  try {
-    const pathname = new URL(href, 'https://placeholder.local').pathname.toLowerCase();
-    if (/^\/(go|out|recommends|visit|aff|deal|refer)\/[^/]+/.test(pathname)) {
-      return { isAffiliate: true, network: 'Cloaked Affiliate' };
-    }
-  } catch {
-    // Ignore malformed paths
+  // 11. Cloaked Internal/Redirect Affiliate Paths (e.g. /go/, /recommends/, /out/)
+  if (isExternal !== true && /^\/(go|out|recommends|visit|aff|deal|refer)\/[^/]+/.test(pathname)) {
+    return { isAffiliate: true, network: 'Cloaked Affiliate' };
   }
 
   return { isAffiliate: false, network: null };
@@ -208,7 +241,7 @@ export function enhanceLinkAudit(
     else genericCount++;
 
     // Affiliate Detection
-    const { isAffiliate, network } = detectAffiliateNetwork(link.href);
+    const { isAffiliate, network } = detectAffiliateNetwork(link.href, link.isExternal);
     if (isAffiliate) {
       affiliateCount++;
       if (!link.isSponsored && !link.isNofollow) {
