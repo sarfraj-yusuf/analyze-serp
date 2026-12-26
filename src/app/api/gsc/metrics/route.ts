@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import {
   fetchGscPerformance,
+  fetchGscSitemaps,
   fetchGscSites,
   getValidGscAccessToken,
   inspectGscUrl,
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest) {
         connected: true,
         sites: [],
         performance: null,
+        sitemaps: [],
       });
     }
 
@@ -39,9 +41,12 @@ export async function GET(req: NextRequest) {
 
     const inspectTarget = req.nextUrl.searchParams.get('inspectUrl');
 
-    const [performance, inspection] = await Promise.all([
+    const [performance, sitemaps, inspection] = await Promise.all([
       fetchGscPerformance(accessToken, selectedSite, 28),
-      inspectTarget ? inspectGscUrl(accessToken, selectedSite, inspectTarget).catch((e) => ({ error: e.message })) : Promise.resolve(null),
+      fetchGscSitemaps(accessToken, selectedSite),
+      inspectTarget
+        ? inspectGscUrl(accessToken, selectedSite, inspectTarget).catch((e) => ({ error: e.message }))
+        : Promise.resolve(null),
     ]);
 
     return NextResponse.json({
@@ -49,6 +54,7 @@ export async function GET(req: NextRequest) {
       sites,
       selectedSite,
       performance,
+      sitemaps,
       inspection,
     });
   } catch (err: any) {

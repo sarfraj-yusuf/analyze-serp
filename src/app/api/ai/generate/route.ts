@@ -4,6 +4,11 @@ import { reserveUserCredit, refundUserCredit } from '@/lib/user-credits';
 import { saveUserAiActivity, getUserByEmail } from '@/lib/db';
 import { aiRateLimiter } from '@/lib/rate-limiter';
 import { verifySameOrigin } from '@/lib/csrf';
+import { isValidUrl, normalizeUrl } from '@/lib/url-utils';
+import { validateUrlSafety } from '@/lib/ssrf-protection';
+import { scrapeURL } from '@/lib/scraper';
+import { analyzePage } from '@/lib/analyzer';
+import { validateRobotsTxt } from '@/lib/robots-validator';
 import {
   generateMetaRewrite,
   generateFixRecommendation,
@@ -14,6 +19,8 @@ import {
   generateInternalLinkStrategy,
   generateTopicalGapBlueprint,
   generateActionRoadmapPlan,
+  generateIndexingDiagnosis,
+  IndexingDiagnosisLiveTelemetry,
 } from '@/lib/gemini';
 
 type SupportedAiType =
@@ -25,7 +32,8 @@ type SupportedAiType =
   | 'scratchpad-assist'
   | 'internal-link-strategy'
   | 'topical-gap-blueprint'
-  | 'action-roadmap-plan';
+  | 'action-roadmap-plan'
+  | 'indexing-diagnosis';
 
 const SUPPORTED_TYPES: readonly SupportedAiType[] = [
   'meta-rewrite',
@@ -37,6 +45,7 @@ const SUPPORTED_TYPES: readonly SupportedAiType[] = [
   'internal-link-strategy',
   'topical-gap-blueprint',
   'action-roadmap-plan',
+  'indexing-diagnosis',
 ];
 
 function validateAiPayload(
@@ -171,6 +180,17 @@ function validateAiPayload(
       }
       return null;
     }
+
+    case 'indexing-diagnosis': {
+      const { inspectionUrl } = body;
+      if (!inspectionUrl || typeof inspectionUrl !== 'string' || !isValidUrl(inspectionUrl)) {
+        return 'Missing or invalid "inspectionUrl" parameter for indexing diagnosis';
+      }
+      if (inspectionUrl.length > 1000) {
+        return 'inspectionUrl exceeds 1,000 characters limit';
+      }
+      return null;
+    }
   }
 }
 
@@ -279,6 +299,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
+    if (type === 'indexing-diagnosis' && typeof body.inspectionUrl === 'string') {
+      try {
+        const safeNormalized = new URL(normalizeUrl(body.inspectionUrl)).href;
+        await validateUrlSafety(safeNormalized);
+      } catch (secErr: any) {
+        const msg = secErr?.message || 'URL rejected by security policy.';
+        return NextResponse.json(
+          { error: msg },
+          { status: msg.toLowerCase().includes('blocked') ? 403 : 400 }
+        );
+      }
+    }
+
     // 4. Atomically reserve 1 AI credit AFTER input validation succeeds
     const reservation = await reserveUserCredit(userEmail);
     if (!reservation.success) {
@@ -293,6 +326,7 @@ export async function POST(req: NextRequest) {
     }
 
     let generatedData: unknown;
+    let liveAuditSnapshot: IndexingDiagnosisLiveTelemetry | undefined;
 
     // 5. Route generation request to Gemini with guaranteed refund on any failure
     try {
@@ -412,6 +446,79 @@ export async function POST(req: NextRequest) {
           });
           break;
         }
+
+        case 'indexing-diagnosis': {
+          const rawUrl = String(body.inspectionUrl);
+          const targetUrl = new URL(normalizeUrl(rawUrl)).href;
+          const gscObj =
+            body.gscInspection && typeof body.gscInspection === 'object'
+              ? (body.gscInspection as Record<string, unknown>)
+              : {};
+
+          const [scrapeSettled, robotsSettled] = await Promise.allSettled([
+            scrapeURL(targetUrl, 0),
+            validateRobotsTxt(targetUrl),
+          ]);
+
+          const robotsRes = robotsSettled.status === 'fulfilled' ? robotsSettled.value : null;
+
+          if (scrapeSettled.status === 'fulfilled') {
+            const scraped = scrapeSettled.value;
+            const analyzed = analyzePage(scraped);
+            liveAuditSnapshot = {
+              fetchSucceeded: true,
+              statusCode: scraped.responseHeaders?.statusCode ?? 200,
+              finalUrl: scraped.finalUrl,
+              xRobotsTag: scraped.responseHeaders?.xRobotsTag ?? null,
+              metaRobots: scraped.meta.robotsDirective || null,
+              htmlCanonical: scraped.meta.canonicalUrl || null,
+              robotsTxtStatus: robotsRes?.status,
+              robotsTxtMatchedRule: robotsRes?.matchedRule || null,
+              title: scraped.meta.title,
+              metaDescription: scraped.meta.description,
+              h1: analyzed.headings.find((h) => h.level === 'h1')?.text || '',
+              wordCount: analyzed.wordCount,
+              internalLinksCount: scraped.linkAudit.internalCount,
+              externalLinksCount: scraped.linkAudit.externalCount,
+              schemaCount: scraped.meta.hasJsonLdSchema ? 1 : 0,
+              hasHreflang: (analyzed.technicalAudit.hreflangTags?.length || 0) > 0,
+              bodyExcerpt: (scraped.cleanBodyText || '').slice(0, 1500),
+            };
+          } else {
+            const reasonMsg =
+              scrapeSettled.reason instanceof Error
+                ? scrapeSettled.reason.message
+                : String(scrapeSettled.reason || 'Unable to fetch live URL');
+            const codeMatch = reasonMsg.match(/\b(403|404|410|500|502|503|504)\b/);
+            liveAuditSnapshot = {
+              fetchSucceeded: false,
+              scrapeError: reasonMsg,
+              statusCode: codeMatch ? Number(codeMatch[1]) : undefined,
+              robotsTxtStatus: robotsRes?.status,
+              robotsTxtMatchedRule: robotsRes?.matchedRule || null,
+            };
+          }
+
+          generatedData = await generateIndexingDiagnosis({
+            inspectionUrl: targetUrl,
+            gscTelemetry: {
+              verdict: typeof gscObj.verdict === 'string' ? gscObj.verdict : undefined,
+              coverageState: typeof gscObj.coverageState === 'string' ? gscObj.coverageState : undefined,
+              indexingState: typeof gscObj.indexingState === 'string' ? gscObj.indexingState : undefined,
+              robotsTxtState: typeof gscObj.robotsTxtState === 'string' ? gscObj.robotsTxtState : undefined,
+              pageFetchState: typeof gscObj.pageFetchState === 'string' ? gscObj.pageFetchState : undefined,
+              googleCanonical: typeof gscObj.googleCanonical === 'string' ? gscObj.googleCanonical : undefined,
+              userCanonical: typeof gscObj.userCanonical === 'string' ? gscObj.userCanonical : undefined,
+              lastCrawlTime: typeof gscObj.lastCrawlTime === 'string' ? gscObj.lastCrawlTime : undefined,
+              crawledAs: typeof gscObj.crawledAs === 'string' ? gscObj.crawledAs : undefined,
+              referringUrls: Array.isArray(gscObj.referringUrls)
+                ? gscObj.referringUrls.filter((u): u is string => typeof u === 'string').slice(0, 5)
+                : undefined,
+            },
+            liveTelemetry: liveAuditSnapshot,
+          });
+          break;
+        }
       }
     } catch (geminiError: any) {
       // Auto-refund credit if Gemini call fails
@@ -451,6 +558,8 @@ export async function POST(req: NextRequest) {
           ? (typeof body.targetTitle === 'string' ? `Topical Blueprint: ${body.targetTitle.slice(0, 50)}` : 'Topical Content Gap Blueprint')
           : type === 'action-roadmap-plan'
           ? (typeof body.targetDomain === 'string' ? `Sprint Roadmap: ${body.targetDomain}` : '4-Week Action Sprint Plan')
+          : type === 'indexing-diagnosis'
+          ? (typeof body.inspectionUrl === 'string' ? `Index Fix: ${body.inspectionUrl.slice(0, 60)}` : 'GSC Indexability Diagnosis')
           : (typeof body.topic === 'string' ? body.topic : 'SEO Topic');
 
       const resultSummary =
@@ -470,6 +579,8 @@ export async function POST(req: NextRequest) {
           ? 'Generated Full Topical Gap Blueprint & EEAT Section Copy'
           : type === 'action-roadmap-plan'
           ? 'Generated 4-Week Technical & Editorial Sprint Execution Plan'
+          : type === 'indexing-diagnosis'
+          ? 'Generated AI Root Cause & Reindexing Action Plan'
           : 'Generated EEAT section copy and FAQ schema';
 
       await saveUserAiActivity({
@@ -487,6 +598,7 @@ export async function POST(req: NextRequest) {
       success: true,
       type,
       data: generatedData,
+      liveAuditSnapshot,
       credits: {
         remaining: reservation.remainingCredits,
         limit: reservation.limit,

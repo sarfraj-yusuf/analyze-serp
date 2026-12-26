@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { getUserGscToken, saveUserGscToken, deleteUserGscToken } from './db';
+import { validateUrlSafety, safeFetchWithSsrf } from './ssrf-protection';
+import { parseSitemapXmlContent } from './sitemap-validator';
 
 const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 
@@ -223,18 +225,103 @@ export interface GscPerformanceReport {
   };
   topQueries: GscQueryRow[];
   strikingDistance: GscQueryRow[];
+  pagesWithImpressions: string[];
 }
+
+export interface GscSitemapSummary {
+  path: string;
+  lastSubmitted?: string;
+  isPending?: boolean;
+  isSitemapsIndex?: boolean;
+  lastDownloaded?: string;
+  warnings: number;
+  errors: number;
+  submittedCount: number;
+  indexedCount: number;
+}
+
+export type GscIndexStatusCategory = 'indexed' | 'not_indexed' | 'error';
 
 export interface GscUrlInspectionResult {
   inspectionUrl: string;
   verdict: string;
   coverageState: string;
+  statusCategory: GscIndexStatusCategory;
   indexingState?: string;
   robotsTxtState?: string;
   pageFetchState?: string;
   googleCanonical?: string;
   userCanonical?: string;
   lastCrawlTime?: string;
+  crawledAs?: string;
+  referringUrls?: string[];
+  sitemap?: string[];
+  hasZeroImpressions?: boolean;
+  error?: string;
+}
+
+export interface GscCoverageScanReport {
+  siteUrl: string;
+  baseOrigin: string;
+  sitemaps: GscSitemapSummary[];
+  totalSitemapUrls: number;
+  zeroImpressionCandidates: number;
+  scannedCount: number;
+  indexedCount: number;
+  notIndexedCount: number;
+  errorCount: number;
+  byCoverageState: Record<string, number>;
+  inspected: GscUrlInspectionResult[];
+  scannedAt: string;
+  sourceNote: string;
+}
+
+/**
+ * Converts either a URL-prefix GSC property (https://example.com/) or a Domain property
+ * (sc-domain:example.com) into a normalized HTTPS origin for sitemap & URL checks.
+ */
+export function siteUrlToBaseOrigin(siteUrl: string): string {
+  const trimmed = siteUrl.trim();
+  if (trimmed.startsWith('sc-domain:')) {
+    const domain = trimmed.slice('sc-domain:'.length).replace(/^\/+|\/+$/g, '');
+    return `https://${domain}`;
+  }
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    return `https://${trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}`;
+  }
+}
+
+export function isUrlMatchingGscProperty(targetUrl: string, siteUrl: string): boolean {
+  try {
+    const target = new URL(targetUrl);
+    if (siteUrl.startsWith('sc-domain:')) {
+      const rootDomain = siteUrl.slice('sc-domain:'.length).toLowerCase().replace(/^\*\./, '');
+      const host = target.hostname.toLowerCase();
+      return host === rootDomain || host.endsWith(`.${rootDomain}`);
+    }
+    const prop = new URL(siteUrl);
+    return target.origin === prop.origin && target.pathname.startsWith(prop.pathname.replace(/\/$/, '') || '/');
+  } catch {
+    return false;
+  }
+}
+
+export function classifyGscInspectionStatus(
+  verdict?: string,
+  coverageState?: string
+): GscIndexStatusCategory {
+  const v = (verdict || '').toUpperCase();
+  const c = (coverageState || '').toLowerCase();
+
+  if (v === 'FAIL' || c.includes('error') || c.includes('404') || c.includes('not found') || c.includes('blocked')) {
+    return 'error';
+  }
+  if (v === 'PASS' || c === 'submitted and indexed' || c.startsWith('indexed')) {
+    return 'indexed';
+  }
+  return 'not_indexed';
 }
 
 export async function fetchGscSites(accessToken: string): Promise<GscSiteEntry[]> {
@@ -249,6 +336,50 @@ export async function fetchGscSites(accessToken: string): Promise<GscSiteEntry[]
   return Array.isArray(json.siteEntry) ? json.siteEntry : [];
 }
 
+export async function fetchGscSitemaps(
+  accessToken: string,
+  siteUrl: string
+): Promise<GscSitemapSummary[]> {
+  try {
+    const res = await fetch(
+      `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/sitemaps`,
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(json.sitemap)) {
+      return [];
+    }
+
+    return json.sitemap.map((sm: any) => {
+      const contents = Array.isArray(sm.contents) ? sm.contents : [];
+      const submittedCount = contents.reduce(
+        (sum: number, c: any) => sum + (Number(c.submitted) || 0),
+        0
+      );
+      const indexedCount = contents.reduce(
+        (sum: number, c: any) => sum + (Number(c.indexed) || 0),
+        0
+      );
+      return {
+        path: String(sm.path || ''),
+        lastSubmitted: sm.lastSubmitted,
+        isPending: Boolean(sm.isPending),
+        isSitemapsIndex: Boolean(sm.isSitemapsIndex),
+        lastDownloaded: sm.lastDownloaded,
+        warnings: Number(sm.warnings) || 0,
+        errors: Number(sm.errors) || 0,
+        submittedCount,
+        indexedCount,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchGscPerformance(
   accessToken: string,
   siteUrl: string,
@@ -259,9 +390,10 @@ export async function fetchGscPerformance(
   const endDate = end.toISOString().split('T')[0];
   const startDate = start.toISOString().split('T')[0];
 
-  const res = await fetch(
-    `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
-    {
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+
+  const [queryRes, pageRes] = await Promise.all([
+    fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -274,12 +406,34 @@ export async function fetchGscPerformance(
         rowLimit: 50,
       }),
       signal: AbortSignal.timeout(10000),
-    }
-  );
+    }),
+    fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        startDate,
+        endDate,
+        dimensions: ['page'],
+        rowLimit: 250,
+      }),
+      signal: AbortSignal.timeout(10000),
+    }).catch(() => null),
+  ]);
 
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
+  const json = await queryRes.json().catch(() => ({}));
+  if (!queryRes.ok) {
     throw new Error(json?.error?.message || 'Failed to query Search Console performance.');
+  }
+
+  let pagesWithImpressions: string[] = [];
+  if (pageRes && pageRes.ok) {
+    const pageJson = await pageRes.json().catch(() => ({}));
+    pagesWithImpressions = (Array.isArray(pageJson.rows) ? pageJson.rows : [])
+      .map((r: any) => String(r.keys?.[0] || '').trim())
+      .filter(Boolean);
   }
 
   const rows: GscQueryRow[] = (Array.isArray(json.rows) ? json.rows : []).map((r: any) => ({
@@ -290,6 +444,10 @@ export async function fetchGscPerformance(
     ctr: parseFloat(((Number(r.ctr) || 0) * 100).toFixed(2)),
     position: parseFloat((Number(r.position) || 0).toFixed(1)),
   }));
+
+  if (pagesWithImpressions.length === 0) {
+    pagesWithImpressions = Array.from(new Set(rows.map((r) => r.page).filter(Boolean)));
+  }
 
   const clicks = rows.reduce((s, r) => s + r.clicks, 0);
   const impressions = rows.reduce((s, r) => s + r.impressions, 0);
@@ -312,13 +470,15 @@ export async function fetchGscPerformance(
     totals: { clicks, impressions, avgCtr, avgPosition },
     topQueries,
     strikingDistance,
+    pagesWithImpressions,
   };
 }
 
 export async function inspectGscUrl(
   accessToken: string,
   siteUrl: string,
-  inspectionUrl: string
+  inspectionUrl: string,
+  hasZeroImpressions?: boolean
 ): Promise<GscUrlInspectionResult> {
   const res = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
     method: 'POST',
@@ -336,15 +496,210 @@ export async function inspectGscUrl(
   }
 
   const idx = json?.inspectionResult?.indexStatusResult || {};
+  const verdict = idx.verdict || 'VERDICT_UNSPECIFIED';
+  const coverageState = idx.coverageState || 'Unknown';
+
   return {
     inspectionUrl,
-    verdict: idx.verdict || 'VERDICT_UNSPECIFIED',
-    coverageState: idx.coverageState || 'Unknown',
+    verdict,
+    coverageState,
+    statusCategory: classifyGscInspectionStatus(verdict, coverageState),
     indexingState: idx.indexingState,
     robotsTxtState: idx.robotsTxtState,
     pageFetchState: idx.pageFetchState,
     googleCanonical: idx.googleCanonical,
     userCanonical: idx.userCanonical,
     lastCrawlTime: idx.lastCrawlTime,
+    crawledAs: idx.crawledAs,
+    referringUrls: Array.isArray(idx.referringUrls) ? idx.referringUrls.slice(0, 5) : undefined,
+    sitemap: Array.isArray(idx.sitemap) ? idx.sitemap.slice(0, 5) : undefined,
+    hasZeroImpressions,
   };
+}
+
+async function safeFetchSitemapXml(url: string): Promise<string | null> {
+  try {
+    await validateUrlSafety(url);
+    const res = await safeFetchWithSsrf(url, {
+      method: 'GET',
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; AnalyzeSERPSitemapBot/1.0)',
+        Accept: 'application/xml, text/xml, text/plain, */*',
+      },
+      maxRedirects: 3,
+    });
+    if (!res.ok) {
+      res.body?.cancel().catch(() => {});
+      return null;
+    }
+    const text = await res.text();
+    return text.slice(0, 2 * 1024 * 1024);
+  } catch {
+    return null;
+  }
+}
+
+function normalizePageComparisonKey(rawUrl: string): string {
+  try {
+    const u = new URL(rawUrl);
+    u.hash = '';
+    const path = u.pathname.length > 1 && u.pathname.endsWith('/') ? u.pathname.slice(0, -1) : u.pathname;
+    return `${u.origin.toLowerCase()}${path}${u.search}`;
+  } catch {
+    return rawUrl.trim().toLowerCase().replace(/\/+$/, '');
+  }
+}
+
+/**
+ * Discovers real candidate URLs from GSC-registered sitemaps (or /sitemap.xml fallback)
+ * and ranks URLs with 0 Search Analytics impressions FIRST to maximize discovery of Not Indexed pages.
+ */
+export async function discoverCandidateUrlsForInspection(params: {
+  siteUrl: string;
+  sitemaps: GscSitemapSummary[];
+  pagesWithImpressions: string[];
+  customUrls?: string[];
+  limit?: number;
+}): Promise<{
+  candidateUrls: string[];
+  zeroImpressionSet: Set<string>;
+  totalSitemapUrls: number;
+  zeroImpressionCount: number;
+  sourceNote: string;
+}> {
+  const baseOrigin = siteUrlToBaseOrigin(params.siteUrl);
+  const limit = Math.max(1, Math.min(15, params.limit ?? 10));
+
+  const impressionKeys = new Set(params.pagesWithImpressions.map(normalizePageComparisonKey));
+  const sitemapSources = Array.from(
+    new Set([
+      ...params.sitemaps.map((s) => s.path).filter((p) => /^https?:\/\//i.test(p)),
+      `${baseOrigin}/sitemap.xml`,
+      `${baseOrigin}/sitemap_index.xml`,
+    ])
+  ).slice(0, 3);
+
+  const collected = new Set<string>();
+  for (const smUrl of sitemapSources) {
+    const xml = await safeFetchSitemapXml(smUrl);
+    if (!xml || (!xml.includes('<urlset') && !xml.includes('<sitemapindex') && !xml.includes('<loc>'))) {
+      continue;
+    }
+    const parsed = parseSitemapXmlContent(xml, baseOrigin);
+    for (const u of parsed.urls) {
+      if (isUrlMatchingGscProperty(u.loc, params.siteUrl)) {
+        collected.add(u.loc);
+      }
+    }
+    if (parsed.isIndex && parsed.childSitemaps.length > 0) {
+      const childXmls = await Promise.all(parsed.childSitemaps.slice(0, 3).map(safeFetchSitemapXml));
+      for (const cXml of childXmls) {
+        if (!cXml) continue;
+        const cParsed = parseSitemapXmlContent(cXml, baseOrigin);
+        for (const u of cParsed.urls) {
+          if (isUrlMatchingGscProperty(u.loc, params.siteUrl)) {
+            collected.add(u.loc);
+          }
+        }
+      }
+    }
+    if (collected.size > 0) break;
+  }
+
+  // Merge custom URLs safely matched to this property
+  const customValid: string[] = [];
+  for (const raw of params.customUrls || []) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    try {
+      const resolved = /^https?:\/\//i.test(trimmed)
+        ? new URL(trimmed).href
+        : new URL(trimmed.startsWith('/') ? trimmed : `/${trimmed}`, baseOrigin).href;
+      if (isUrlMatchingGscProperty(resolved, params.siteUrl)) {
+        customValid.push(resolved);
+        collected.add(resolved);
+      }
+    } catch {}
+  }
+
+  // Also ensure homepage & top analytics pages are available as fallback if no sitemap existed
+  if (collected.size === 0) {
+    collected.add(`${baseOrigin}/`);
+    for (const p of params.pagesWithImpressions.slice(0, 10)) {
+      collected.add(p);
+    }
+  }
+
+  const allUrls = Array.from(collected);
+  const zeroImpressionSet = new Set<string>();
+  const zeroImpressionList: string[] = [];
+  const withImpressionsList: string[] = [];
+
+  for (const u of allUrls) {
+    if (!impressionKeys.has(normalizePageComparisonKey(u))) {
+      zeroImpressionSet.add(u);
+      zeroImpressionList.push(u);
+    } else {
+      withImpressionsList.push(u);
+    }
+  }
+
+  // Prioritize custom URLs first, then 0-impression sitemap URLs, then impression URLs
+  const ordered = Array.from(
+    new Set([...customValid, ...zeroImpressionList, ...withImpressionsList])
+  ).slice(0, limit);
+
+  const sourceNote =
+    customValid.length > 0
+      ? `Inspected ${ordered.length} URL(s) including custom entries via Google URL Inspection API.`
+      : zeroImpressionList.length > 0
+      ? `Discovered ${allUrls.length} XML sitemap URL(s); prioritized ${Math.min(limit, zeroImpressionList.length)} zero-impression URL(s) most likely to be Not Indexed.`
+      : `Discovered ${allUrls.length} URL(s) on property and verified live index status via Google URL Inspection API.`;
+
+  return {
+    candidateUrls: ordered,
+    zeroImpressionSet,
+    totalSitemapUrls: allUrls.length,
+    zeroImpressionCount: zeroImpressionList.length,
+    sourceNote,
+  };
+}
+
+export async function inspectGscUrlBatch(params: {
+  accessToken: string;
+  siteUrl: string;
+  urls: string[];
+  zeroImpressionSet?: Set<string>;
+  concurrency?: number;
+}): Promise<GscUrlInspectionResult[]> {
+  const uniqueUrls = Array.from(new Set(params.urls)).slice(0, 15);
+  const concurrency = Math.max(1, Math.min(5, params.concurrency ?? 4));
+  const results: GscUrlInspectionResult[] = [];
+
+  for (let i = 0; i < uniqueUrls.length; i += concurrency) {
+    const chunk = uniqueUrls.slice(i, i + concurrency);
+    const chunkRes = await Promise.all(
+      chunk.map(async (u): Promise<GscUrlInspectionResult> => {
+        const hasZero = params.zeroImpressionSet ? params.zeroImpressionSet.has(u) : undefined;
+        try {
+          return await inspectGscUrl(params.accessToken, params.siteUrl, u, hasZero);
+        } catch (err: any) {
+          return {
+            inspectionUrl: u,
+            verdict: 'VERDICT_UNSPECIFIED',
+            coverageState: 'Inspection Failed',
+            statusCategory: 'error',
+            hasZeroImpressions: hasZero,
+            error: err?.message || 'URL Inspection API request failed.',
+          };
+        }
+      })
+    );
+    results.push(...chunkRes);
+  }
+
+  // Sort Not Indexed & Errors to the top for instant visibility
+  const rank = (c: GscIndexStatusCategory) => (c === 'error' ? 0 : c === 'not_indexed' ? 1 : 2);
+  return results.sort((a, b) => rank(a.statusCategory) - rank(b.statusCategory));
 }
