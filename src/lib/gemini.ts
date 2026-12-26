@@ -364,6 +364,7 @@ export async function callGeminiApi(
     model?: string;
     attemptIndex?: number;
     candidateModels?: string[];
+    maxOutputTokens?: number;
   }
 ): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -388,7 +389,7 @@ export async function callGeminiApi(
     ],
     generationConfig: {
       temperature: options?.temperature ?? 0.3,
-      maxOutputTokens: 2048,
+      maxOutputTokens: options?.maxOutputTokens ?? 2048,
     },
   };
 
@@ -521,7 +522,7 @@ export async function callGeminiApi(
 function parseJsonSafe<T>(rawText: string): T {
   let cleaned = rawText.trim();
   if (cleaned.startsWith('```json')) {
-    cleaned = cleaned.replace(/^```json\s*/, '').replace(/```\s*$/, '');
+    cleaned = cleaned.replace(/^```json\s*/i, '').replace(/```\s*$/, '');
   } else if (cleaned.startsWith('```')) {
     cleaned = cleaned.replace(/^```\s*/, '').replace(/```\s*$/, '');
   }
@@ -529,6 +530,13 @@ function parseJsonSafe<T>(rawText: string): T {
   try {
     return JSON.parse(cleaned) as T;
   } catch (err) {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1)) as T;
+      } catch {}
+    }
     console.error('[Gemini JSON Parse Failed] Raw output:', rawText);
     throw new Error('Failed to parse structured JSON from AI response: ' + (err instanceof Error ? err.message : 'Malformed JSON'));
   }
@@ -1477,6 +1485,7 @@ Return STRICT valid JSON matching this exact schema:
   const rawJson = await callGeminiApi(prompt, {
     jsonMode: true,
     temperature: 0.25,
+    maxOutputTokens: 3072,
     systemInstruction:
       'You are an authoritative Google Search Console & Technical SEO Indexation Specialist. Analyze only the observed telemetry in <UNTRUSTED_AUDIT_DATA> without inventing unseen signals. Return strictly valid JSON matching the schema.',
   });

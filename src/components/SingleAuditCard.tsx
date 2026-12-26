@@ -650,7 +650,12 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
       </div>
 
       {/* White-Label PDF Export Modal */}
-      <WhiteLabelPdfModal isOpen={isPdfModalOpen} onClose={() => setIsPdfModalOpen(false)} audit={audit} />
+      <WhiteLabelPdfModal
+        isOpen={isPdfModalOpen}
+        onClose={() => setIsPdfModalOpen(false)}
+        audit={audit}
+        targetKeyword={targetKeyword}
+      />
 
       {/* AI Rewrite Modal */}
       {isRewriteModalOpen && (

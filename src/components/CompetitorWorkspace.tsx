@@ -1081,6 +1081,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           isOpen={isPdfModalOpen}
           onClose={() => setIsPdfModalOpen(false)}
           audit={targetAudit}
+          targetKeyword={targetKeyword}
         />
       )}
 

@@ -37,6 +37,7 @@ import type {
   IndexingDiagnosisLiveTelemetry,
   IndexingDiagnosisResult,
 } from '@/lib/gemini';
+import { broadcastCreditUpdate } from '@/lib/credit-events';
 
 interface GscApiResponse {
   connected: boolean;
@@ -178,6 +179,17 @@ export const SearchConsolePanel: React.FC = () => {
     loadGsc();
   }, [loadGsc]);
 
+  useEffect(() => {
+    if (!aiDiagnosis) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAiDiagnosis(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [aiDiagnosis]);
+
   const handleDisconnect = async () => {
     setDisconnecting(true);
     try {
@@ -253,7 +265,14 @@ export const SearchConsolePanel: React.FC = () => {
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        throw new Error(json.error || 'AI indexing diagnosis failed.');
+        throw new Error(json.error || `AI indexing diagnosis failed (HTTP ${res.status}).`);
+      }
+
+      if (typeof json.credits?.remaining === 'number') {
+        broadcastCreditUpdate({
+          remaining: json.credits.remaining,
+          limit: json.credits.limit,
+        });
       }
 
       setAiDiagnosis({
@@ -844,58 +863,71 @@ export const SearchConsolePanel: React.FC = () => {
             )}
           </form>
 
-          {/* AI Indexability Diagnosis & Action Blueprint Panel */}
+          {/* AI Indexability Diagnosis & Action Blueprint Modal */}
           {aiDiagnosis && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-emerald-500/30 space-y-4 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                      <Sparkles className="w-4 h-4" />
-                      <span>AI Indexability Diagnosis &amp; Fix Blueprint</span>
-                    </span>
-                    {aiDiagnosis.coverageState && (
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
-                        {aiDiagnosis.coverageState}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="AI Indexability Diagnosis and Fix Blueprint"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setAiDiagnosis(null);
+              }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+            >
+              <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/30 shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-start justify-between gap-3 p-4 sm:p-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-white/10">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                        <span>AI Indexability Diagnosis &amp; Fix Blueprint</span>
                       </span>
-                    )}
-                    {typeof aiDiagnosis.remainingCredits === 'number' && (
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        ({aiDiagnosis.remainingCredits} AI credits left today)
-                      </span>
-                    )}
+                      {aiDiagnosis.coverageState && (
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                          {aiDiagnosis.coverageState}
+                        </span>
+                      )}
+                      {typeof aiDiagnosis.remainingCredits === 'number' && (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          ({aiDiagnosis.remainingCredits} AI credits left today)
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs font-mono text-slate-600 dark:text-slate-300 break-all">
+                      {aiDiagnosis.url}
+                    </div>
                   </div>
-                  <div className="text-xs font-mono text-slate-600 dark:text-slate-300 break-all">
-                    {aiDiagnosis.url}
-                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setAiDiagnosis(null)}
+                    aria-label="Close AI Diagnosis"
+                    className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setAiDiagnosis(null)}
-                  aria-label="Close AI Diagnosis"
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
+                <div className="p-4 sm:p-5 space-y-4">
               {aiDiagnosis.loading ? (
-                <div className="py-8 text-center space-y-2">
+                <div className="py-10 text-center space-y-2.5">
                   <RefreshCw className="w-6 h-6 text-emerald-500 animate-spin mx-auto" />
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
                     Crawling live HTTP headers, robots.txt, canonical tags &amp; content depth to pinpoint why Google skipped this URL...
                   </p>
                 </div>
               ) : aiDiagnosis.error ? (
-                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{aiDiagnosis.error}</span>
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="space-y-2">
+                    <p className="font-semibold">Unable to complete AI Indexability Diagnosis</p>
+                    <p>{aiDiagnosis.error}</p>
+                  </div>
                 </div>
               ) : aiDiagnosis.result ? (
                 <div className="space-y-4">
                   {/* Headline & Root Cause */}
-                  <div className="p-4 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h5 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                         {aiDiagnosis.result.statusHeadline}
@@ -912,25 +944,25 @@ export const SearchConsolePanel: React.FC = () => {
                   {/* Live Server & Page Crawl Snapshot */}
                   {aiDiagnosis.liveAuditSnapshot && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      <div className="p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
+                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
                         <div className="text-[10px] uppercase text-slate-500">HTTP Status</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.statusCode ?? (aiDiagnosis.liveAuditSnapshot.fetchSucceeded ? 200 : 'Error')}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
+                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
                         <div className="text-[10px] uppercase text-slate-500">Word Count</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.wordCount ?? 0} words
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
+                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
                         <div className="text-[10px] uppercase text-slate-500">Robots / Meta</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate" title={aiDiagnosis.liveAuditSnapshot.metaRobots || aiDiagnosis.liveAuditSnapshot.xRobotsTag || 'Indexable'}>
                           {aiDiagnosis.liveAuditSnapshot.metaRobots || aiDiagnosis.liveAuditSnapshot.xRobotsTag || aiDiagnosis.liveAuditSnapshot.robotsTxtStatus || 'OK'}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
+                      <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
                         <div className="text-[10px] uppercase text-slate-500">Internal Links</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.internalLinksCount ?? 0} links
@@ -949,7 +981,7 @@ export const SearchConsolePanel: React.FC = () => {
                         {aiDiagnosis.result.technicalSignalsDetected.map((sig, i) => (
                           <div
                             key={i}
-                            className="p-2.5 rounded-lg bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10 flex items-start gap-2"
+                            className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10 flex items-start gap-2"
                           >
                             {sig.status === 'blocker' ? (
                               <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
@@ -983,7 +1015,7 @@ export const SearchConsolePanel: React.FC = () => {
                         {aiDiagnosis.result.stepByStepFixes.map((fix, idx) => (
                           <div
                             key={idx}
-                            className="p-3.5 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2"
+                            className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2"
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <span
@@ -1030,7 +1062,7 @@ export const SearchConsolePanel: React.FC = () => {
                   {/* Content, Internal Linking & Reindex Checklist */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {aiDiagnosis.result.contentAndInternalLinkingAdvice?.length > 0 && (
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
                         <h6 className="text-xs font-bold text-slate-800 dark:text-slate-100">
                           Content &amp; Internal Linking Plan
                         </h6>
@@ -1043,7 +1075,7 @@ export const SearchConsolePanel: React.FC = () => {
                     )}
 
                     {aiDiagnosis.result.reindexingChecklist?.length > 0 && (
-                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
+                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 space-y-2">
                         <h6 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                           <ListChecks className="w-3.5 h-3.5 text-emerald-500" />
                           <span>Before Requesting Re-Indexing</span>
@@ -1067,6 +1099,8 @@ export const SearchConsolePanel: React.FC = () => {
                   </div>
                 </div>
               ) : null}
+                </div>
+              </div>
             </div>
           )}
 
