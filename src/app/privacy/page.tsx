@@ -60,16 +60,16 @@ export default function PrivacyPage() {
             <span>Executive Privacy Summary (TL;DR)</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-700 dark:text-gray-300 leading-relaxed">
-            AnalyzeSERP is architected around a strict client-side privacy philosophy. Here are our non-negotiable data commitments:
+            AnalyzeSERP is built to minimize unnecessary data retention while transparently disclosing what our servers and optional cloud features process:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
             <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Transient URL Parsing</span>
+                <span>No Full HTML Archiving</span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
-                Audited URLs are parsed in volatile server RAM and discarded immediately. We do not retain competitor query logs.
+                Scraped HTML DOMs are parsed in server memory and never archived for resale. Signed-in accounts save audit summaries only when cloud history is enabled.
               </p>
             </div>
 
@@ -86,10 +86,10 @@ export default function PrivacyPage() {
             <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Zero Tracking Pixels</span>
+                <span>No Ad Tracking Pixels</span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
-                LocalStorage is used strictly for theme mode and daily audit rate limits. No invasive ad tracking cookies.
+                No third-party ad tracking pixels or behavioral cookies. Browser storage holds theme preferences and drafts; server logs protect rate limits.
               </p>
             </div>
           </div>
@@ -144,20 +144,20 @@ export default function PrivacyPage() {
           <section id="url-processing" className="space-y-3 scroll-mt-20 border-t border-slate-100 dark:border-white/5 pt-8">
             <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
               <span className="font-mono text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm">02.</span>
-              <span>Transient Server-Side URL Processing</span>
+              <span>Server-Side URL Processing &amp; Caching</span>
             </h2>
             <p>
-              When you enter a website address into our audit dock or any single-purpose tool, AnalyzeSERP makes an on-demand, stateless HTTP request to fetch the publicly accessible HTML markup of that webpage using our Node.js Cheerio crawler:
+              When you enter a website address into our audit dock or single-purpose tools, AnalyzeSERP makes an on-demand HTTP request to fetch the publicly accessible HTML markup of that webpage using our Node.js Cheerio crawler (and optionally Google PageSpeed Insights / Gemini AI when explicitly invoked):
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-gray-400">
               <li>
-                <strong>No Long-Term Content Storage:</strong> The extracted DOM nodes, title tags, heading hierarchies, word counts, and metadata are processed in volatile server RAM to calculate diagnostic scores and return the JSON response to your browser.
+                <strong>No Full HTML Archiving:</strong> Extracted raw HTML payloads are processed in server memory to compute SEO metrics without warehousing full competitor page source code.
               </li>
               <li>
-                <strong>No Scraping Archives:</strong> We do not archive or index scraped webpage content in persistent data warehouses for commercial resale or training generative AI models.
+                <strong>Cloud Workspace History (Signed-In Users):</strong> When you sign in via OAuth, audit summaries, target keywords, and workspace snapshots are stored in our MySQL database so you can restore reports from your Dashboard.
               </li>
               <li>
-                <strong>Transient In-Memory Caching:</strong> To protect audited third-party servers from denial-of-service impacts when users refresh pages, lightweight result payloads may be cached in temporary volatile memory for up to 60 minutes before automatic garbage collection.
+                <strong>Bounded In-Memory Caching:</strong> To protect audited third-party servers from repeated crawl load and improve latency, parsed page metrics may be cached in temporary server memory for up to 24 hours before automatic eviction.
               </li>
             </ul>
           </section>
@@ -171,13 +171,13 @@ export default function PrivacyPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  Data We Process (Minimal)
+                  Data We Process
                 </h3>
                 <ul className="space-y-1.5 text-xs text-slate-600 dark:text-gray-400">
-                  <li>• Publicly submitted webpage URLs for live analysis</li>
-                  <li>• Anonymized IP hash used strictly for 120s cooldown limits</li>
-                  <li>• User email and name if submitted via our Contact or Auth forms</li>
-                  <li>• Browser technical headers (user-agent, screen size) for rendering</li>
+                  <li>• Publicly submitted webpage URLs for live analysis &amp; optional AI features</li>
+                  <li>• Operational activity logs (client IP, session ID, tool used, primary URL) for rate limiting, abuse/SSRF protection &amp; service reliability</li>
+                  <li>• Account profile, credit quota, and saved audit snapshots when signed in</li>
+                  <li>• Email, name &amp; message details if submitted via Contact or Feedback forms</li>
                 </ul>
               </div>
 
@@ -248,9 +248,14 @@ export default function PrivacyPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-mono text-[11px]">
                   <tr>
-                    <td className="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">Vercel Inc.</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Edge Network &amp; Serverless Compute</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">United States / Global Edge</td>
+                    <td className="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">Vercel / Cloud Hosting &amp; MySQL</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Application Hosting, Auth Accounts, Quota &amp; Audit Snapshots</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Cloud Infrastructure</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">Google AI (Gemini) &amp; PageSpeed API</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Optional AI Rewrites/Briefs &amp; Lighthouse Accessibility/Speed Scans</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Google Cloud Endpoints</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">Cloudflare Inc.</td>
@@ -300,7 +305,7 @@ export default function PrivacyPage() {
               <span>Data Retention &amp; Deletion Schedule</span>
             </h2>
             <p>
-              Standard server connection access logs (containing client IP and user-agent) are retained for a maximum of 14 days for cybersecurity analysis, DDoS mitigation, and firewall telemetry, after which they are permanently purged.
+              Operational security and tool activity logs (client IP, tool name, and primary requested URL) are retained strictly for rate-limiting, SSRF security auditing, and service integrity. Signed-in users&apos; saved audit history and workspace snapshots remain accessible in their Dashboard until deleted or upon account erasure request.
             </p>
           </section>
 

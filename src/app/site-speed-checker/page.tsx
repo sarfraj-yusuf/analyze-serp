@@ -7,7 +7,7 @@ import { Footer } from '@/components/Footer';
 import { TechnicalHealthCard } from '@/components/TechnicalHealthCard';
 import { CoreWebVitalsCard } from '@/components/CoreWebVitalsCard';
 import { ProUpgradeModal } from '@/components/ProUpgradeModal';
-import { TechnicalAudit } from '@/types/seo';
+import { SinglePageAudit } from '@/types/seo';
 import { CompactToolDock } from '@/components/CompactToolDock';
 import { ToolGuideDivider } from '@/components/ToolGuideDivider';
 import {
@@ -49,7 +49,7 @@ function SiteSpeedCheckerContent() {
   const [activeAuditedUrl, setActiveAuditedUrl] = useState('');
   const [auditRunId, setAuditRunId] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [technicalAudit, setTechnicalAudit] = useState<TechnicalAudit | null>(null);
+  const [pageAudit, setPageAudit] = useState<SinglePageAudit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -67,15 +67,15 @@ function SiteSpeedCheckerContent() {
     setUrlInput(targetUrl);
     setActiveAuditedUrl(targetUrl);
     setAuditRunId(Date.now());
-    setTechnicalAudit(null);
+    setPageAudit(null);
     setIsLoading(true);
     setError(null);
 
     try {
-      const res = await fetch('/api/audit', {
+      const res = await fetch('/api/technical-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls: [targetUrl] }),
+        body: JSON.stringify({ url: targetUrl }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -83,11 +83,11 @@ function SiteSpeedCheckerContent() {
         throw new Error(data.error || 'Failed to audit technical site speed.');
       }
 
-      if (data.results && data.results[0] && data.results[0].status === 'success') {
-        setTechnicalAudit(data.results[0].technicalAudit);
+      if (data.result && data.result.status === 'success') {
+        setPageAudit(data.result);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results?.[0]?.errorMessage || 'Failed to analyze technical health.');
+        throw new Error(data.result?.errorMessage || data.error || 'Failed to analyze technical health.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred during speed analysis.');
@@ -252,7 +252,7 @@ function SiteSpeedCheckerContent() {
 
               <div className="flex items-center gap-1.5 font-mono text-[10px]">
                 <Lock className="w-3 h-3 text-emerald-500 shrink-0" />
-                <span>Zero Data Logging · 100% Transient</span>
+                <span>Live Diagnostics &bull; No Ad Trackers</span>
               </div>
             </div>
 
@@ -271,7 +271,7 @@ function SiteSpeedCheckerContent() {
             <CoreWebVitalsCard key={`${activeAuditedUrl}-${auditRunId}`} initialUrl={activeAuditedUrl} />
 
             {/* Secondary Lightweight Technical Infrastructure Health Card */}
-            {isLoading && !technicalAudit ? (
+            {isLoading && !pageAudit?.technicalAudit ? (
               <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col items-center justify-center py-10 space-y-3 text-center animate-in fade-in duration-200">
                 <RefreshCw className="w-6 h-6 text-emerald-500 animate-spin" />
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -281,7 +281,7 @@ function SiteSpeedCheckerContent() {
                   Measuring direct TTFB, payload size, and script density.
                 </p>
               </div>
-            ) : technicalAudit ? (
+            ) : pageAudit?.technicalAudit ? (
               <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/60 dark:border-white/5">
                   <div>
@@ -296,7 +296,13 @@ function SiteSpeedCheckerContent() {
                     {activeAuditedUrl}
                   </span>
                 </div>
-                <TechnicalHealthCard technicalAudit={technicalAudit} />
+                <TechnicalHealthCard
+                  technicalAudit={pageAudit.technicalAudit}
+                  robotsValidation={pageAudit.robotsValidation}
+                  canonicalUrl={pageAudit.meta?.canonicalUrl ?? undefined}
+                  robotsDirective={pageAudit.meta?.robotsDirective ?? undefined}
+                  hasJsonLdSchema={pageAudit.meta?.hasJsonLdSchema}
+                />
               </div>
             ) : null}
           </section>
@@ -467,7 +473,7 @@ function SiteSpeedCheckerContent() {
           </section>
 
           {/* 4. Compact Related Tools Dock */}
-          <CompactToolDock currentTool="/site-speed-checker" />
+          <CompactToolDock currentTool="site-speed-checker" />
         </div>
       </main>
 

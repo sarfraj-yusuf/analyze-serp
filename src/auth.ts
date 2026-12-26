@@ -7,7 +7,6 @@ import { getUserByEmail } from '@/lib/db';
 const authSecret =
   process.env.AUTH_SECRET ||
   process.env.NEXTAUTH_SECRET ||
-  process.env.ADMIN_SECRET_KEY ||
   (process.env.NODE_ENV !== 'production' ? 'analyzeserp-dev-fallback-secret-at-least-32-chars-long' : undefined);
 
 if (!authSecret && process.env.NODE_ENV === 'production') {
@@ -70,6 +69,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           }
         } catch (error) {
           console.error('[Auth SignIn Error] Failed to sync user to database:', error);
+          // Fail closed when MySQL is configured so DB errors cannot bypass suspension checks
+          if (process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_DATABASE) {
+            return false;
+          }
         }
       }
       return true;

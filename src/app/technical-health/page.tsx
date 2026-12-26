@@ -36,6 +36,7 @@ export default function TechnicalHealthPage() {
   const [urlInput, setUrlInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [auditResult, setAuditResult] = useState<SinglePageAudit | null>(null);
+  const [sitemapAudit, setSitemapAudit] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -102,10 +103,10 @@ export default function TechnicalHealthPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/audit', {
+      const res = await fetch('/api/technical-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls: [targetUrl] }),
+        body: JSON.stringify({ url: targetUrl, includeSitemap: true }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -113,11 +114,12 @@ export default function TechnicalHealthPage() {
         throw new Error(data.error || 'Failed to fetch technical health audit data.');
       }
 
-      if (data.results && data.results[0] && data.results[0].status === 'success') {
-        setAuditResult(data.results[0]);
+      if (data.result && data.result.status === 'success') {
+        setAuditResult(data.result);
+        setSitemapAudit(data.sitemapAudit || null);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results?.[0]?.errorMessage || 'Failed to inspect technical health.');
+        throw new Error(data.result?.errorMessage || data.error || 'Failed to inspect technical health.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred while executing technical health audit.');
@@ -234,6 +236,7 @@ export default function TechnicalHealthPage() {
               <TechnicalHealthCard
                 technicalAudit={auditResult.technicalAudit}
                 robotsValidation={auditResult.robotsValidation}
+                sitemapAudit={sitemapAudit}
                 canonicalUrl={auditResult.meta?.canonicalUrl ?? undefined}
                 robotsDirective={auditResult.meta?.robotsDirective ?? undefined}
                 hasJsonLdSchema={auditResult.meta?.hasJsonLdSchema}

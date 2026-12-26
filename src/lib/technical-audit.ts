@@ -29,6 +29,13 @@ function calculateMaxDomDepth($: cheerio.CheerioAPI): number {
   return Math.max(1, maxDepth);
 }
 
+export interface TechnicalHeaderSignals {
+  statusCode?: number;
+  xRobotsTag?: string | null;
+  contentEncoding?: string | null;
+  hasHsts?: boolean;
+}
+
 /**
  * Analyzes page performance, HTML payload size, DOM depth, and technical health rules
  */
@@ -37,7 +44,8 @@ export function analyzeTechnicalHealth(
   fetchTimeMs: number,
   ttfbMs: number,
   url: string,
-  $: cheerio.CheerioAPI
+  $: cheerio.CheerioAPI,
+  headerSignals?: TechnicalHeaderSignals
 ): TechnicalAudit {
   // 1. Raw Payload Size
   const rawBytes = Buffer.byteLength(html, 'utf-8');
@@ -81,6 +89,20 @@ export function analyzeTechnicalHealth(
   const hasViewportMeta = $('meta[name="viewport"]').length > 0;
   const hasHttps = url.toLowerCase().startsWith('https://');
   const hasCharsetMeta = $('meta[charset]').length > 0 || $('meta[http-equiv="Content-Type"]').length > 0;
+
+  // Extract alternate hreflang tags for international SEO verification
+  const hreflangTags: { lang: string; href: string }[] = [];
+  $('link[rel="alternate"][hreflang]').each((_, el) => {
+    const lang = ($(el).attr('hreflang') || '').trim();
+    const rawHref = ($(el).attr('href') || '').trim();
+    if (lang && rawHref) {
+      try {
+        hreflangTags.push({ lang, href: new URL(rawHref, url).href });
+      } catch {
+        hreflangTags.push({ lang, href: rawHref });
+      }
+    }
+  });
 
   // 5. Technical Warnings & Scoring (0 - 100)
   const warnings: string[] = [];
@@ -132,6 +154,10 @@ export function analyzeTechnicalHealth(
     warnings.push('Missing character encoding meta tag (<meta charset="utf-8">).');
   }
 
+  if (headerSignals?.xRobotsTag && /\b(?:noindex|none)\b/i.test(headerSignals.xRobotsTag)) {
+    warnings.push(`HTTP X-Robots-Tag header contains "${headerSignals.xRobotsTag}" — search engines will not index this URL.`);
+  }
+
   const technicalScore = Math.max(0, Math.min(100, score));
 
   let technicalGrade: TechnicalAudit['technicalGrade'] = 'Fast & Optimized';
@@ -154,6 +180,11 @@ export function analyzeTechnicalHealth(
     hasViewportMeta,
     hasHttps,
     hasCharsetMeta,
+    httpStatusCode: headerSignals?.statusCode,
+    xRobotsTag: headerSignals?.xRobotsTag ?? null,
+    contentEncoding: headerSignals?.contentEncoding ?? null,
+    hasHsts: headerSignals?.hasHsts,
+    hreflangTags: hreflangTags.slice(0, 20),
     technicalScore,
     technicalGrade,
     warnings,

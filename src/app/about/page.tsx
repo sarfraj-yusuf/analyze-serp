@@ -47,7 +47,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Is my audited competitor data logged, tracked, or sold?',
     answer:
-      'Never. AnalyzeSERP is built with a strict client-side privacy philosophy. We do not store your queried competitor URLs in persistent tracking databases, nor do we sell competitive intelligence to third parties. Your keyword gaps and audit targets remain strictly your intellectual property.',
+      'We never sell, trade, or share your competitor queries or keyword strategies with third-party data brokers or ad networks. Full scraped webpage HTML is never archived. We retain lightweight operational tool usage logs strictly for rate-limiting and SSRF security, while signed-in users save audit summaries and snapshots in their private Cloud Workspace.',
   },
   {
     question: 'Can marketing agencies export client-ready white-label reports for free?',
@@ -305,15 +305,15 @@ export default function AboutPage() {
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Crawl Depth Capacity</p>
-              <p className="text-2xl font-black font-mono text-slate-800 dark:text-slate-100">32+ Levels</p>
-              <p className="text-[10px] text-slate-500">Recursive nested DOM traversal</p>
+              <p className="text-[10px] uppercase font-bold text-slate-400">DOM Inspection Mode</p>
+              <p className="text-2xl font-black font-mono text-slate-800 dark:text-slate-100">Single-Page</p>
+              <p className="text-[10px] text-slate-500">Full HTML tree &amp; heading hierarchy</p>
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Privacy Score</p>
-              <p className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">100/100</p>
-              <p className="text-[10px] text-slate-500">Zero competitor URL logging</p>
+              <p className="text-[10px] uppercase font-bold text-slate-400">Data Commitment</p>
+              <p className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">No Resale</p>
+              <p className="text-[10px] text-slate-500">Zero ad trackers or data brokering</p>
             </div>
           </div>
         </section>

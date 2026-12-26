@@ -574,9 +574,9 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         stroke="currentColor"
                         strokeWidth="3.5"
                         className={
-                          score >= 70
+                          score >= 80
                             ? 'text-emerald-500'
-                            : score >= 50
+                            : score >= 60
                             ? 'text-amber-500'
                             : 'text-rose-500'
                         }
@@ -588,9 +588,9 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     </svg>
                     <span
                       className={`absolute inset-0 flex items-center justify-center leading-none font-mono font-bold text-sm sm:text-base tabular-nums ${
-                        score >= 70
+                        score >= 80
                           ? 'text-emerald-600 dark:text-emerald-400'
-                          : score >= 50
+                          : score >= 60
                           ? 'text-amber-600 dark:text-amber-400'
                           : 'text-rose-600 dark:text-rose-400'
                       }`}
@@ -601,22 +601,22 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
                   <div className="min-w-0">
                     <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      SEO Match Score
+                      SERP Match Score
                     </div>
                     <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
                       <span
                         className={`inline-block size-1.5 rounded-full ${
-                          score >= 70
+                          score >= 80
                             ? 'bg-emerald-500'
-                            : score >= 50
+                            : score >= 60
                             ? 'bg-amber-500'
                             : 'bg-rose-500'
                         }`}
                       />
                       <span>
-                        {score >= 75
+                        {score >= 80
                           ? 'Strong Match'
-                          : score >= 50
+                          : score >= 60
                           ? 'Room to Improve'
                           : 'Needs Work'}
                       </span>
@@ -833,6 +833,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                   actions={report.evidenceActions}
                   targetUrl={effectiveTargetUrl}
                   targetTitle={targetAudit?.meta?.title}
+                  targetKeyword={targetKeyword}
                   competitorUrls={competitorUrls}
                 />
               </div>
@@ -910,7 +911,11 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 </p>
               </div>
             </div>
-            <KeywordGapMatrix results={validResults} targetUrl={effectiveTargetUrl} />
+            <KeywordGapMatrix
+              results={validResults}
+              targetUrl={effectiveTargetUrl}
+              targetKeyword={targetKeyword}
+            />
           </div>
         )}
 
@@ -935,7 +940,11 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 </p>
               </div>
             </div>
-            <ComparisonMatrix results={validResults} targetUrl={effectiveTargetUrl} />
+            <ComparisonMatrix
+              results={validResults}
+              targetUrl={effectiveTargetUrl}
+              targetKeyword={targetKeyword}
+            />
           </div>
         )}
 
@@ -1029,7 +1038,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             {/* Active Single Page Audit Card */}
             {results[activeUrlIndex] && (
               <div className="animate-in fade-in duration-200">
-                <SingleAuditCard audit={results[activeUrlIndex]} />
+                <SingleAuditCard audit={results[activeUrlIndex]} targetKeyword={targetKeyword} />
               </div>
             )}
           </div>

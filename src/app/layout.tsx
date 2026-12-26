@@ -88,6 +88,30 @@ const jsonLdSchema = {
       "@id": "https://analyzeserp.com/#organization",
       "name": "AnalyzeSERP",
       "url": "https://analyzeserp.com",
+      "email": "support@analyzeserp.com",
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@analyzeserp.com",
+          "url": "https://analyzeserp.com/contact",
+          "availableLanguage": ["English"]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "agency@analyzeserp.com",
+          "url": "https://analyzeserp.com/contact",
+          "availableLanguage": ["English"]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "security",
+          "email": "security@analyzeserp.com",
+          "url": "https://analyzeserp.com/.well-known/security.txt",
+          "availableLanguage": ["English"]
+        }
+      ],
       "logo": {
         "@type": "ImageObject",
         "@id": "https://analyzeserp.com/#logo",

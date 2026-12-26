@@ -129,7 +129,7 @@ const STANDALONE_TOOLS: StandaloneToolItem[] = [
   {
     id: 'internal-link-checker',
     title: 'Internal Link Checker',
-    description: 'Map crawl depth, detect orphaned URLs, and audit internal link anchor text distribution.',
+    description: 'Map on-page destination hubs, inspect internal link density, and audit anchor text distribution.',
     href: '/internal-link-mapper',
     category: 'technical',
     icon: Network,

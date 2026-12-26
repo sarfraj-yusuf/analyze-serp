@@ -1,5 +1,9 @@
 import { NextRequest } from 'next/server';
-import { isIpBannedFast, logSecurityIncident } from '@/lib/db';
+import {
+  isIpBannedFast,
+  logSecurityIncident,
+  consumeDistributedRateLimitBucket,
+} from '@/lib/db';
 import { getTrustedClientIp } from '@/lib/client-ip';
 
 export interface SuspiciousBotRecord {
@@ -323,6 +327,59 @@ class RateLimiter {
         this.requests.delete(k);
       }
     }
+  }
+
+  /**
+   * Distributed sliding/fixed bucket check backed by MySQL when configured, falling back to RAM.
+   */
+  public async checkDistributed(
+    ip: string,
+    endpoint?: string,
+    weight: number = 1
+  ): Promise<{
+    success: boolean;
+    limit: number;
+    remaining: number;
+    resetMs: number;
+    banned?: boolean;
+    suspiciousBot?: boolean;
+    callsInWindow?: number;
+  }> {
+    const cost = Math.max(1, Math.floor(weight));
+
+    if (isIpBannedFast(ip)) {
+      return { success: false, limit: 0, remaining: 0, resetMs: 86400000, banned: true };
+    }
+
+    const botCheck = botDetectionEngine.recordRequest(ip, endpoint);
+    if (botCheck.isSuspiciousBot || botCheck.isQuarantined) {
+      return {
+        success: false,
+        limit: this.maxRequests,
+        remaining: 0,
+        resetMs: 300000,
+        banned: false,
+        suspiciousBot: true,
+        callsInWindow: botCheck.callsInWindow,
+      };
+    }
+
+    const bucketKey = `rl:${(endpoint || 'global').slice(0, 60)}:${ip.slice(0, 100)}`;
+    const distResult = await consumeDistributedRateLimitBucket(bucketKey, this.maxRequests, this.windowMs, cost);
+    if (distResult) {
+      if (!distResult.success) {
+        logSecurityIncident({
+          incident_type: 'RATE_LIMIT_429',
+          severity: 'medium',
+          ip_address: ip,
+          target_endpoint: endpoint || null,
+          details: `Exceeded distributed limit (${this.maxRequests} units / ${Math.round(this.windowMs / 1000)}s, attempted ${cost})`,
+        }).catch(() => {});
+      }
+      return distResult;
+    }
+
+    return this.check(ip, endpoint, weight);
   }
 }
 

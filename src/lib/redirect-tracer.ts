@@ -128,6 +128,8 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
     const statusText = response.statusText || `HTTP ${statusCode}`;
     const locationHeader = response.headers.get('location');
     const serverHeader = response.headers.get('server') || 'Web Server';
+    // Cancel response body immediately so sockets do not leak during hop-by-hop GET probes
+    response.body?.cancel().catch(() => {});
 
     let resolvedDestination: string | null = null;
     if (locationHeader) {
@@ -158,18 +160,22 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
       isTemporary,
     });
 
-    // Check if redirect continues
-    if ((statusCode >= 300 && statusCode < 400) && resolvedDestination) {
+    // Check if HTTP status is a true redirect response (301, 302, 303, 307, 308)
+    const isRedirectStatus = statusCode === 301 || statusCode === 302 || statusCode === 303 || statusCode === 307 || statusCode === 308;
+    if (isRedirectStatus && resolvedDestination) {
       // Validate destination URL before setting it as the next hop
       try {
         await validateUrlSafety(resolvedDestination);
         currentUrl = resolvedDestination;
       } catch (hopSsrfErr: any) {
+        const msg = hopSsrfErr?.message || 'SSRF Prohibited';
         hops.push({
           hopNumber: hopIndex + 1,
           url: resolvedDestination,
           statusCode: 0,
-          statusText: `Blocked: Redirected to private/internal IP (${hopSsrfErr.message || 'SSRF Prohibited'})`,
+          statusText: msg.toLowerCase().includes('blocked') || msg.toLowerCase().includes('private')
+            ? `Blocked: Redirected to restricted target (${msg})`
+            : `Invalid Redirect Location (${msg})`,
           destinationUrl: null,
           responseTimeMs: 0,
           server: 'Security Firewall',
@@ -180,25 +186,25 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
         break;
       }
     } else {
-      // Reached final destination (200, 404, 500, etc.)
+      // Reached final destination (200, 304, 404, 500, etc.)
       break;
     }
   }
 
   const finalDestinationUrl = currentUrl;
-  const totalHops = hops.length - 1; // 0 hops means direct 200 OK
-  const isDirectRoute = totalHops === 0;
+  const lastHop = hops[hops.length - 1];
+  const validRedirectCount = hops.filter((h) => h.statusCode >= 300 && h.statusCode < 400).length;
+  const totalHops = validRedirectCount;
+  const isDirectRoute = hops.length === 1 && lastHop.statusCode >= 200 && lastHop.statusCode < 300;
 
   // Determine overall status verdict and health score
   let statusVerdict: 'EXCELLENT' | 'WARNING' | 'CRITICAL_LOOP' | 'BROKEN_CHAIN' = 'EXCELLENT';
   let overallScore = 100;
 
-  const lastHop = hops[hops.length - 1];
-
   if (hasInfiniteLoop) {
     statusVerdict = 'CRITICAL_LOOP';
     overallScore = 10;
-  } else if (lastHop.statusCode >= 400 || lastHop.statusCode === 0) {
+  } else if (!lastHop || lastHop.statusCode >= 400 || lastHop.statusCode === 0) {
     statusVerdict = 'BROKEN_CHAIN';
     overallScore = 25;
   } else if (totalHops > 2 || hasTemporaryRedirectLeak) {
@@ -219,7 +225,11 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
     );
   }
 
-  if (lastHop && lastHop.statusCode >= 400) {
+  if (lastHop && lastHop.statusCode === 0) {
+    recommendations.push(
+      `CRITICAL: Connection failed or was blocked before completing the trace (${lastHop.statusText}). Verify DNS resolution and public reachability.`
+    );
+  } else if (lastHop && lastHop.statusCode >= 400) {
     recommendations.push(
       `CRITICAL: Final destination URL returned HTTP ${lastHop.statusCode}. Update the redirect target to an active 200 OK page.`
     );

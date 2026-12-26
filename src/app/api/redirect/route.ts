@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { traceRedirectChain } from '@/lib/redirect-tracer';
+import { traceRedirectChain, normalizeUrlInput } from '@/lib/redirect-tracer';
 import { diagnosticRateLimiter } from '@/lib/rate-limiter';
+import { validateUrlSafety } from '@/lib/ssrf-protection';
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,17 +15,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { url } = body;
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
+    }
 
-    if (!url || typeof url !== 'string' || !url.trim()) {
+    const { url } = body as { url?: string };
+
+    if (!url || typeof url !== 'string' || !url.trim() || url.trim().length > 2000) {
       return NextResponse.json(
         { error: 'Valid website URL parameter is required.' },
         { status: 400 }
       );
     }
 
-    const report = await traceRedirectChain(url.trim());
+    const normalized = normalizeUrlInput(url);
+    try {
+      await validateUrlSafety(normalized);
+    } catch (secErr: any) {
+      const msg = secErr?.message || 'Invalid or blocked URL.';
+      return NextResponse.json(
+        { error: msg },
+        { status: msg.toLowerCase().includes('blocked') ? 403 : 400 }
+      );
+    }
+
+    const report = await traceRedirectChain(normalized);
 
     return NextResponse.json({
       success: true,

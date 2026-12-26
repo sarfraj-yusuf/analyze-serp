@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { SerpAlignmentReport, SinglePageAudit } from '@/types/seo';
-import { Target, Sparkles, ArrowRight, ShieldCheck, AlertCircle, CheckCircle2, Award, Copy, Check } from 'lucide-react';
+import { Target, Sparkles, ArrowRight, ShieldCheck, AlertCircle, CheckCircle2, XCircle, Award, Copy, Check } from 'lucide-react';
 import { Tooltip } from './Tooltip';
 
 interface SerpHeroHeaderProps {
@@ -21,6 +21,8 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
     improvementsCount,
     strengthsCount,
     targetUrl,
+    targetKeywordBreakdown,
+    competitorKeywordCoverage,
     top3Opportunities,
   } = report;
 
@@ -210,6 +212,75 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
           </p>
         </div>
       </div>
+
+      {/* Target Keyword Coverage Strip */}
+      {targetKeywordBreakdown && (
+        <div className="pt-4 border-t border-slate-100 dark:border-white/[0.04] space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                <Target className="size-3.5 text-emerald-500" />
+                <span>Target Keyword Check: &ldquo;{targetKeywordBreakdown.keyword}&rdquo;</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                  targetKeywordBreakdown.keywordScore >= 75
+                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                    : targetKeywordBreakdown.keywordScore >= 45
+                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
+                    : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
+                }`}
+              >
+                {targetKeywordBreakdown.keywordScore}/100 ({targetKeywordBreakdown.status})
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <span>
+                {targetKeywordBreakdown.bodyCount} mentions ({targetKeywordBreakdown.bodyDensity}%)
+              </span>
+              {competitorKeywordCoverage && competitorCount > 0 && (
+                <>
+                  <span>&bull;</span>
+                  <span>
+                    SERP avg {competitorKeywordCoverage.avgCompetitorScore}/100 ({competitorKeywordCoverage.avgCompetitorDensity}%)
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { label: 'Title Tag', ok: targetKeywordBreakdown.inTitle },
+              { label: 'H1 Heading', ok: targetKeywordBreakdown.inH1 },
+              { label: 'First 100 Words', ok: targetKeywordBreakdown.inOpeningText },
+              { label: 'H2/H3 Headings', ok: targetKeywordBreakdown.inSubheadings },
+              { label: 'Meta Description', ok: targetKeywordBreakdown.inMetaDescription },
+              {
+                label: targetKeywordBreakdown.isRootUrl ? 'Root URL' : 'URL Slug',
+                ok: targetKeywordBreakdown.isRootUrl ? true : targetKeywordBreakdown.inUrlSlug,
+              },
+            ].map((sig) => (
+              <span
+                key={sig.label}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border ${
+                  sig.ok
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/50'
+                    : 'bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/50'
+                }`}
+              >
+                {sig.ok ? (
+                  <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />
+                ) : (
+                  <XCircle className="size-3 text-rose-500 shrink-0" />
+                )}
+                <span>{sig.label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

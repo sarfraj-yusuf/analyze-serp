@@ -1,5 +1,6 @@
-import { SinglePageAudit, SerpAlignmentReport, SerpConsensusPattern, EvidenceRecommendation } from '@/types/seo';
+import { SinglePageAudit, SerpAlignmentReport, SerpConsensusPattern, EvidenceRecommendation, TargetKeywordPageAnalysis } from '@/types/seo';
 import { analyzeKeywordGaps } from './keyword-gap';
+import { evaluateTargetKeywordOnPage } from './target-keyword-analyzer';
 import {
   extractBrandTokens,
   isNoiseOrBrandPhrase,
@@ -74,12 +75,48 @@ export function analyzeSerpAlignment(
 
   const totalAuditsCount = validResults.length;
   const compCount = competitors.length;
+  const trimmedTargetKeyword = (targetKeywordInput || '').trim();
+
+  // ── 0. TARGET KEYWORD EVALUATION (WHEN TARGET KEYWORD IS PROVIDED) ──
+  const targetKeywordBreakdown: TargetKeywordPageAnalysis | undefined = trimmedTargetKeyword
+    ? evaluateTargetKeywordOnPage(targetAudit, trimmedTargetKeyword)
+    : undefined;
+  const competitorBreakdowns: TargetKeywordPageAnalysis[] = trimmedTargetKeyword
+    ? competitors.map((c) => evaluateTargetKeywordOnPage(c, trimmedTargetKeyword))
+    : [];
+
+  const competitorKeywordCoverage =
+    trimmedTargetKeyword && compCount > 0
+      ? {
+          keyword: trimmedTargetKeyword,
+          competitorsInTitle: competitorBreakdowns.filter((b) => b.inTitle).length,
+          competitorsInH1: competitorBreakdowns.filter((b) => b.inH1).length,
+          competitorsInDescription: competitorBreakdowns.filter((b) => b.inMetaDescription).length,
+          competitorsInOpening: competitorBreakdowns.filter((b) => b.inOpeningText).length,
+          avgCompetitorDensity: parseFloat(
+            (
+              competitorBreakdowns.reduce((acc, b) => acc + b.bodyDensity, 0) / compCount
+            ).toFixed(2)
+          ),
+          avgCompetitorScore: Math.round(
+            competitorBreakdowns.reduce((acc, b) => acc + b.keywordScore, 0) / compCount
+          ),
+        }
+      : undefined;
 
   // ── 1. TECHNICAL HYGIENE & CRAWLABILITY CHECK ──
   const techIssues: string[] = [];
   const isCrawlable = targetAudit.status === 'success' && targetAudit.wordCount > 0;
   const robotsStatus = targetAudit.robotsValidation?.status;
-  const isIndexable = robotsStatus !== 'BLOCKED' && targetAudit.meta.robotsDirective !== 'noindex';
+  const xRobotsBlocked = Boolean(
+    targetAudit.technicalAudit?.xRobotsTag &&
+      /\b(?:noindex|none)\b/i.test(targetAudit.technicalAudit.xRobotsTag)
+  );
+  const metaRobotsBlocked = Boolean(
+    targetAudit.meta.robotsDirective &&
+      /\b(?:noindex|none)\b/i.test(targetAudit.meta.robotsDirective)
+  );
+  const isIndexable = robotsStatus !== 'BLOCKED' && !metaRobotsBlocked && !xRobotsBlocked;
   const hasHttps = targetAudit.technicalAudit?.hasHttps ?? targetAudit.url.startsWith('https://');
   const hasCanonicalMatch = !targetAudit.meta.canonicalUrl || targetAudit.meta.canonicalUrl.includes(new URL(targetAudit.url).hostname);
 
@@ -200,8 +237,139 @@ export function analyzeSerpAlignment(
     });
   }
 
+  // F. Target Keyword Placement Consensus (when Target Keyword is specified)
+  if (trimmedTargetKeyword && targetKeywordBreakdown && competitorKeywordCoverage && compCount > 0) {
+    serpConsensusPatterns.push({
+      frequencyRatio: `${competitorKeywordCoverage.competitorsInTitle}/${compCount}`,
+      frequencyPercent: Math.round((competitorKeywordCoverage.competitorsInTitle / compCount) * 100),
+      patternType: 'KEYWORD',
+      title: `Target Keyword in Title Tag ("${trimmedTargetKeyword}")`,
+      description: `${competitorKeywordCoverage.competitorsInTitle} of ${compCount} competitors include your target keyword in their SEO title tag.`,
+      isPresentOnTarget: targetKeywordBreakdown.inTitle,
+    });
+
+    serpConsensusPatterns.push({
+      frequencyRatio: `${competitorKeywordCoverage.competitorsInH1}/${compCount}`,
+      frequencyPercent: Math.round((competitorKeywordCoverage.competitorsInH1 / compCount) * 100),
+      patternType: 'KEYWORD',
+      title: `Target Keyword in H1 Heading`,
+      description: `${competitorKeywordCoverage.competitorsInH1} of ${compCount} competitors use "${trimmedTargetKeyword}" (or all core terms) in their main H1 heading.`,
+      isPresentOnTarget: targetKeywordBreakdown.inH1,
+    });
+
+    serpConsensusPatterns.push({
+      frequencyRatio: `${competitorKeywordCoverage.competitorsInOpening}/${compCount}`,
+      frequencyPercent: Math.round((competitorKeywordCoverage.competitorsInOpening / compCount) * 100),
+      patternType: 'KEYWORD',
+      title: `Target Keyword in Opening Copy`,
+      description: `${competitorKeywordCoverage.competitorsInOpening} of ${compCount} competitors introduce the target keyword within the first ~100 words.`,
+      isPresentOnTarget: targetKeywordBreakdown.inOpeningText,
+    });
+  }
+
   // ── 3. EVIDENCE-BASED ACTION RECOMMENDATIONS (IMPACT x EFFORT) ──
   const evidenceActions: EvidenceRecommendation[] = [];
+
+  // Action 0: Direct Target Keyword Placement & Density Actions
+  if (trimmedTargetKeyword && targetKeywordBreakdown) {
+    if (!targetKeywordBreakdown.inTitle) {
+      evidenceActions.push({
+        id: 'target-kw-title',
+        title: `Add "${trimmedTargetKeyword}" to Title Tag`,
+        action: `Place "${trimmedTargetKeyword}" near the start of your <title> tag while staying under 60 characters.`,
+        evidence: competitorKeywordCoverage
+          ? `${competitorKeywordCoverage.competitorsInTitle}/${compCount} ranking competitors include this keyword in their title tag.`
+          : 'Target keyword is currently missing from your page title tag.',
+        businessImpact: 'Title tag relevance is one of the strongest direct ranking and SERP click-through signals for your target query.',
+        isMissing: true,
+        impact: 'HIGH',
+        effort: 'LOW',
+        quadrant: 'DO_FIRST',
+        category: 'ONPAGE',
+      });
+    }
+
+    if (!targetKeywordBreakdown.inH1) {
+      evidenceActions.push({
+        id: 'target-kw-h1',
+        title: `Include "${trimmedTargetKeyword}" in H1 Heading`,
+        action: `Update your primary H1 heading to clearly feature "${trimmedTargetKeyword}".`,
+        evidence: competitorKeywordCoverage
+          ? `${competitorKeywordCoverage.competitorsInH1}/${compCount} competitors feature this keyword in their H1.`
+          : 'Target keyword is missing from your main H1 heading.',
+        businessImpact: 'Confirms to both search crawlers and arriving visitors that the page directly answers the target search query.',
+        isMissing: true,
+        impact: 'HIGH',
+        effort: 'LOW',
+        quadrant: 'DO_FIRST',
+        category: 'ONPAGE',
+      });
+    }
+
+    if (targetKeywordBreakdown.bodyCount === 0) {
+      evidenceActions.push({
+        id: 'target-kw-body',
+        title: `Mention "${trimmedTargetKeyword}" in Body Copy`,
+        action: `Use "${trimmedTargetKeyword}" naturally 2-4 times inside relevant paragraphs and at least one H2 subheading.`,
+        evidence: competitorKeywordCoverage
+          ? `Your page has 0 exact mentions vs competitor average density of ${competitorKeywordCoverage.avgCompetitorDensity}%.`
+          : 'Exact target keyword phrase was not found in the main body copy.',
+        businessImpact: 'Without natural body usage, search engines rely purely on indirect synonyms and struggle to rank the page for exact searches.',
+        isMissing: true,
+        impact: 'HIGH',
+        effort: 'LOW',
+        quadrant: 'DO_FIRST',
+        category: 'TOPIC',
+      });
+    } else if (targetKeywordBreakdown.isStuffing) {
+      evidenceActions.push({
+        id: 'target-kw-stuffing',
+        title: `Reduce Repetitive Usage of "${trimmedTargetKeyword}"`,
+        action: `Replace some repeated mentions (${targetKeywordBreakdown.bodyCount} times, ${targetKeywordBreakdown.bodyDensity}%) with natural synonyms and related entities.`,
+        evidence: `Target keyword density (${targetKeywordBreakdown.bodyDensity}%) exceeds safe SEO guidelines.`,
+        businessImpact: 'Protects the page from keyword-stuffing filters and improves human readability.',
+        isMissing: true,
+        impact: 'MEDIUM',
+        effort: 'LOW',
+        quadrant: 'DO_FIRST',
+        category: 'ONPAGE',
+      });
+    }
+
+    if (!targetKeywordBreakdown.inOpeningText) {
+      evidenceActions.push({
+        id: 'target-kw-opening',
+        title: `Use "${trimmedTargetKeyword}" in First 100 Words`,
+        action: `Introduce "${trimmedTargetKeyword}" within your opening paragraph to establish topical relevance immediately.`,
+        evidence: competitorKeywordCoverage
+          ? `${competitorKeywordCoverage.competitorsInOpening}/${compCount} competitors mention the target keyword early on the page.`
+          : 'Target keyword is missing from the opening ~100 words.',
+        businessImpact: 'Early keyword prominence reinforces relevance for crawlers and lowers pogo-sticking when users scan the intro.',
+        isMissing: true,
+        impact: 'MEDIUM',
+        effort: 'LOW',
+        quadrant: 'DO_NEXT',
+        category: 'ONPAGE',
+      });
+    }
+
+    if (!targetKeywordBreakdown.inMetaDescription) {
+      evidenceActions.push({
+        id: 'target-kw-desc',
+        title: `Add "${trimmedTargetKeyword}" to Meta Description`,
+        action: `Rewrite your meta description to include "${trimmedTargetKeyword}" alongside a clear benefit or call to action.`,
+        evidence: competitorKeywordCoverage
+          ? `${competitorKeywordCoverage.competitorsInDescription}/${compCount} competitors bold this keyword in their SERP meta snippet.`
+          : 'Target keyword is absent from your meta description.',
+        businessImpact: 'Google bolds matching query terms in meta descriptions, lifting organic click-through rate from SERPs.',
+        isMissing: true,
+        impact: 'MEDIUM',
+        effort: 'LOW',
+        quadrant: 'DO_NEXT',
+        category: 'ONPAGE',
+      });
+    }
+  }
 
   // Action 1: Intent Mismatch
   if (!isIntentMatched) {
@@ -274,7 +442,7 @@ export function analyzeSerpAlignment(
   });
 
   // Action 3: Keyword Gaps (Entities & Questions)
-  const gapAnalysis = analyzeKeywordGaps(validResults, targetAudit.url);
+  const gapAnalysis = analyzeKeywordGaps(validResults, targetAudit.url, trimmedTargetKeyword || undefined);
   const topMissingGaps = (gapAnalysis.yourPageMissingGaps || []).slice(0, 6);
 
   topMissingGaps.forEach((gap, idx) => {
@@ -378,20 +546,37 @@ export function analyzeSerpAlignment(
     });
   }
 
-  // Check Title Tag
-  if (targetAudit.meta.titleLength >= 35 && targetAudit.meta.titleLength <= 65 && !targetAudit.meta.titleTruncated) {
+  // Check Title Tag (only mark "No rewrite needed" if target keyword is already covered or unset)
+  if (
+    targetAudit.meta.titleLength >= 35 &&
+    targetAudit.meta.titleLength <= 65 &&
+    !targetAudit.meta.titleTruncated &&
+    (!targetKeywordBreakdown || targetKeywordBreakdown.inTitle)
+  ) {
     dontTouchStrengths.push({
       title: `Page Title Length (${targetAudit.meta.titleLength} chars)`,
-      reason: 'Your title tag length is optimal for Google SERP displays (<600px). No rewrite needed.',
+      reason: targetKeywordBreakdown
+        ? `Your title tag length is optimal (<600px) and includes "${trimmedTargetKeyword}". No rewrite needed.`
+        : 'Your title tag length is optimal for Google SERP displays (<600px). No rewrite needed.',
     });
   }
 
-  // Check H1 Tag
+  // Check H1 Tag (only mark strong if target keyword is covered when set)
   const targetH1Count = targetAudit.headings.filter((h) => h.level === 'h1').length;
-  if (targetH1Count === 1) {
+  if (targetH1Count === 1 && (!targetKeywordBreakdown || targetKeywordBreakdown.inH1)) {
     dontTouchStrengths.push({
       title: 'Main Heading (H1) Focus',
-      reason: 'Single clean H1 tag detected matching primary search topic.',
+      reason: targetKeywordBreakdown
+        ? `Single clean H1 tag detected containing "${trimmedTargetKeyword}".`
+        : 'Single clean H1 tag detected matching primary search topic.',
+    });
+  }
+
+  // Check Target Keyword Optimization Strength
+  if (targetKeywordBreakdown && targetKeywordBreakdown.keywordScore >= 80 && !targetKeywordBreakdown.isStuffing) {
+    dontTouchStrengths.push({
+      title: `Strong Target Keyword Alignment (${targetKeywordBreakdown.keywordScore}/100)`,
+      reason: `"${trimmedTargetKeyword}" is well-placed across core SEO elements (${targetKeywordBreakdown.bodyCount} body mentions, ${targetKeywordBreakdown.bodyDensity}% density).`,
     });
   }
 
@@ -402,7 +587,12 @@ export function analyzeSerpAlignment(
       title: `HTML Payload Weight (${targetHtmlKb} KB)`,
       reason: 'Your HTML document weight is lightweight and transfers quickly over mobile connections. No bloated markup cleanup required.',
     });
-  } else if (targetAudit.meta.descriptionLength >= 110 && targetAudit.meta.descriptionLength <= 165 && !targetAudit.meta.descriptionTruncated) {
+  } else if (
+    targetAudit.meta.descriptionLength >= 110 &&
+    targetAudit.meta.descriptionLength <= 165 &&
+    !targetAudit.meta.descriptionTruncated &&
+    (!targetKeywordBreakdown || targetKeywordBreakdown.inMetaDescription)
+  ) {
     dontTouchStrengths.push({
       title: `Meta Description Length (${targetAudit.meta.descriptionLength} chars)`,
       reason: 'Your meta description length is calibrated within Google’s 120–160 character boundary. No rewrite needed.',
@@ -475,21 +665,32 @@ export function analyzeSerpAlignment(
   if (compSchemaCount >= 1 && !targetAudit.meta.hasJsonLdSchema) structSubScore -= 30;
 
   let onpageSubScore = 100;
-  if (targetAudit.meta.titleTruncated) onpageSubScore -= 30;
+  if (targetAudit.meta.titleLength === 0) onpageSubScore -= 35;
+  else if (targetAudit.meta.titleTruncated) onpageSubScore -= 25;
   if (targetAudit.meta.descriptionLength === 0) onpageSubScore -= 40;
 
   const techSubScore = isCrawlable && isIndexable && hasHttps && hasCanonicalMatch ? 100 : 40;
 
-  const rawScore = Math.round(
-    topicSubScore * 0.25 +
-    entitySubScore * 0.25 +
-    intentSubScore * 0.20 +
-    structSubScore * 0.15 +
-    onpageSubScore * 0.10 +
-    techSubScore * 0.05
-  );
+  const rawScore = targetKeywordBreakdown
+    ? Math.round(
+        targetKeywordBreakdown.keywordScore * 0.25 +
+          topicSubScore * 0.20 +
+          entitySubScore * 0.20 +
+          intentSubScore * 0.15 +
+          structSubScore * 0.10 +
+          onpageSubScore * 0.05 +
+          techSubScore * 0.05
+      )
+    : Math.round(
+        topicSubScore * 0.25 +
+          entitySubScore * 0.25 +
+          intentSubScore * 0.20 +
+          structSubScore * 0.15 +
+          onpageSubScore * 0.10 +
+          techSubScore * 0.05
+      );
 
-  const alignmentScore = Math.min(98, Math.max(0, rawScore));
+  const alignmentScore = Math.min(100, Math.max(0, rawScore));
 
   // ── 7. VERDICT HEADLINE & SUBTEXT GENERATION ──
   const highImpactActions = evidenceActions.filter((a) => a.impact === 'HIGH');
@@ -498,9 +699,18 @@ export function analyzeSerpAlignment(
   let verdictHeadline = '';
   let verdictSubtext = '';
 
-  if (alignmentScore >= 85) {
-    verdictHeadline = 'Your page is strongly aligned with ranking SERP standards.';
-    verdictSubtext = 'Your page covers most competitor subtopics and intent signals. Focus on minor keyword refinement and FAQ schema.';
+  if (targetKeywordBreakdown && targetKeywordBreakdown.keywordScore < 50) {
+    verdictHeadline = `Weak on-page optimization for "${trimmedTargetKeyword}".`;
+    const missingText =
+      targetKeywordBreakdown.missingSignals.length > 0
+        ? targetKeywordBreakdown.missingSignals.slice(0, 3).join(', ')
+        : 'key page elements';
+    verdictSubtext = `Your page is missing "${trimmedTargetKeyword}" in ${missingText} (Keyword Score: ${targetKeywordBreakdown.keywordScore}/100).`;
+  } else if (alignmentScore >= 85) {
+    verdictHeadline = targetKeywordBreakdown
+      ? `Your page is strongly aligned with ranking SERP standards for "${trimmedTargetKeyword}".`
+      : 'Your page is strongly aligned with ranking SERP standards.';
+    verdictSubtext = 'Your page covers most competitor subtopics, keyword placements, and intent signals.';
   } else if (!isIntentMatched) {
     verdictHeadline = 'Search Intent Mismatch Detected.';
     verdictSubtext = `Competitors rank with ${dominantIntent.toLowerCase()} guides, while your page targets ${targetIntent.toLowerCase()} format.`;
@@ -527,7 +737,9 @@ export function analyzeSerpAlignment(
     improvementsCount: improvementsActions.length,
     strengthsCount: dontTouchStrengths.length,
     targetUrl: targetAudit.url,
-    targetKeyword: targetKeywordInput || '',
+    targetKeyword: trimmedTargetKeyword,
+    targetKeywordBreakdown,
+    competitorKeywordCoverage,
     top3Opportunities,
     serpConsensusPatterns,
     technicalHygiene,

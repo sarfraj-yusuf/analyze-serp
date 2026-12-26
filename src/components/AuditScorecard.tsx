@@ -4,9 +4,12 @@ import { CheckCircle2, AlertTriangle, XCircle, Check, Sparkles } from 'lucide-re
 import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
 import { AiRewriteModal } from './AiRewriteModal';
 import { AiFixModal } from './AiFixModal';
+import { evaluateTargetKeywordOnPage } from '@/lib/target-keyword-analyzer';
+import { computeCanonicalSeoScore } from '@/lib/seo-score';
 
 interface AuditScorecardProps {
   audit: SinglePageAudit;
+  targetKeyword?: string;
 }
 
 interface ChecklistItem {
@@ -20,7 +23,7 @@ interface ChecklistItem {
   };
 }
 
-export const AuditScorecard: React.FC<AuditScorecardProps> = ({ audit }) => {
+export const AuditScorecard: React.FC<AuditScorecardProps> = ({ audit, targetKeyword }) => {
   const [isRewriteModalOpen, setIsRewriteModalOpen] = useState(false);
   const [fixModalData, setFixModalData] = useState<{
     issueTitle: string;
@@ -234,20 +237,49 @@ export const AuditScorecard: React.FC<AuditScorecardProps> = ({ audit }) => {
     });
   }
 
-  // Grade color styling
+  // Check 7 (When Target Keyword is set): Direct Target Keyword Placement & Score Blend
+  const trimmedKeyword = (targetKeyword || '').trim();
+  const effectiveKeyword = trimmedKeyword || keywords.oneGram?.[0]?.phrase || '';
+
+  if (trimmedKeyword) {
+    const kwEval = evaluateTargetKeywordOnPage(audit, trimmedKeyword);
+    const missingLabel = kwEval.missingSignals.length > 0 ? ` Missing: ${kwEval.missingSignals.join(', ')}.` : '';
+    const kwStatus: ChecklistItem['status'] =
+      kwEval.keywordScore >= 75 ? 'pass' : kwEval.keywordScore >= 45 ? 'warn' : 'fail';
+
+    checklist.unshift({
+      id: 'target-keyword',
+      title: `Target Keyword Placement: "${trimmedKeyword}" (${kwEval.keywordScore}/100)`,
+      desc: `Appears ${kwEval.bodyCount} time(s) (${kwEval.bodyDensity}% density).${missingLabel || ' Found across key on-page signals.'}`,
+      status: kwStatus,
+      aiAction:
+        !kwEval.inTitle || !kwEval.inMetaDescription
+          ? { label: 'AI Optimize Meta Tags', type: 'rewrite-title' }
+          : !kwEval.inH1 || kwEval.bodyCount === 0
+          ? { label: 'AI Fix Keyword Placement', type: 'fix-content' }
+          : undefined,
+    });
+
+    // Checklist item kept for UI diagnostics; overall score uses unified canonical formula below
+  }
+
+  const canonical = computeCanonicalSeoScore(audit, targetKeyword);
+  score = canonical.overallScore;
+
+  // Grade color styling (Unified: >=80 Optimal, 60-79 Needs Work, <60 Critical)
   const gradeColor =
-    score >= 85
+    score >= 80
       ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
-      : score >= 65
+      : score >= 60
       ? 'text-amber-600 dark:text-amber-400 border-amber-500/40 bg-amber-500/10'
       : 'text-red-600 dark:text-red-400 border-red-500/40 bg-red-500/10';
 
   const gradeLabel =
-    score >= 85
-      ? 'Excellent On-Page Basics'
-      : score >= 65
-      ? 'Good (Minor Tweaks Needed)'
-      : 'Needs On-Page Optimization';
+    score >= 80
+      ? 'Optimal SEO Foundation'
+      : score >= 60
+      ? 'Needs Work (Minor Tweaks)'
+      : 'Critical SEO Gaps';
 
   const handleTriggerAiAction = (action: NonNullable<ChecklistItem['aiAction']>, item: ChecklistItem) => {
     if (action.type === 'rewrite-title' || action.type === 'rewrite-desc') {
@@ -290,11 +322,11 @@ export const AuditScorecard: React.FC<AuditScorecardProps> = ({ audit }) => {
               </span>
             </div>
             <h3 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
-              <span>On-Page SEO Basics Score</span>
-              <SEOExplanationTooltip text="Evaluates foundational HTML markup, title/meta length, image alt tags, and keyword safety. Measures technical on-page health — not Google rank position." />
+              <span>Canonical SEO Score</span>
+              <SEOExplanationTooltip text="Unified 0-100 SEO score combining On-Page Content & Target Keyword signals (60%) with Technical Speed & Indexability (40%). Matches Dashboard and PDF reports." />
             </h3>
             <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-              Automated audit summary evaluating key metadata, content volume, heading hierarchy, image ALT tags, and keyword frequency.
+              On-Page: <strong className="font-mono">{canonical.onPageScore}/100</strong> &bull; Technical: <strong className="font-mono">{canonical.technicalScore}/100</strong>{canonical.keywordScore !== null ? ` • Keyword: ${canonical.keywordScore}/100` : ''}.
             </p>
           </div>
         </div>
@@ -370,7 +402,7 @@ export const AuditScorecard: React.FC<AuditScorecardProps> = ({ audit }) => {
           currentTitle={meta.title}
           currentDescription={meta.description}
           pageUrl={audit.url}
-          targetKeyword={keywords.oneGram?.[0]?.phrase || ''}
+          targetKeyword={effectiveKeyword}
         />
       )}
 

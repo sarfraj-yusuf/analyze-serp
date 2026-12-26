@@ -5,6 +5,7 @@
  */
 
 import { SinglePageAudit } from '@/types/seo';
+import { computeCanonicalSeoScore } from './seo-score';
 
 export type DiffIssueStatus = 'FIXED' | 'REGRESSED' | 'UNCHANGED' | 'MAINTAINED';
 
@@ -57,71 +58,10 @@ export interface AuditDiffReport {
 }
 
 /**
- * Calculates deterministic 0-100 on-page SEO score for a single page audit
+ * Calculates unified canonical 0-100 SEO score for a single page audit
  */
-export function calculateAuditScore(audit: SinglePageAudit): number {
-  if (!audit || audit.status === 'error') return 0;
-  let score = 0;
-  const { meta, wordCount, headings, imageAudit, readability } = audit;
-
-  // Title (15 pts)
-  if (meta.titleLength > 0 && !meta.titleTruncated && meta.titleLength <= 60) {
-    score += 15;
-  } else if (meta.titleLength > 0) {
-    score += 8;
-  }
-
-  // Meta Description (15 pts)
-  if (meta.descriptionLength >= 120 && meta.descriptionLength <= 160 && !meta.descriptionTruncated) {
-    score += 15;
-  } else if (meta.descriptionLength > 0) {
-    score += 8;
-  }
-
-  // Headings (20 pts)
-  const h1Count = (headings || []).filter((h) => h.level === 'h1').length;
-  const h2Count = (headings || []).filter((h) => h.level === 'h2').length;
-  if (h1Count === 1 && h2Count > 0) {
-    score += 20;
-  } else if (h1Count === 1) {
-    score += 15;
-  } else if (h1Count > 1) {
-    score += 10;
-  }
-
-  // Images (15 pts)
-  if (imageAudit.totalImages === 0 || imageAudit.missingAltCount === 0) {
-    score += 15;
-  } else {
-    const altRatio = (imageAudit.totalImages - imageAudit.missingAltCount) / (imageAudit.totalImages || 1);
-    score += Math.round(altRatio * 15);
-  }
-
-  // Word Count (15 pts)
-  if (wordCount >= 800) {
-    score += 15;
-  } else if (wordCount >= 400) {
-    score += 10;
-  } else if (wordCount >= 200) {
-    score += 5;
-  }
-
-  // Schema (10 pts)
-  if (meta.hasJsonLdSchema) {
-    score += 10;
-  }
-
-  // Readability (10 pts)
-  const ease = readability?.fleschReadingEase || 60;
-  if (ease >= 60) {
-    score += 10;
-  } else if (ease >= 45) {
-    score += 6;
-  } else {
-    score += 3;
-  }
-
-  return Math.min(100, Math.max(0, score));
+export function calculateAuditScore(audit: SinglePageAudit, targetKeyword?: string): number {
+  return computeCanonicalSeoScore(audit, targetKeyword).overallScore;
 }
 
 /**
@@ -133,8 +73,8 @@ export function compareAudits(
   targetKeyword?: string,
   baselineTimestamp?: number
 ): AuditDiffReport {
-  const baselineScore = calculateAuditScore(baseline);
-  const currentScore = calculateAuditScore(current);
+  const baselineScore = calculateAuditScore(baseline, targetKeyword);
+  const currentScore = calculateAuditScore(current, targetKeyword);
   const scoreDelta = currentScore - baselineScore;
 
   let overallStatus: 'IMPROVED' | 'REGRESSED' | 'UNCHANGED' = 'UNCHANGED';

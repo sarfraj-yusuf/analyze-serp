@@ -66,3 +66,5 @@ export class LRUCache<T> {
 
 // Global audit cache instance: max 500 entries, 24h TTL
 export const auditCache = new LRUCache<SinglePageAudit>(500, 24 * 60 * 60 * 1000);
+// Parallel normalized body-text cache so keyword-specific queries never pollute auditCache
+export const bodyTextCache = new LRUCache<string>(500, 24 * 60 * 60 * 1000);

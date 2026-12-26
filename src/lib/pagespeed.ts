@@ -1,10 +1,13 @@
+import type { LighthouseContrastAudit, LighthouseContrastItem } from '@/lib/contrast-analyzer';
+
 export interface CoreWebVitalsMetric {
-  value: number;
+  value: number | null;
   displayValue: string;
-  category: 'FAST' | 'AVERAGE' | 'SLOW'; // Good, Needs Improvement, Poor
+  category: 'FAST' | 'AVERAGE' | 'SLOW' | 'UNAVAILABLE'; // Good, Needs Improvement, Poor, Unavailable
   score: number; // 0 - 1
-  source?: 'field' | 'origin' | 'lab';
+  source?: 'field' | 'origin' | 'lab' | 'unavailable';
   label?: string;
+  available?: boolean;
 }
 
 export interface SpeedOpportunityItem {
@@ -61,6 +64,113 @@ export interface CoreWebVitalsData {
   isCached?: boolean;
 }
 
+function classifyByThresholds(
+  val: number,
+  goodMax: number,
+  avgMax: number
+): 'FAST' | 'AVERAGE' | 'SLOW' {
+  return val <= goodMax ? 'FAST' : val <= avgMax ? 'AVERAGE' : 'SLOW';
+}
+
+function mapCruxCategory(
+  cruxCat: unknown,
+  fallbackVal: number,
+  goodMax: number,
+  avgMax: number
+): 'FAST' | 'AVERAGE' | 'SLOW' {
+  if (cruxCat === 'FAST' || cruxCat === 'AVERAGE' || cruxCat === 'SLOW') {
+    return cruxCat;
+  }
+  return classifyByThresholds(fallbackVal, goodMax, avgMax);
+}
+
+/**
+ * Resolves a CWV metric prioritizing real-user URL CrUX -> Origin CrUX -> Lighthouse Lab,
+ * without ever synthesizing fake values or overwriting valid 0 measurements.
+ */
+function resolveCruxOrLabMetric(params: {
+  cruxMetrics: any;
+  originMetrics: any;
+  cruxKey: string;
+  labAudit: any;
+  valueScale: number; // divide raw value by this (1000 for ms->s, 100 for CrUX CLS, 1 otherwise)
+  labScale?: number; // divide lab numericValue by this if different from CrUX scale
+  goodMax: number;
+  avgMax: number;
+  decimals: number;
+  unitSuffix: string;
+  labLabelPrefix?: string;
+}): CoreWebVitalsMetric {
+  const {
+    cruxMetrics,
+    originMetrics,
+    cruxKey,
+    labAudit,
+    valueScale,
+    labScale = valueScale,
+    goodMax,
+    avgMax,
+    decimals,
+    unitSuffix,
+    labLabelPrefix,
+  } = params;
+
+  const urlCrux = cruxMetrics?.[cruxKey];
+  if (urlCrux && typeof urlCrux.percentile === 'number') {
+    const val = Number((urlCrux.percentile / valueScale).toFixed(decimals));
+    const category = mapCruxCategory(urlCrux.category, val, goodMax, avgMax);
+    return {
+      value: val,
+      displayValue: unitSuffix ? `${val.toFixed(decimals)}${unitSuffix}` : `${val}`,
+      category,
+      score: category === 'FAST' ? 1 : category === 'AVERAGE' ? 0.65 : 0.2,
+      source: 'field',
+      label: 'CrUX Field Data',
+      available: true,
+    };
+  }
+
+  const origCrux = originMetrics?.[cruxKey];
+  if (origCrux && typeof origCrux.percentile === 'number') {
+    const val = Number((origCrux.percentile / valueScale).toFixed(decimals));
+    const category = mapCruxCategory(origCrux.category, val, goodMax, avgMax);
+    return {
+      value: val,
+      displayValue: unitSuffix ? `${val.toFixed(decimals)}${unitSuffix}` : `${val}`,
+      category,
+      score: category === 'FAST' ? 1 : category === 'AVERAGE' ? 0.65 : 0.2,
+      source: 'origin',
+      label: 'Origin CrUX Field',
+      available: true,
+    };
+  }
+
+  if (labAudit && typeof labAudit.numericValue === 'number' && !Number.isNaN(labAudit.numericValue)) {
+    const val = Number((labAudit.numericValue / labScale).toFixed(decimals));
+    const category = classifyByThresholds(val, goodMax, avgMax);
+    const baseDisplay = unitSuffix ? `${val.toFixed(decimals)}${unitSuffix}` : `${val}`;
+    return {
+      value: val,
+      displayValue: labLabelPrefix ? `${baseDisplay} ${labLabelPrefix}` : labAudit.displayValue || baseDisplay,
+      category,
+      score: typeof labAudit.score === 'number' ? labAudit.score : category === 'FAST' ? 1 : category === 'AVERAGE' ? 0.65 : 0.2,
+      source: 'lab',
+      label: labLabelPrefix ? 'TBT Lab Proxy (No CrUX Field Data)' : 'Lighthouse Lab',
+      available: true,
+    };
+  }
+
+  return {
+    value: null,
+    displayValue: 'N/A',
+    category: 'UNAVAILABLE',
+    score: 0,
+    source: 'unavailable',
+    label: 'Unavailable',
+    available: false,
+  };
+}
+
 /**
  * Fetches Google PageSpeed Insights API v5 data with CrUX Field & Lighthouse metrics.
  * Runs multi-pillar audit: Performance, SEO, Accessibility, Best Practices.
@@ -80,7 +190,8 @@ export async function fetchGooglePageSpeedData(
       headers: {
         Accept: 'application/json',
       },
-      next: { revalidate: 3600 }, // 1 hour revalidate
+      signal: AbortSignal.timeout(18000),
+      cache: 'no-store',
     });
 
     if (!res.ok) {
@@ -110,140 +221,99 @@ export async function fetchGooglePageSpeedData(
       : undefined;
 
     const audits = lighthouse.audits || {};
+    const cruxMetrics = crux?.metrics;
+    const originMetrics = originCrux?.metrics;
 
-    // 1. LCP (Largest Contentful Paint)
-    const lcpAudit = audits['largest-contentful-paint'] || {};
-    const lcpVal = (lcpAudit.numericValue || 2500) / 1000;
-    const lcpCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-      lcpVal <= 2.5 ? 'FAST' : lcpVal <= 4.0 ? 'AVERAGE' : 'SLOW';
+    // 1. LCP (CrUX -> Origin CrUX -> Lighthouse Lab)
+    const lcp = resolveCruxOrLabMetric({
+      cruxMetrics,
+      originMetrics,
+      cruxKey: 'LARGEST_CONTENTFUL_PAINT_MS',
+      labAudit: audits['largest-contentful-paint'],
+      valueScale: 1000,
+      goodMax: 2.5,
+      avgMax: 4.0,
+      decimals: 2,
+      unitSuffix: ' s',
+    });
 
-    const lcp: CoreWebVitalsMetric = {
-      value: Number(lcpVal.toFixed(2)),
-      displayValue: lcpAudit.displayValue || `${lcpVal.toFixed(1)} s`,
-      category: lcpCategory,
-      score: lcpAudit.score || 0,
-      source: 'lab',
-    };
+    // 2. INP (CrUX -> Origin CrUX -> Lighthouse TBT Lab Proxy)
+    const inp = resolveCruxOrLabMetric({
+      cruxMetrics,
+      originMetrics,
+      cruxKey: 'INTERACTION_TO_NEXT_PAINT',
+      labAudit: audits['total-blocking-time'],
+      valueScale: 1,
+      goodMax: 200,
+      avgMax: 500,
+      decimals: 0,
+      unitSuffix: ' ms',
+      labLabelPrefix: '(Lab TBT)',
+    });
 
-    // 2. INP (Interaction to Next Paint) - Authentic CrUX Field metric with explicit TBT Lab Fallback
-    const cruxInp = crux?.metrics?.INTERACTION_TO_NEXT_PAINT;
-    const originInp = originCrux?.metrics?.INTERACTION_TO_NEXT_PAINT;
-    const tbtAudit = audits['total-blocking-time'] || {};
+    // 3. CLS (CrUX percentile is scaled x100 -> Lighthouse Lab is already unitless; never overwrite 0!)
+    const cls = resolveCruxOrLabMetric({
+      cruxMetrics,
+      originMetrics,
+      cruxKey: 'CUMULATIVE_LAYOUT_SHIFT_SCORE',
+      labAudit: audits['cumulative-layout-shift'],
+      valueScale: 100,
+      labScale: 1,
+      goodMax: 0.1,
+      avgMax: 0.25,
+      decimals: 3,
+      unitSuffix: '',
+    });
 
-    let inp: CoreWebVitalsMetric;
+    // 4. FCP (CrUX -> Origin CrUX -> Lighthouse Lab)
+    const fcp = resolveCruxOrLabMetric({
+      cruxMetrics,
+      originMetrics,
+      cruxKey: 'FIRST_CONTENTFUL_PAINT_MS',
+      labAudit: audits['first-contentful-paint'],
+      valueScale: 1000,
+      goodMax: 1.8,
+      avgMax: 3.0,
+      decimals: 2,
+      unitSuffix: ' s',
+    });
 
-    if (cruxInp && typeof cruxInp.percentile === 'number') {
-      const inpVal = Math.round(cruxInp.percentile);
-      const inpCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-        cruxInp.category === 'FAST'
-          ? 'FAST'
-          : cruxInp.category === 'SLOW'
-          ? 'SLOW'
-          : inpVal <= 200
-          ? 'FAST'
-          : inpVal <= 500
-          ? 'AVERAGE'
-          : 'SLOW';
+    // 5. TTFB (CrUX -> Origin CrUX -> Lighthouse Lab)
+    const ttfb = resolveCruxOrLabMetric({
+      cruxMetrics,
+      originMetrics,
+      cruxKey: 'EXPERIMENTAL_TIME_TO_FIRST_BYTE',
+      labAudit: audits['server-response-time'],
+      valueScale: 1,
+      goodMax: 200,
+      avgMax: 600,
+      decimals: 0,
+      unitSuffix: ' ms',
+    });
 
-      inp = {
-        value: inpVal,
-        displayValue: `${inpVal} ms`,
-        category: inpCategory,
-        score: inpCategory === 'FAST' ? 1 : inpCategory === 'AVERAGE' ? 0.65 : 0.2,
-        source: 'field',
-        label: 'CrUX Field Data',
-      };
-    } else if (originInp && typeof originInp.percentile === 'number') {
-      const inpVal = Math.round(originInp.percentile);
-      const inpCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-        originInp.category === 'FAST'
-          ? 'FAST'
-          : originInp.category === 'SLOW'
-          ? 'SLOW'
-          : inpVal <= 200
-          ? 'FAST'
-          : inpVal <= 500
-          ? 'AVERAGE'
-          : 'SLOW';
-
-      inp = {
-        value: inpVal,
-        displayValue: `${inpVal} ms`,
-        category: inpCategory,
-        score: inpCategory === 'FAST' ? 1 : inpCategory === 'AVERAGE' ? 0.65 : 0.2,
-        source: 'origin',
-        label: 'Origin CrUX Field',
-      };
-    } else {
-      // When URL has insufficient real-user CrUX field traffic, use Lighthouse Total Blocking Time as honest lab proxy
-      const tbtVal = Math.round(tbtAudit.numericValue ?? 150);
-      const tbtCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-        tbtVal <= 200 ? 'FAST' : tbtVal <= 600 ? 'AVERAGE' : 'SLOW';
-
-      inp = {
-        value: tbtVal,
-        displayValue: `${tbtVal} ms (Lab TBT)`,
-        category: tbtCategory,
-        score: tbtAudit.score ?? (tbtCategory === 'FAST' ? 1 : tbtCategory === 'AVERAGE' ? 0.65 : 0.2),
-        source: 'lab',
-        label: 'TBT Lab Proxy (No CrUX Field Data)',
-      };
-    }
-
-    // 3. CLS (Cumulative Layout Shift)
-    const clsAudit = audits['cumulative-layout-shift'] || {};
-    const clsVal = clsAudit.numericValue || 0.05;
-    const clsCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-      clsVal <= 0.1 ? 'FAST' : clsVal <= 0.25 ? 'AVERAGE' : 'SLOW';
-
-    const cls: CoreWebVitalsMetric = {
-      value: Number(clsVal.toFixed(3)),
-      displayValue: clsAudit.displayValue || `${clsVal.toFixed(2)}`,
-      category: clsCategory,
-      score: clsAudit.score || 0,
-    };
-
-    // 4. FCP (First Contentful Paint)
-    const fcpAudit = audits['first-contentful-paint'] || {};
-    const fcpVal = (fcpAudit.numericValue || 1800) / 1000;
-    const fcpCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-      fcpVal <= 1.8 ? 'FAST' : fcpVal <= 3.0 ? 'AVERAGE' : 'SLOW';
-
-    const fcp: CoreWebVitalsMetric = {
-      value: Number(fcpVal.toFixed(2)),
-      displayValue: fcpAudit.displayValue || `${fcpVal.toFixed(1)} s`,
-      category: fcpCategory,
-      score: fcpAudit.score || 0,
-    };
-
-    // 5. TTFB (Server Response Time)
-    const ttfbAudit = audits['server-response-time'] || {};
-    const ttfbVal = ttfbAudit.numericValue || 200;
-    const ttfbCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-      ttfbVal <= 200 ? 'FAST' : ttfbVal <= 600 ? 'AVERAGE' : 'SLOW';
-
-    const ttfb: CoreWebVitalsMetric = {
-      value: Math.round(ttfbVal),
-      displayValue: `${Math.round(ttfbVal)} ms`,
-      category: ttfbCategory,
-      score: ttfbAudit.score || 0,
-    };
-
-    // 6. Speed Index
-    const speedIndexAudit = audits['speed-index'] || {};
-    const speedIndexVal = (speedIndexAudit.numericValue || 2500) / 1000;
-    const speedIndexCategory: 'FAST' | 'AVERAGE' | 'SLOW' =
-      speedIndexVal <= 3.4 ? 'FAST' : speedIndexVal <= 5.8 ? 'AVERAGE' : 'SLOW';
-
-    const speedIndex: CoreWebVitalsMetric = {
-      value: Number(speedIndexVal.toFixed(2)),
-      displayValue: speedIndexAudit.displayValue || `${speedIndexVal.toFixed(1)} s`,
-      category: speedIndexCategory,
-      score: speedIndexAudit.score || 0,
-    };
+    // 6. Speed Index (Lab metric only; unavailable if omitted)
+    const speedIndexAudit = audits['speed-index'];
+    const speedIndex: CoreWebVitalsMetric | undefined =
+      speedIndexAudit && typeof speedIndexAudit.numericValue === 'number'
+        ? (() => {
+            const val = Number((speedIndexAudit.numericValue / 1000).toFixed(2));
+            const cat = classifyByThresholds(val, 3.4, 5.8);
+            return {
+              value: val,
+              displayValue: speedIndexAudit.displayValue || `${val.toFixed(1)} s`,
+              category: cat,
+              score: typeof speedIndexAudit.score === 'number' ? speedIndexAudit.score : 0,
+              source: 'lab',
+              available: true,
+            };
+          })()
+        : undefined;
 
     // Official Core Web Vitals Pass / Fail evaluation (LCP <= 2.5s, INP <= 200ms, CLS <= 0.1)
-    const coreWebVitalsPassed = lcp.category === 'FAST' && inp.category === 'FAST' && cls.category === 'FAST';
+    const coreWebVitalsPassed =
+      lcp.category === 'FAST' &&
+      inp.category === 'FAST' &&
+      cls.category === 'FAST';
 
     // Extract Speed Opportunities & Itemized Details
     const opportunities: SpeedOpportunity[] = [];
@@ -340,5 +410,88 @@ export async function fetchGooglePageSpeedData(
   } catch (error) {
     console.error('Error in fetchGooglePageSpeedData:', error);
     return null;
+  }
+}
+
+/**
+ * Queries Google PageSpeed Insights (Lighthouse Accessibility) to extract real
+ * headless-Chrome computed `color-contrast` violations for a live URL.
+ */
+export async function fetchLighthouseContrastAudit(
+  url: string
+): Promise<LighthouseContrastAudit> {
+  try {
+    const apiKey = process.env.PAGESPEED_API_KEY || '';
+    const encodedUrl = encodeURIComponent(url);
+    const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodedUrl}&strategy=mobile&category=accessibility${
+      apiKey ? `&key=${apiKey}` : ''
+    }`;
+
+    const res = await fetch(apiUrl, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(18000),
+    });
+
+    if (!res.ok) {
+      return {
+        status: 'unavailable',
+        score: null,
+        failingCount: 0,
+        items: [],
+        errorMessage: `Google Lighthouse API returned HTTP ${res.status}.`,
+      };
+    }
+
+    const json = await res.json();
+    const lighthouse = json.lighthouseResult;
+    const contrastAudit = lighthouse?.audits?.['color-contrast'];
+    const a11yScore =
+      typeof lighthouse?.categories?.accessibility?.score === 'number'
+        ? Math.round(lighthouse.categories.accessibility.score * 100)
+        : null;
+
+    if (!contrastAudit) {
+      return {
+        status: 'unavailable',
+        score: a11yScore,
+        failingCount: 0,
+        items: [],
+        errorMessage: 'Lighthouse did not return a color-contrast audit for this page.',
+      };
+    }
+
+    const rawItems = Array.isArray(contrastAudit.details?.items)
+      ? contrastAudit.details.items
+      : [];
+
+    const items: LighthouseContrastItem[] = rawItems.slice(0, 15).map((item: any) => {
+      const node = item?.node || {};
+      return {
+        selector: String(node.selector || 'element'),
+        snippet: String(node.snippet || ''),
+        explanation: String(node.explanation || item.explanation || 'Insufficient color contrast'),
+        nodeLabel: node.nodeLabel ? String(node.nodeLabel) : undefined,
+      };
+    });
+
+    const isPass = contrastAudit.score === 1 && items.length === 0;
+
+    return {
+      status: isPass ? 'pass' : items.length > 0 || contrastAudit.score === 0 ? 'fail' : 'unavailable',
+      score: a11yScore,
+      failingCount: items.length,
+      items,
+    };
+  } catch (err: any) {
+    return {
+      status: 'unavailable',
+      score: null,
+      failingCount: 0,
+      items: [],
+      errorMessage:
+        err?.name === 'TimeoutError' || err?.name === 'AbortError'
+          ? 'Google Lighthouse Chrome scan timed out.'
+          : 'Unable to reach Google Lighthouse API.',
+    };
   }
 }

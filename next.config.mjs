@@ -75,6 +75,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.analyzeserp.com',
+          },
+        ],
+        destination: 'https://analyzeserp.com/:path*',
+        permanent: true,
+      },
+      {
         source: '/serp-simulator',
         destination: '/serp-snippet-preview',
         permanent: true,

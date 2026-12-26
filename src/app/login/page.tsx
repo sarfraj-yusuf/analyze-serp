@@ -220,7 +220,7 @@ export default function LoginPage() {
               <span>Google Search Central Compliant</span>
             </span>
             <span className="text-slate-400 dark:text-slate-600">&bull;</span>
-            <span>Zero Telemetry Logging</span>
+            <span>No Third-Party Ad Trackers</span>
           </div>
           <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">99.9% Uptime SLA</span>
         </div>

@@ -175,7 +175,7 @@ export default async function OpenGraphImage() {
           }}
         >
           <span style={{ fontSize: '15px', color: '#64748b', fontWeight: 500 }}>
-            W3C &amp; Google Search Central Compliant &bull; Zero Telemetry
+            W3C &amp; Google Search Central Compliant &bull; No Ad Trackers
           </span>
           <span
             style={{

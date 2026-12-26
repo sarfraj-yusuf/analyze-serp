@@ -35,67 +35,8 @@ export async function validateRobotsTxt(targetUrl: string): Promise<RobotsValida
     }
 
     const text = await res.text();
-    const lines = text.split(/\r?\n/);
-
-    const sitemaps: string[] = [];
-    const userAgentsFound = new Set<string>();
-
-    let currentAgent = '';
-    let isTargetAgent = false;
-    let matchedDisallowRule: string | undefined = undefined;
-    let matchedAllowRule: string | undefined = undefined;
-
-    for (let line of lines) {
-      // Trim comments and whitespace
-      const commentIdx = line.indexOf('#');
-      if (commentIdx !== -1) {
-        line = line.substring(0, commentIdx);
-      }
-      line = line.trim();
-      if (!line) continue;
-
-      const colonIdx = line.indexOf(':');
-      if (colonIdx === -1) continue;
-
-      const directive = line.substring(0, colonIdx).trim().toLowerCase();
-      const value = line.substring(colonIdx + 1).trim();
-
-      if (directive === 'sitemap' && value) {
-        sitemaps.push(value);
-      } else if (directive === 'user-agent') {
-        currentAgent = value.toLowerCase();
-        userAgentsFound.add(value);
-        isTargetAgent = currentAgent === '*' || currentAgent.includes('googlebot');
-      } else if (isTargetAgent) {
-        if (directive === 'disallow' && value) {
-          if (doesPathMatchPattern(path, value)) {
-            if (!matchedDisallowRule || value.length > matchedDisallowRule.length) {
-              matchedDisallowRule = `Disallow: ${value}`;
-            }
-          }
-        } else if (directive === 'allow' && value) {
-          if (doesPathMatchPattern(path, value)) {
-            if (!matchedAllowRule || value.length > matchedAllowRule.length) {
-              matchedAllowRule = `Allow: ${value}`;
-            }
-          }
-        }
-      }
-    }
-
-    // Allow rules take precedence if longer or matching exact path
-    const isBlocked =
-      !!matchedDisallowRule &&
-      (!matchedAllowRule || matchedDisallowRule.length >= matchedAllowRule.length);
-
-    return {
-      status: isBlocked ? 'BLOCKED' : 'ALLOWED',
-      robotsUrl,
-      matchedRule: isBlocked ? matchedDisallowRule : matchedAllowRule,
-      sitemaps: sitemaps.slice(0, 5),
-      userAgentsFound: Array.from(userAgentsFound).slice(0, 8),
-    };
-  } catch (error) {
+    return evaluateRobotsTxtContent(text, path, robotsUrl);
+  } catch {
     return {
       status: 'NO_ROBOTS_TXT',
       robotsUrl: `${targetUrl}/robots.txt`,
@@ -103,6 +44,119 @@ export async function validateRobotsTxt(targetUrl: string): Promise<RobotsValida
       userAgentsFound: [],
     };
   }
+}
+
+interface RobotsGroup {
+  agents: string[];
+  rules: Array<{ type: 'allow' | 'disallow'; pattern: string }>;
+}
+
+/**
+ * Pure RFC 9309 robots.txt evaluator: selects the most specific user-agent group
+ * (Googlebot > * wildcard) rather than merging unrelated agent blocks, and applies
+ * longest-path precedence where Allow wins ties over Disallow.
+ */
+export function evaluateRobotsTxtContent(
+  text: string,
+  path: string,
+  robotsUrl: string
+): RobotsValidationResult {
+  const lines = (text || '').split(/\r?\n/);
+  const sitemaps: string[] = [];
+  const userAgentsFound = new Set<string>();
+  const groups: RobotsGroup[] = [];
+
+  let currentGroup: RobotsGroup | null = null;
+  let lastLineWasAgent = false;
+
+  for (let line of lines) {
+    const commentIdx = line.indexOf('#');
+    if (commentIdx !== -1) {
+      line = line.substring(0, commentIdx);
+    }
+    line = line.trim();
+    if (!line) {
+      lastLineWasAgent = false;
+      continue;
+    }
+
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+
+    const directive = line.substring(0, colonIdx).trim().toLowerCase();
+    const value = line.substring(colonIdx + 1).trim();
+
+    if (directive === 'sitemap' && value) {
+      sitemaps.push(value);
+      lastLineWasAgent = false;
+    } else if (directive === 'user-agent' && value) {
+      userAgentsFound.add(value);
+      const normAgent = value.toLowerCase();
+      if (lastLineWasAgent && currentGroup) {
+        currentGroup.agents.push(normAgent);
+      } else {
+        currentGroup = { agents: [normAgent], rules: [] };
+        groups.push(currentGroup);
+      }
+      lastLineWasAgent = true;
+    } else if (currentGroup && (directive === 'disallow' || directive === 'allow')) {
+      lastLineWasAgent = false;
+      if (value) {
+        currentGroup.rules.push({ type: directive, pattern: value });
+      }
+    } else {
+      lastLineWasAgent = false;
+    }
+  }
+
+  // RFC 9309: Match Googlebot product token group first; fallback to wildcard * group only if no Googlebot group exists
+  const googlebotRules: RobotsGroup['rules'] = [];
+  const wildcardRules: RobotsGroup['rules'] = [];
+
+  for (const grp of groups) {
+    const hasGooglebot = grp.agents.some((a) => a === 'googlebot' || a.startsWith('googlebot-'));
+    const hasWildcard = grp.agents.includes('*');
+    if (hasGooglebot) {
+      googlebotRules.push(...grp.rules);
+    } else if (hasWildcard) {
+      wildcardRules.push(...grp.rules);
+    }
+  }
+
+  const activeRules = googlebotRules.length > 0 ? googlebotRules : wildcardRules;
+
+  let bestAllow: string | undefined;
+  let bestDisallow: string | undefined;
+
+  for (const rule of activeRules) {
+    if (!doesPathMatchPattern(path, rule.pattern)) continue;
+    if (rule.type === 'allow') {
+      if (!bestAllow || rule.pattern.length > bestAllow.length) {
+        bestAllow = rule.pattern;
+      }
+    } else {
+      if (!bestDisallow || rule.pattern.length > bestDisallow.length) {
+        bestDisallow = rule.pattern;
+      }
+    }
+  }
+
+  // RFC 9309: Longest pattern wins; Allow wins ties with Disallow
+  const isBlocked =
+    Boolean(bestDisallow) &&
+    (!bestAllow || bestDisallow!.length > bestAllow.length);
+
+  return {
+    status: isBlocked ? 'BLOCKED' : 'ALLOWED',
+    robotsUrl,
+    matchedRule: isBlocked
+      ? `Disallow: ${bestDisallow}`
+      : bestAllow
+      ? `Allow: ${bestAllow}`
+      : undefined,
+    sitemaps: sitemaps.slice(0, 5),
+    userAgentsFound: Array.from(userAgentsFound).slice(0, 8),
+  };
 }
 
 /**

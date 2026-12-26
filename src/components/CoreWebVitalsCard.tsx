@@ -395,15 +395,15 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                 isPrimary={true}
               />
               <CircularScoreDial
-                score={data.seoScore !== undefined ? data.seoScore : 100}
+                score={data.seoScore}
                 label="SEO &amp; Crawlability"
               />
               <CircularScoreDial
-                score={data.bestPracticesScore !== undefined ? data.bestPracticesScore : 95}
+                score={data.bestPracticesScore}
                 label="Best Practices"
               />
               <CircularScoreDial
-                score={data.accessibilityScore !== undefined ? data.accessibilityScore : 90}
+                score={data.accessibilityScore}
                 label="Accessibility"
               />
             </div>
@@ -480,6 +480,11 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <span>LCP (Largest Contentful Paint)</span>
                     <SEOExplanationTooltip text="Largest Contentful Paint: Measures how long it takes for the main content image or text block to load. Good: <= 2.5s" />
                   </div>
+                  {data.lcp.source && (
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                      {data.lcp.source === 'field' ? 'CrUX Field' : data.lcp.source === 'origin' ? 'Origin CrUX' : data.lcp.source === 'lab' ? 'Lab' : 'N/A'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-baseline justify-between">
@@ -565,6 +570,11 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <span>CLS (Cumulative Layout Shift)</span>
                     <SEOExplanationTooltip text="Cumulative Layout Shift: Measures visual stability of elements during page load. Good: <= 0.10" />
                   </div>
+                  {data.cls.source && (
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                      {data.cls.source === 'field' ? 'CrUX Field' : data.cls.source === 'origin' ? 'Origin CrUX' : data.cls.source === 'lab' ? 'Lab' : 'N/A'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-baseline justify-between">
@@ -605,6 +615,11 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <span>FCP (First Contentful Paint)</span>
                     <SEOExplanationTooltip text="First Contentful Paint: Time taken to render the first DOM text or image element. Good: <= 1.8s" />
                   </div>
+                  {data.fcp.source && (
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                      {data.fcp.source === 'field' ? 'CrUX Field' : data.fcp.source === 'origin' ? 'Origin CrUX' : data.fcp.source === 'lab' ? 'Lab' : 'N/A'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-baseline justify-between">
@@ -645,6 +660,11 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <span>TTFB (Server Response Time)</span>
                     <SEOExplanationTooltip text="Time to First Byte: Latency of web server responding with the first byte of HTML. Good: <= 200ms" />
                   </div>
+                  {data.ttfb.source && (
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                      {data.ttfb.source === 'field' ? 'CrUX Field' : data.ttfb.source === 'origin' ? 'Origin CrUX' : data.ttfb.source === 'lab' ? 'Lab' : 'N/A'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-baseline justify-between">

@@ -98,10 +98,10 @@ export default function AffiliateLinkCheckerPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/audit', {
+      const res = await fetch('/api/technical-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls: [targetUrl] }),
+        body: JSON.stringify({ url: targetUrl }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -109,11 +109,11 @@ export default function AffiliateLinkCheckerPage() {
         throw new Error(data.error || 'Failed to fetch link footprint data.');
       }
 
-      if (data.results && data.results[0] && data.results[0].status === 'success') {
-        setLinkAudit(data.results[0].linkAudit);
+      if (data.result && data.result.status === 'success' && data.result.linkAudit) {
+        setLinkAudit(data.result.linkAudit);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(data.results?.[0]?.errorMessage || 'Failed to inspect link footprint.');
+        throw new Error(data.result?.errorMessage || data.error || 'Failed to inspect link footprint.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred while inspecting links.');

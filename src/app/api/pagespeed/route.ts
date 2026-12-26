@@ -24,8 +24,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { url, strategy = 'mobile', forceRefresh = false } = body;
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON request payload' }, { status: 400 });
+    }
+
+    const { url, strategy = 'mobile', forceRefresh = false } = body as {
+      url?: string;
+      strategy?: string;
+      forceRefresh?: boolean;
+    };
 
     if (!url || typeof url !== 'string' || !url.trim()) {
       return NextResponse.json(
@@ -43,10 +53,18 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
-    await validateUrlSafety(normalizedUrl);
+    try {
+      await validateUrlSafety(normalizedUrl);
+    } catch (secErr: any) {
+      const msg = secErr?.message || 'URL is invalid or blocked by security rules.';
+      return NextResponse.json(
+        { error: msg },
+        { status: msg.toLowerCase().includes('blocked') ? 403 : 400 }
+      );
+    }
 
     const cleanStrategy = strategy === 'desktop' ? 'desktop' : 'mobile';
-    const cacheKey = `${url.trim().toLowerCase()}::${cleanStrategy}`;
+    const cacheKey = `${normalizedUrl.toLowerCase()}::${cleanStrategy}`;
 
     // Check 1-Hour Bounded LRU cache (unless forceRefresh is explicitly requested)
     if (!forceRefresh) {
@@ -59,8 +77,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Fetch live Google PageSpeed Insights data
-    const data = await fetchGooglePageSpeedData(url, cleanStrategy);
+    // Fetch live Google PageSpeed Insights data using normalized URL
+    const data = await fetchGooglePageSpeedData(normalizedUrl, cleanStrategy);
 
     if (!data) {
       return NextResponse.json(

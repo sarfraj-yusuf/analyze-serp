@@ -70,6 +70,7 @@ import {
 
 interface SingleAuditCardProps {
   audit: SinglePageAudit;
+  targetKeyword?: string;
 }
 
 type MainPillar = 'overview' | 'technical' | 'content' | 'links';
@@ -77,7 +78,7 @@ type TechnicalSubTab = 'hygiene' | 'vitals';
 type ContentSubTab = 'headings' | 'intent' | 'readability' | 'keywords';
 type LinksSubTab = 'serp' | 'images' | 'links';
 
-export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
+export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetKeyword }) => {
   const [activePillar, setActivePillar] = useState<MainPillar>('overview');
   const [techSubTab, setTechSubTab] = useState<TechnicalSubTab>('hygiene');
   const [contentSubTab, setContentSubTab] = useState<ContentSubTab>('headings');
@@ -452,7 +453,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
             </div>
 
             {/* Audit Scorecard Checklists */}
-            <AuditScorecard audit={audit} />
+            <AuditScorecard audit={audit} targetKeyword={targetKeyword} />
           </div>
         )}
 
@@ -492,7 +493,13 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
 
             {/* Sub-tab view */}
             {techSubTab === 'hygiene' && technicalAudit && (
-              <TechnicalHealthCard technicalAudit={technicalAudit} robotsValidation={audit.robotsValidation} />
+              <TechnicalHealthCard
+                technicalAudit={technicalAudit}
+                robotsValidation={audit.robotsValidation}
+                canonicalUrl={meta.canonicalUrl || undefined}
+                robotsDirective={meta.robotsDirective || undefined}
+                hasJsonLdSchema={meta.hasJsonLdSchema}
+              />
             )}
             {techSubTab === 'vitals' && (
               <CoreWebVitalsCard initialUrl={audit.url} />
@@ -574,7 +581,13 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
             {contentSubTab === 'readability' && readability && (
               <ReadabilityCard
                 readability={readability}
-                sampleText={audit.headings?.map((h) => h.text).join('. ') || audit.meta?.description || ''}
+                sampleText={
+                  audit.readability?.hardSentences?.slice(0, 3).map((s) => s.text).join(' ') ||
+                  audit.openingText ||
+                  audit.meta?.description ||
+                  audit.headings?.map((h) => h.text).join('. ') ||
+                  ''
+                }
               />
             )}
             {contentSubTab === 'keywords' && <KeywordTable keywords={keywords} />}
@@ -647,7 +660,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
           currentTitle={meta.title}
           currentDescription={meta.description}
           pageUrl={audit.url}
-          targetKeyword={keywords?.oneGram?.[0]?.phrase || ''}
+          targetKeyword={(targetKeyword || '').trim() || keywords?.oneGram?.[0]?.phrase || ''}
         />
       )}
 
@@ -659,7 +672,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
           initialTitle={meta.title}
           initialDescription={meta.description}
           initialUrl={meta.canonicalUrl || audit.url}
-          initialKeyword={keywords?.oneGram?.[0]?.phrase || ''}
+          initialKeyword={(targetKeyword || '').trim() || keywords?.oneGram?.[0]?.phrase || ''}
           headings={audit.headings}
         />
       )}
@@ -670,7 +683,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
           isOpen={isDiffModalOpen}
           onClose={() => setIsDiffModalOpen(false)}
           currentAudit={audit}
-          targetKeyword={keywords?.oneGram?.[0]?.phrase || ''}
+          targetKeyword={(targetKeyword || '').trim() || keywords?.oneGram?.[0]?.phrase || ''}
         />
       )}
 
@@ -679,7 +692,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
         <FeaturedSnippetModal
           isOpen={isSnippetModalOpen}
           onClose={() => setIsSnippetModalOpen(false)}
-          initialQuery={meta.title || ''}
+          initialQuery={(targetKeyword || '').trim() || meta.title || ''}
           initialHeading={
             audit.headings.find((h) => h.level === 'h2')?.text
               ? `## ${audit.headings.find((h) => h.level === 'h2')!.text}`
@@ -696,7 +709,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
           onClose={() => setIsScratchpadOpen(false)}
           initialTitle={meta.title || ''}
           initialContent={audit.headings.map((h) => `${h.level === 'h1' ? '# ' : h.level === 'h2' ? '## ' : '### '}${h.text}`).join('\n\n')}
-          targetKeyword={keywords?.oneGram?.[0]?.phrase || ''}
+          targetKeyword={(targetKeyword || '').trim() || keywords?.oneGram?.[0]?.phrase || ''}
           targetWordCount={wordCount || 1000}
           competitorKeywords={[...(keywords?.twoGram || []), ...(keywords?.threeGram || [])].slice(0, 10).map((k) => ({ phrase: k.phrase, targetMin: 1, targetMax: 4 }))}
           suggestedHeadings={audit.headings.map((h) => ({ level: h.level, text: h.text }))}
@@ -710,7 +723,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit }) => {
           isOpen={isLinkTopologyOpen}
           onClose={() => setIsLinkTopologyOpen(false)}
           initialUrl={audit.url}
-          initialKeyword={keywords?.oneGram?.[0]?.phrase || ''}
+          initialKeyword={(targetKeyword || '').trim() || keywords?.oneGram?.[0]?.phrase || ''}
           links={audit.linkAudit?.links || []}
           wordCount={wordCount || 1000}
           pageTitle={meta.title || ''}

@@ -1,6 +1,7 @@
 import { SinglePageAudit, KeywordGapAnalysis, KeywordGapItem, KeywordItem } from '@/types/seo';
 import { STOP_WORDS } from './stopwords';
 import { extractBrandTokens, isNoiseOrBrandPhrase } from './content-noise-filter';
+import { evaluateTargetKeywordOnPage, getSignificantKeywordTokens } from './target-keyword-analyzer';
 
 /**
  * Calculates Keyword Gap and Topic Overlap analysis across 2 to 5 competitor URLs.
@@ -8,7 +9,8 @@ import { extractBrandTokens, isNoiseOrBrandPhrase } from './content-noise-filter
  */
 export function analyzeKeywordGaps(
   results: SinglePageAudit[],
-  targetUrl?: string
+  targetUrl?: string,
+  targetKeyword?: string
 ): KeywordGapAnalysis {
   const validAudits = results.filter((r) => r.status === 'success');
   if (validAudits.length < 2) {
@@ -167,21 +169,78 @@ export function analyzeKeywordGaps(
     }
   });
 
-  // Sort common core keywords by max density descending
-  commonCoreKeywords.sort((a, b) => b.maxDensity - a.maxDensity);
+  // Compute dedicated Primary Target Keyword benchmark across all audited pages
+  const trimmedTargetKeyword = (targetKeyword || '').trim();
+  const targetTokens = trimmedTargetKeyword ? getSignificantKeywordTokens(trimmedTargetKeyword) : [];
 
-  // Sort keyword gaps by max density descending
-  keywordGaps.sort((a, b) => b.maxDensity - a.maxDensity);
+  let targetKeywordSummary: KeywordGapAnalysis['targetKeywordSummary'] = undefined;
+  if (trimmedTargetKeyword) {
+    const presenceMap: { [url: string]: { count: number; density: number } } = {};
+    let targetPageCount = 0;
+    let targetPageDensity = 0;
+    let competitorMaxDensity = 0;
+    let competitorDensitySum = 0;
+    let topCompetitorUrl = primaryTargetUrl;
 
-  // Sort your page missing gaps by max density descending
-  yourPageMissingGaps.sort((a, b) => b.maxDensity - a.maxDensity);
+    validAudits.forEach((audit) => {
+      const kwEval = evaluateTargetKeywordOnPage(audit, trimmedTargetKeyword);
+      presenceMap[audit.url] = { count: kwEval.bodyCount, density: kwEval.bodyDensity };
+      if (audit.url === primaryTargetUrl) {
+        targetPageCount = kwEval.bodyCount;
+        targetPageDensity = kwEval.bodyDensity;
+      } else {
+        competitorDensitySum += kwEval.bodyDensity;
+        if (kwEval.bodyDensity > competitorMaxDensity) {
+          competitorMaxDensity = kwEval.bodyDensity;
+          topCompetitorUrl = audit.url;
+        }
+      }
+    });
 
-  // Sort all items by max density
-  allItems.sort((a, b) => b.maxDensity - a.maxDensity);
+    targetKeywordSummary = {
+      keyword: trimmedTargetKeyword,
+      targetPageCount,
+      targetPageDensity,
+      competitorMaxDensity,
+      competitorAvgDensity:
+        totalCompetitors > 0
+          ? parseFloat((competitorDensitySum / totalCompetitors).toFixed(2))
+          : 0,
+      topCompetitorUrl,
+      presenceMap,
+    };
+  }
+
+  const keywordRelevanceBoost = (phrase: string): number => {
+    if (targetTokens.length === 0) return 0;
+    const lower = phrase.toLowerCase();
+    return targetTokens.some((tok) => lower.includes(tok)) ? 1 : 0;
+  };
+
+  // Sort common core keywords by relevance + max density descending
+  commonCoreKeywords.sort(
+    (a, b) => keywordRelevanceBoost(b.phrase) - keywordRelevanceBoost(a.phrase) || b.maxDensity - a.maxDensity
+  );
+
+  // Sort keyword gaps by relevance + max density descending
+  keywordGaps.sort(
+    (a, b) => keywordRelevanceBoost(b.phrase) - keywordRelevanceBoost(a.phrase) || b.maxDensity - a.maxDensity
+  );
+
+  // Sort your page missing gaps by relevance + max density descending
+  yourPageMissingGaps.sort(
+    (a, b) => keywordRelevanceBoost(b.phrase) - keywordRelevanceBoost(a.phrase) || b.maxDensity - a.maxDensity
+  );
+
+  // Sort all items by relevance + max density
+  allItems.sort(
+    (a, b) => keywordRelevanceBoost(b.phrase) - keywordRelevanceBoost(a.phrase) || b.maxDensity - a.maxDensity
+  );
 
   return {
     totalUniqueKeywords: allItems.length,
     targetPageUrl: primaryTargetUrl,
+    targetKeywordSummary,
     yourPageMissingGaps,
     commonCoreKeywords,
     keywordGaps,

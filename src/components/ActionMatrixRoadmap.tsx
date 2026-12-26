@@ -13,6 +13,7 @@ interface ActionMatrixRoadmapProps {
   actions: EvidenceRecommendation[];
   targetUrl?: string;
   targetTitle?: string;
+  targetKeyword?: string;
   competitorUrls?: string[];
 }
 
@@ -20,6 +21,7 @@ export const ActionMatrixRoadmap: React.FC<ActionMatrixRoadmapProps> = ({
   actions,
   targetUrl = '',
   targetTitle,
+  targetKeyword = '',
   competitorUrls = [],
 }) => {
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'DO_FIRST' | 'PLAN_THIS' | 'DO_NEXT'>('ALL');
@@ -355,8 +357,10 @@ export const ActionMatrixRoadmap: React.FC<ActionMatrixRoadmapProps> = ({
         <JsonLdSchemaModal
           isOpen={isSchemaModalOpen}
           onClose={() => setIsSchemaModalOpen(false)}
-          initialTitle="Structured Data & Semantic Schema"
+          initialTitle={targetTitle || 'Structured Data & Semantic Schema'}
           initialDescription="Clarify page semantics and entity relationships for search engines with valid JSON-LD schema markup."
+          initialUrl={targetUrl}
+          initialKeyword={targetKeyword}
         />
       )}
 

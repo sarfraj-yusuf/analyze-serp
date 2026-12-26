@@ -53,7 +53,7 @@ const CHANGELOG_RELEASES: ChangelogEntry[] = [
           'SEO Content Editor (/content-scratchpad): Added editable secondary keywords, localStorage draft auto-save/restore, and markdown-stripped word counting.',
           'Affiliate Link Checker (/affiliate-link-checker): Added rel="sponsored" & rel="ugc" extraction, cloaked link (/go/, /out/, /recommends/) detection, and Untagged filter tab.',
           'Technical Health, Site Speed & Redirect Checker: Added live URL scan flows, CSV/JSON/Markdown exports, and www/non-www canonical normalization.',
-          'Contrast Checker & Internal Link Mapper: Redesigned WCAG 2.2 contrast workflow with one-click accessible color fixes, plus live URL scanning, hub/orphan diagnostics, and CSV/JSON exports in Internal Link Mapper.',
+          'Contrast Checker & Internal Link Mapper: Redesigned WCAG 2.2 contrast workflow with one-click accessible color fixes, plus live single-page URL scanning, destination hub diagnostics, and CSV/JSON exports in Internal Link Mapper.',
         ],
       },
       {
@@ -109,7 +109,7 @@ const CHANGELOG_RELEASES: ChangelogEntry[] = [
         color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
         items: [
           'Featured Snippet (Pos 0) Optimizer (/featured-snippet-optimizer): Position 0 snippet bait studio, question intent classifier, 40–58 word paragraph boundaries, ordered step lists, and comparison table formatting.',
-          'Live SEO Content Scratchpad (/content-scratchpad): Real-time drafting canvas with live keyword coverage (Title, H1, First 100 words, H2), heading hierarchy distribution, word count benchmarks, and 100% client-side privacy.',
+          'Live SEO Content Scratchpad (/content-scratchpad): Real-time drafting canvas with live keyword coverage (Title, H1, First 100 words, H2), heading hierarchy distribution, word count benchmarks, and local browser draft persistence.',
           'Internal Link Topology Mapper (/internal-link-mapper): Topology graph visualizer, destination hubs, 5-tier anchor text diversity classifier (Exact Match, Partial Match, Branded, Generic, Naked URL), and internal PageRank flow diagnostics.',
         ],
       },

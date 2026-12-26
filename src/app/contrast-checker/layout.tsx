@@ -1,16 +1,16 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Free Color Contrast Checker (WCAG 2.1 AA / AAA)',
+  title: 'Free WCAG 2.2 Color Contrast Checker & Ratio Calculator',
   description:
-    'Test foreground and background text color contrast ratios against WCAG 2.1 AA (4.5:1) and AAA (7.0:1) standards or audit any live website URL free.',
+    'Check color contrast ratio instantly against WCAG 2.2 & 2.1 AA (4.5:1) and AAA (7.0:1) standards. Test hex/RGB pairs or audit any live website URL free.',
   alternates: {
     canonical: 'https://analyzeserp.com/contrast-checker',
   },
   openGraph: {
-    title: 'WCAG Color Contrast Checker | AnalyzeSERP',
+    title: 'Free WCAG 2.2 Color Contrast Checker & Ratio Calculator | AnalyzeSERP',
     description:
-      'Test foreground and background text color contrast ratios against WCAG 2.1 AA and AAA standards or audit any live website URL free.',
+      'Check color contrast ratio instantly against WCAG 2.2 & 2.1 AA (4.5:1) and AAA (7.0:1) standards or audit any live website URL free.',
     url: 'https://analyzeserp.com/contrast-checker',
     type: 'website',
     images: [
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@analyzeserp',
     creator: '@sarfrajyusuf',
-    title: 'WCAG Color Contrast Checker | AnalyzeSERP',
+    title: 'Free WCAG 2.2 Color Contrast Checker & Ratio Calculator | AnalyzeSERP',
     description:
-      'Test text color contrast ratios against WCAG 2.1 AA and AAA standards or audit any live website URL free.',
+      'Check text color contrast ratios against WCAG 2.2 & 2.1 AA and AAA standards or audit any live website URL free.',
     images: ['/og-image.jpg'],
   },
 };
@@ -55,12 +55,12 @@ const toolSchemas = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'AnalyzeSERP WCAG 2.1 Color Contrast Checker',
+    name: 'AnalyzeSERP WCAG 2.2 Color Contrast Checker & Ratio Calculator',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     url: 'https://analyzeserp.com/contrast-checker',
     description:
-      'Free WCAG 2.1 color contrast checker with live foreground/background picker, auto-fix contrast suggestions, CSS copy, and live website URL contrast audit.',
+      'Free WCAG 2.2 & 2.1 color contrast checker and ratio calculator with live foreground/background picker, auto-fix contrast suggestions, CSS copy, and live website URL contrast audit.',
     offers: {
       '@type': 'Offer',
       price: '0',

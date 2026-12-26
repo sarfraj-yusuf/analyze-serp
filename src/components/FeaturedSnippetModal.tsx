@@ -189,24 +189,25 @@ export function FeaturedSnippetModal({
         throw new Error(data.error || 'Failed to generate snippet bait.');
       }
 
-      if (data.suggestedHeading) {
-        setHeading(data.suggestedHeading);
+      const payload = data.data ?? data;
+      if (payload.suggestedHeading) {
+        setHeading(payload.suggestedHeading);
       }
 
-      if (data.format) {
-        setFormat(data.format);
+      if (payload.format) {
+        setFormat(payload.format);
       }
 
-      if (data.paragraphText) {
-        setParagraphText(data.paragraphText);
+      if (payload.paragraphText) {
+        setParagraphText(payload.paragraphText);
       }
 
-      if (data.listItems && Array.isArray(data.listItems) && data.listItems.length > 0) {
-        setListItems(data.listItems);
+      if (payload.listItems && Array.isArray(payload.listItems) && payload.listItems.length > 0) {
+        setListItems(payload.listItems);
       }
 
-      if (data.tableData && data.tableData.headers && data.tableData.rows) {
-        setTableData(data.tableData);
+      if (payload.tableData && payload.tableData.headers && payload.tableData.rows) {
+        setTableData(payload.tableData);
       }
 
       if (data.credits) {

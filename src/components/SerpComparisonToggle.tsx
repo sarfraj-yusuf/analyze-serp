@@ -129,7 +129,7 @@ export function SerpComparisonToggle() {
                   <strong className="text-slate-800 dark:text-slate-100 font-semibold">
                     missing keywords &amp; phrases
                   </strong>
-                  , audit heading outlines, and export white-label PDF reports with zero tracking.
+                  , audit heading outlines, and export white-label PDF reports with no ad tracking.
                 </>
               ) : (
                 <>

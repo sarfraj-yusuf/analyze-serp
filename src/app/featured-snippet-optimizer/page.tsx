@@ -154,14 +154,15 @@ export default function FeaturedSnippetOptimizerPage() {
         throw new Error(data.error || 'Failed to generate snippet bait.');
       }
 
-      if (data.suggestedHeading) setHeading(data.suggestedHeading);
-      if (data.format) setFormat(data.format);
-      if (data.paragraphText) setParagraphText(data.paragraphText);
-      if (data.listItems && Array.isArray(data.listItems) && data.listItems.length > 0) {
-        setListItems(data.listItems);
+      const payload = data.data ?? data;
+      if (payload.suggestedHeading) setHeading(payload.suggestedHeading);
+      if (payload.format) setFormat(payload.format);
+      if (payload.paragraphText) setParagraphText(payload.paragraphText);
+      if (payload.listItems && Array.isArray(payload.listItems) && payload.listItems.length > 0) {
+        setListItems(payload.listItems);
       }
-      if (data.tableData && data.tableData.headers && data.tableData.rows) {
-        setTableData(data.tableData);
+      if (payload.tableData && payload.tableData.headers && payload.tableData.rows) {
+        setTableData(payload.tableData);
       }
 
       if (data.credits) {

@@ -4,17 +4,42 @@ import { analyzePage } from '@/lib/analyzer';
 import { validateRobotsTxt } from '@/lib/robots-validator';
 import { SinglePageAudit, BatchAuditResponse } from '@/types/seo';
 import { auditRateLimiter } from '@/lib/rate-limiter';
-import { auditCache } from '@/lib/lru-cache';
+import { auditCache, bodyTextCache } from '@/lib/lru-cache';
+import { evaluateTargetKeywordOnPage } from '@/lib/target-keyword-analyzer';
 import { freemiumLimiter } from '@/lib/freemium-limiter';
 import { logToolUsage } from '@/lib/activity-logger';
 import { auth } from '@/auth';
-import { saveUserAudit, saveUserAuditSnapshot, getUserByEmail } from '@/lib/db';
-import { reserveUserAuditQuota, refundUserAuditQuota } from '@/lib/user-credits';
+import {
+  saveUserAudit,
+  saveUserAuditSnapshot,
+  getUserByEmail,
+  getPersistentCachedUrlAudit,
+  setPersistentCachedUrlAudit,
+} from '@/lib/db';
+import {
+  reserveUserAuditQuota,
+  refundUserAuditQuota,
+  getUserAuditQuota,
+} from '@/lib/user-credits';
+import { verifySameOrigin } from '@/lib/csrf';
+import { computeCanonicalSeoScore } from '@/lib/seo-score';
+import { isValidUrl, normalizeUrl } from '@/lib/url-utils';
+
+function canonicalizeAuditUrl(rawUrl: string): string {
+  const normalized = normalizeUrl(rawUrl);
+  try {
+    return new URL(normalized).href;
+  } catch {
+    return normalized;
+  }
+}
 
 export async function POST(req: NextRequest) {
   let clientIp = '';
   let targetUrls: string[] = [];
+  let reservedCount = 0;
   let userEmail: string | null | undefined = undefined;
+  let isDbUser = false;
   let userAuditReservation: { success: boolean; remainingCredits: number; limit: number } | null = null;
   let guestReservation: {
     allowed: boolean;
@@ -25,6 +50,13 @@ export async function POST(req: NextRequest) {
   } | null = null;
 
   try {
+    if (!verifySameOrigin(req)) {
+      return NextResponse.json(
+        { error: 'Cross-origin audit request blocked by security policy.' },
+        { status: 403 }
+      );
+    }
+
     clientIp = auditRateLimiter.getClientIp(req);
 
     let body: Record<string, unknown>;
@@ -34,7 +66,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid JSON request payload' }, { status: 400 });
     }
 
-    const { urls, keyword } = body as { urls: string[]; keyword?: string };
+    const { urls, keyword, forceRefresh = false } = body as {
+      urls: string[];
+      keyword?: string;
+      forceRefresh?: boolean;
+    };
 
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
       return NextResponse.json(
@@ -43,17 +79,64 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Limit to maximum 5 URLs per request
-    targetUrls = urls.slice(0, 5).map((u) => (typeof u === 'string' ? u.trim() : '')).filter(Boolean);
-    if (targetUrls.length === 0) {
+    // Limit to maximum 5 URLs per request and validate URL syntax before quota reservation
+    const rawLimited = urls
+      .slice(0, 5)
+      .map((u) => (typeof u === 'string' ? u.trim() : ''))
+      .filter(Boolean);
+
+    if (rawLimited.length === 0) {
       return NextResponse.json(
         { error: 'Please provide at least one valid URL string.' },
         { status: 400 }
       );
     }
 
-    // 1. IP Rate Limiting Check (weighted by batch size to protect scraping engine)
-    const rateLimit = auditRateLimiter.check(clientIp, '/api/audit', targetUrls.length);
+    for (const u of rawLimited) {
+      if (u.length > 2000 || !isValidUrl(u)) {
+        return NextResponse.json(
+          { error: `Invalid URL format: "${u.slice(0, 80)}". Please provide valid HTTP/HTTPS website URLs.` },
+          { status: 400 }
+        );
+      }
+    }
+
+    targetUrls = rawLimited.map(canonicalizeAuditUrl);
+
+    // 1. Resolve cache BEFORE charging quota (unless forceRefresh is requested)
+    const cachedEntries = await Promise.all(
+      targetUrls.map(async (normalizedUrl): Promise<{ audit: SinglePageAudit; bodyText?: string } | null> => {
+        if (forceRefresh) return null;
+        const ramAudit = auditCache.get(normalizedUrl);
+        if (ramAudit) {
+          return {
+            audit: ramAudit,
+            bodyText: bodyTextCache.get(normalizedUrl) || undefined,
+          };
+        }
+        const dbCached = await getPersistentCachedUrlAudit(normalizedUrl);
+        if (dbCached && dbCached.audit && dbCached.audit.status === 'success') {
+          auditCache.set(normalizedUrl, dbCached.audit);
+          if (dbCached.bodyText) {
+            bodyTextCache.set(normalizedUrl, dbCached.bodyText);
+          }
+          return {
+            audit: dbCached.audit as SinglePageAudit,
+            bodyText: dbCached.bodyText || undefined,
+          };
+        }
+        return null;
+      })
+    );
+
+    const uncachedCount = cachedEntries.filter((e) => e === null).length;
+
+    // 2. IP Rate Limiting Check (weighted by uncached URLs when cache hits, min 1 check)
+    const rateLimit = await auditRateLimiter.checkDistributed(
+      clientIp,
+      '/api/audit',
+      Math.max(1, uncachedCount)
+    );
 
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -69,21 +152,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Log tool usage to DB activity log
-    logToolUsage(req, 'Competitor Audit', targetUrls[0] || undefined);
+    // Log tool usage asynchronously
+    logToolUsage(req, 'Competitor Audit', targetUrls[0] || undefined).catch(() => {});
 
-    // 2. Authentication & Account-based vs Guest Quota Check
+    // 3. Authentication & Account-based vs Guest Quota Check (only deduct for uncached URLs!)
     const session = await auth();
     userEmail = session?.user?.email;
-
-    let isDbUser = false;
 
     if (userEmail) {
       const dbUser = await getUserByEmail(userEmail);
       if (dbUser) {
         isDbUser = true;
 
-        // Authenticated User: Check suspension status & Atomically reserve quota
         if (session?.user?.status === 'suspended' || dbUser.status === 'suspended') {
           return NextResponse.json(
             { error: 'Your account has been suspended by an administrator. Please contact support.', isSuspended: true },
@@ -91,66 +171,81 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        // Atomically reserve audit quota before scraping starts (eliminates race conditions)
-        const reservation = await reserveUserAuditQuota(userEmail, targetUrls.length);
-        if (!reservation.success) {
+        if (uncachedCount > 0) {
+          const reservation = await reserveUserAuditQuota(userEmail, uncachedCount);
+          if (!reservation.success) {
+            return NextResponse.json(
+              {
+                error: reservation.error || 'Daily limit reached. Credits reset tomorrow.',
+                isQuotaExceeded: true,
+                cooldownSeconds: 0,
+              },
+              {
+                status: 403,
+                headers: {
+                  'X-Quota-Limit': String(reservation.limit),
+                  'X-Quota-Remaining': '0',
+                },
+              }
+            );
+          }
+          userAuditReservation = reservation;
+          reservedCount = uncachedCount;
+        } else {
+          const currentQuota = await getUserAuditQuota(userEmail, 0);
+          userAuditReservation = {
+            success: true,
+            remainingCredits: currentQuota.remainingCredits,
+            limit: currentQuota.limit,
+          };
+          reservedCount = 0;
+        }
+      }
+    }
+
+    if (!isDbUser) {
+      if (uncachedCount > 0) {
+        const quotaReservation = await freemiumLimiter.reserveDistributed(clientIp, uncachedCount);
+        if (!quotaReservation.allowed) {
           return NextResponse.json(
             {
-              error: reservation.error || 'Daily limit reached. Credits reset tomorrow.',
+              error: `Guest burst limit reached (${quotaReservation.used}/${quotaReservation.limit} URLs in 120s window). Wait ${quotaReservation.cooldownSeconds || 120} seconds or sign in for 20 free daily audits with cloud history.`,
               isQuotaExceeded: true,
-              cooldownSeconds: 0,
+              cooldownSeconds: quotaReservation.cooldownSeconds || 120,
             },
             {
               status: 403,
               headers: {
-                'X-Quota-Limit': String(reservation.limit),
+                'X-Quota-Limit': String(quotaReservation.limit),
                 'X-Quota-Remaining': '0',
+                'Retry-After': String(quotaReservation.cooldownSeconds || 120),
               },
             }
           );
         }
-        userAuditReservation = reservation;
+        guestReservation = quotaReservation;
+        reservedCount = uncachedCount;
+      } else {
+        guestReservation = await freemiumLimiter.checkDistributed(clientIp, 0);
+        reservedCount = 0;
       }
     }
 
-    let guestReservation: {
-      allowed: boolean;
-      used: number;
-      limit: number;
-      remaining: number;
-      cooldownSeconds: number;
-    } | null = null;
+    const normalizedTargetKeyword = typeof keyword === 'string' && keyword.trim() ? keyword.trim() : '';
 
-    if (!isDbUser) {
-      // Guest User (or unauthenticated visitor): Atomically reserve IP-based Quota before scraping to eliminate multi-tab race condition
-      const quotaReservation = freemiumLimiter.reserve(clientIp, targetUrls.length);
-      if (!quotaReservation.allowed) {
-        return NextResponse.json(
-          {
-            error: `Daily free guest quota limit reached (${quotaReservation.used}/${quotaReservation.limit} audits used). Please wait ${quotaReservation.cooldownSeconds || 120} seconds or sign in for 20 free daily audits with cloud history!`,
-            isQuotaExceeded: true,
-            cooldownSeconds: quotaReservation.cooldownSeconds || 120,
-          },
-          {
-            status: 403,
-            headers: {
-              'X-Quota-Limit': String(quotaReservation.limit),
-              'X-Quota-Remaining': '0',
-              'Retry-After': String(quotaReservation.cooldownSeconds || 120),
-            },
-          }
-        );
-      }
-      guestReservation = quotaReservation;
-    }
-
-    const auditPromises = targetUrls.map(async (url, idx): Promise<SinglePageAudit> => {
-      const normalizedUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-
-      // Check LRU cache first
-      const cached = auditCache.get(normalizedUrl);
-      if (cached) {
-        return cached;
+    let uncachedFailedCount = 0;
+    const auditPromises = targetUrls.map(async (normalizedUrl, idx): Promise<SinglePageAudit> => {
+      const preCached = cachedEntries[idx];
+      if (preCached) {
+        if (!normalizedTargetKeyword) return preCached.audit;
+        return {
+          ...preCached.audit,
+          targetKeywordAnalysis: evaluateTargetKeywordOnPage(
+            preCached.audit,
+            normalizedTargetKeyword,
+            preCached.bodyText
+          ),
+        };
       }
 
       try {
@@ -159,16 +254,32 @@ export async function POST(req: NextRequest) {
           validateRobotsTxt(normalizedUrl),
         ]);
 
-        const auditResult = {
+        const baseAuditResult: SinglePageAudit = {
           ...analyzePage(scraped),
           robotsValidation,
         };
 
-        // Store in LRU cache
-        auditCache.set(normalizedUrl, auditResult);
+        // Store keyword-agnostic base audit and normalized body text in RAM + MySQL persistent cache
+        auditCache.set(normalizedUrl, baseAuditResult);
+        if (scraped.cleanBodyText) {
+          bodyTextCache.set(normalizedUrl, scraped.cleanBodyText);
+        }
+        setPersistentCachedUrlAudit(normalizedUrl, baseAuditResult, scraped.cleanBodyText || '').catch(() => {});
 
-        return auditResult;
+        if (!normalizedTargetKeyword) {
+          return baseAuditResult;
+        }
+
+        return {
+          ...baseAuditResult,
+          targetKeywordAnalysis: evaluateTargetKeywordOnPage(
+            baseAuditResult,
+            normalizedTargetKeyword,
+            scraped.cleanBodyText
+          ),
+        };
       } catch (err: any) {
+        uncachedFailedCount++;
         return {
           url: normalizedUrl,
           fetchTimeMs: 0,
@@ -241,12 +352,11 @@ export async function POST(req: NextRequest) {
 
     const results = await Promise.all(auditPromises);
 
-    // If authenticated, persist unified audit session history and full multi-URL snapshot for user
-    if (userEmail) {
+    // If verified DB user, persist unified audit session history and full multi-URL snapshot with canonical score
+    if (isDbUser && userEmail) {
       try {
         const successfulResults = results.filter((r) => r.status === 'success');
         if (successfulResults.length > 0) {
-          // Primary target is the first successful result or results[0]
           const primaryResult = results[0].status === 'success' ? results[0] : successfulResults[0];
           const competitorResults = results.filter((r) => r !== primaryResult && r.status === 'success');
           const competitorUrls = competitorResults.map((r) => r.url);
@@ -255,6 +365,11 @@ export async function POST(req: NextRequest) {
             typeof keyword === 'string' && keyword.trim()
               ? keyword.trim()
               : primaryResult.keywords?.oneGram?.[0]?.phrase || undefined;
+
+          const canonicalScore = computeCanonicalSeoScore(
+            primaryResult,
+            normalizedTargetKeyword || undefined
+          ).overallScore;
 
           const now = Date.now();
           const dateLabel = new Date(now).toLocaleDateString('en-US', {
@@ -271,7 +386,7 @@ export async function POST(req: NextRequest) {
             user_email: userEmail,
             url: primaryResult.url,
             title: primaryResult.meta?.title || 'Audited Webpage',
-            score: primaryResult.technicalAudit?.technicalScore ?? null,
+            score: canonicalScore,
             word_count: primaryResult.wordCount,
             status: primaryResult.status,
             competitor_urls: competitorUrls.length > 0 ? JSON.stringify(competitorUrls) : null,
@@ -290,7 +405,7 @@ export async function POST(req: NextRequest) {
             user_email: userEmail,
             url: primaryResult.url,
             label: snapshotLabel,
-            score: primaryResult.technicalAudit?.technicalScore ?? 0,
+            score: canonicalScore,
             target_keyword: targetKw || null,
             snapshot_json: JSON.stringify({
               version: 2,
@@ -300,7 +415,7 @@ export async function POST(req: NextRequest) {
               urls: targetUrls,
               targetKeyword: targetKw,
               timestamp: now,
-              score: primaryResult.technicalAudit?.technicalScore ?? 0,
+              score: canonicalScore,
               audit: primaryResult, // For backwards compatibility with single-URL inspectors
               results: results, // Preserves complete cohort of all audited URLs!
               isCloudSynced: true,
@@ -312,26 +427,27 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Reconcile Quota: If any target URLs completely errored, refund the difference
-    const successCount = results.filter((r) => r.status === 'success').length;
-    const failedCount = targetUrls.length - successCount;
+    // Reconcile Quota: Only refund failed uncached URLs (bounded by reservedCount)
+    const refundCount = Math.min(reservedCount, uncachedFailedCount);
 
     let updatedQuotaLimit = 20;
     let updatedQuotaRemaining = 20;
 
-    if (userEmail && userAuditReservation) {
-      if (failedCount > 0) {
-        await refundUserAuditQuota(userEmail, failedCount);
+    if (isDbUser && userEmail && userAuditReservation) {
+      if (refundCount > 0) {
+        await refundUserAuditQuota(userEmail, refundCount);
       }
       updatedQuotaLimit = userAuditReservation.limit;
-      updatedQuotaRemaining = Math.max(0, userAuditReservation.remainingCredits + failedCount);
+      updatedQuotaRemaining = Math.max(0, userAuditReservation.remainingCredits + refundCount);
+      userAuditReservation = null;
     } else if (guestReservation) {
-      if (failedCount > 0) {
-        freemiumLimiter.refund(clientIp, failedCount);
+      if (refundCount > 0) {
+        await freemiumLimiter.refundDistributed(clientIp, refundCount);
       }
-      const updatedGuestQuota = freemiumLimiter.check(clientIp, 0);
+      const updatedGuestQuota = await freemiumLimiter.checkDistributed(clientIp, 0);
       updatedQuotaLimit = updatedGuestQuota.limit;
       updatedQuotaRemaining = updatedGuestQuota.remaining;
+      guestReservation = null;
     }
 
     const responsePayload: BatchAuditResponse = {
@@ -349,10 +465,10 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    if (userEmail && userAuditReservation) {
-      await refundUserAuditQuota(userEmail, targetUrls.length).catch(() => {});
-    } else if (guestReservation && clientIp) {
-      freemiumLimiter.refund(clientIp, targetUrls.length);
+    if (isDbUser && userEmail && userAuditReservation && reservedCount > 0) {
+      await refundUserAuditQuota(userEmail, reservedCount).catch(() => {});
+    } else if (guestReservation && clientIp && reservedCount > 0) {
+      await freemiumLimiter.refundDistributed(clientIp, reservedCount).catch(() => {});
     }
 
     return NextResponse.json(

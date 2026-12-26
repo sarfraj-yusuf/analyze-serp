@@ -1,5 +1,6 @@
 import type jsPDF from 'jspdf';
 import { SinglePageAudit } from '@/types/seo';
+import { computeCanonicalSeoScore } from './seo-score';
 
 export interface WhiteLabelOptions {
   agencyName: string;
@@ -217,33 +218,13 @@ export async function generateWhiteLabelPdfReport(
     yRef.y += lines.length * 4.5 + 4;
   };
 
-  // ── Score Calculation (Transparent Additive Formula) ────────────────
-
-  let contentScore = 0;
-  // Title Tag (15 pts)
-  if (audit.meta.titleLength > 0 && !audit.meta.titleTruncated) contentScore += 15;
-  else if (audit.meta.titleLength > 0) contentScore += 8;
-  // Meta Description (15 pts)
-  if (audit.meta.descriptionLength > 0 && !audit.meta.descriptionTruncated) contentScore += 15;
-  else if (audit.meta.descriptionLength > 0) contentScore += 8;
-  // H1 Structure (20 pts)
+  // ── Unified Canonical SEO Score Calculation ─────────────────────────
   const h1Count = audit.headings.filter((h) => h.level === 'h1').length;
-  if (h1Count === 1) contentScore += 20;
-  else if (h1Count > 0) contentScore += 10;
-  // Word Volume (20 pts)
-  if (audit.wordCount >= 1000) contentScore += 20;
-  else if (audit.wordCount >= 500) contentScore += 12;
-  // Image Alt Compliance (15 pts)
-  if (audit.imageAudit.totalImages === 0 || audit.imageAudit.missingAltCount === 0) contentScore += 15;
-  else contentScore += Math.max(0, 15 - audit.imageAudit.missingAltCount * 3);
-  // Keyword Health (15 pts)
-  if (audit.keywords.oneGram.filter((k) => k.isStuffing).length === 0) contentScore += 15;
-  else contentScore += 5;
-
-  const techScore = audit.technicalAudit?.technicalScore ?? 70;
-  const overallScore = Math.round(contentScore * 0.6 + techScore * 0.4);
-  const gradeLabel = overallScore >= 85 ? 'A+' : overallScore >= 75 ? 'A' : overallScore >= 65 ? 'B' : overallScore >= 50 ? 'C' : 'D';
-  const gradeDesc = overallScore >= 85 ? 'EXCELLENT' : overallScore >= 65 ? 'GOOD' : 'NEEDS WORK';
+  const canonicalScore = computeCanonicalSeoScore(audit);
+  const techScore = canonicalScore.technicalScore;
+  const overallScore = canonicalScore.overallScore;
+  const gradeLabel = canonicalScore.letterGrade;
+  const gradeDesc = overallScore >= 80 ? 'OPTIMAL' : overallScore >= 60 ? 'NEEDS WORK' : 'CRITICAL';
 
   // ══════════════════════════════════════════════════════════════════
   // PAGE 1: Cover & Executive Scorecard
@@ -281,7 +262,7 @@ export async function generateWhiteLabelPdfReport(
   drawArc(doc, gaugeCx, gaugeCy, gaugeRadius, 135, 405, COLORS.gray200, 5);
   // Filled arc (score proportion of 270°)
   const scoreSpan = (overallScore / 100) * 270;
-  const scoreColor = overallScore >= 85 ? COLORS.green : overallScore >= 65 ? COLORS.amber : COLORS.red;
+  const scoreColor = overallScore >= 80 ? COLORS.green : overallScore >= 60 ? COLORS.amber : COLORS.red;
   drawArc(doc, gaugeCx, gaugeCy, gaugeRadius, 135, 135 + scoreSpan, scoreColor, 5);
 
   // Center score text

@@ -1,3 +1,8 @@
+import {
+  reserveDistributedGuestQuota,
+  refundDistributedGuestQuota,
+} from '@/lib/db';
+
 interface CooldownQuotaRecord {
   usedCount: number;
   cooldownUntil: number; // Timestamp ms when cooldown expires
@@ -202,6 +207,54 @@ class FreemiumLimiter {
    */
   public consume(ip: string, count: number): void {
     this.reserve(ip, count);
+  }
+
+  /**
+   * Distributed check (uses MySQL `rate_limit_buckets` when configured, falling back to RAM).
+   */
+  public async checkDistributed(
+    ip: string,
+    requestedCount: number = 1
+  ): Promise<{
+    allowed: boolean;
+    used: number;
+    limit: number;
+    remaining: number;
+    cooldownSeconds: number;
+  }> {
+    if (requestedCount === 0) {
+      const dbRes = await reserveDistributedGuestQuota(ip, 0, this.maxBatchAudits, this.cooldownDurationMs);
+      if (dbRes) return dbRes;
+    }
+    return this.check(ip, requestedCount);
+  }
+
+  /**
+   * Distributed atomic quota reservation across workers via MySQL, with RAM fallback.
+   */
+  public async reserveDistributed(
+    ip: string,
+    count: number
+  ): Promise<{
+    allowed: boolean;
+    used: number;
+    limit: number;
+    remaining: number;
+    cooldownSeconds: number;
+  }> {
+    const dbRes = await reserveDistributedGuestQuota(ip, count, this.maxBatchAudits, this.cooldownDurationMs);
+    if (dbRes) return dbRes;
+    return this.reserve(ip, count);
+  }
+
+  /**
+   * Distributed refund across workers via MySQL, with RAM fallback.
+   */
+  public async refundDistributed(ip: string, count: number): Promise<void> {
+    const refunded = await refundDistributedGuestQuota(ip, count);
+    if (!refunded) {
+      this.refund(ip, count);
+    }
   }
 }
 

@@ -34,3 +34,6 @@ next-env.d.ts
 *.pem
 .idea
 .vscode
+
+# Local blog drafts & content planning (kept out of git)
+/blog-drafts/

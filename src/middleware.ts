@@ -36,7 +36,9 @@ export function middleware(request: NextRequest) {
   canonicalUrl.hostname = PRODUCTION_HOST;
   canonicalUrl.port = '';
 
-  return NextResponse.redirect(canonicalUrl, 308);
+  // Use 301 for GET/HEAD (classic SEO permanent redirect) and 308 for other methods to preserve request method.
+  const statusCode = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+  return NextResponse.redirect(canonicalUrl, statusCode);
 }
 
 export const config = {

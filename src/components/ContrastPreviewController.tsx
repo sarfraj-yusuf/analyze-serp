@@ -11,17 +11,23 @@ import {
   CheckCircle2,
   XCircle,
   Sparkles,
-  Palette,
   ArrowLeftRight,
   ArrowRight,
   Type,
   Copy,
   Check,
+  AlertTriangle,
+  ShieldCheck,
+  Info,
 } from 'lucide-react';
 
 interface ContrastPreviewControllerProps {
   report?: ContrastReportData | null;
-  onSwitchToPicker?: () => void;
+  customFg?: string;
+  customBg?: string;
+  onFgChange?: (hex: string) => void;
+  onBgChange?: (hex: string) => void;
+  onSwitchToPicker?: (fg?: string, bg?: string) => void;
 }
 
 type TextScale = 'body' | 'button' | 'heading';
@@ -35,22 +41,41 @@ const UI_PRESETS = [
 
 export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps> = ({
   report,
+  customFg: controlledFg,
+  customBg: controlledBg,
+  onFgChange,
+  onBgChange,
   onSwitchToPicker,
 }) => {
-  const [customFg, setCustomFg] = useState<string>('#1E293B');
-  const [customBg, setCustomBg] = useState<string>('#FFFFFF');
+  const [internalFg, setInternalFg] = useState<string>('#1E293B');
+  const [internalBg, setInternalBg] = useState<string>('#FFFFFF');
   const [previewText, setPreviewText] = useState<string>('The quick brown fox jumps over the lazy dog.');
   const [textScale, setTextScale] = useState<TextScale>('body');
   const [copiedCss, setCopiedCss] = useState(false);
 
-  // Sync picker when a new URL audit report arrives
+  const customFg = controlledFg ?? internalFg;
+  const customBg = controlledBg ?? internalBg;
+
+  const setCustomFg = (hex: string) => {
+    setInternalFg(hex);
+    onFgChange?.(hex);
+  };
+
+  const setCustomBg = (hex: string) => {
+    setInternalBg(hex);
+    onBgChange?.(hex);
+  };
+
+  // Sync picker when a new uncontrolled URL audit report arrives
   useEffect(() => {
-    if (report && report.pairs.length > 0) {
-      const firstFailing = report.pairs.find((p) => !p.wcagAaNormal) || report.pairs[0];
-      setCustomFg(firstFailing.fgColor);
-      setCustomBg(firstFailing.bgColor);
+    if (report && report.pairs.length > 0 && controlledFg === undefined && controlledBg === undefined) {
+      const firstFailing =
+        report.pairs.find((p) => !(p.isLargeText ? p.wcagAaLarge : p.wcagAaNormal)) ||
+        report.pairs[0];
+      setInternalFg(firstFailing.fgColor);
+      setInternalBg(firstFailing.bgColor);
     }
-  }, [report]);
+  }, [report, controlledFg, controlledBg]);
 
   const liveRatio = calculateContrastRatio(hexToRgb(customFg), hexToRgb(customBg));
   const isAaNormal = liveRatio >= 4.5;
@@ -60,8 +85,10 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
   const suggestions = generateSuggestedColors(customFg, customBg, 4.5);
 
   const handleSwapColors = () => {
-    setCustomFg(customBg);
-    setCustomBg(customFg);
+    const nextFg = customBg;
+    const nextBg = customFg;
+    setCustomFg(nextFg);
+    setCustomBg(nextBg);
   };
 
   const applySuggestedColors = () => {
@@ -80,8 +107,10 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
     }
   };
 
-  // If a URL audit report is provided, render the clean URL Audit Results view
+  // If a URL audit report is provided, render the URL Audit Results view
   if (report) {
+    const lh = report.lighthouseAudit;
+
     return (
       <div className="space-y-6">
         {/* Audit Summary Card */}
@@ -119,75 +148,206 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                   type="button"
                   key={idx}
                   onClick={() => {
-                    setCustomBg(hex);
-                    onSwitchToPicker?.();
+                    onSwitchToPicker?.(customFg, hex);
                   }}
                   className="w-6 h-6 rounded-md border border-slate-300 dark:border-white/20 cursor-pointer hover:scale-110 transition-transform"
                   style={{ backgroundColor: hex }}
-                  title={`Test ${hex} in Color Picker`}
+                  title={`Test ${hex} as background in Color Picker`}
+                  aria-label={`Test palette color ${hex} in Color Picker`}
                 />
               ))}
             </div>
           )}
         </div>
 
-        {/* Clean Element Pair Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {report.pairs.map((pair, idx) => {
-            const passed = pair.wcagAaNormal || pair.wcagAaLarge;
-            return (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-3 shadow-xs"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">
-                    {pair.element}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0 ${
-                      passed
-                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-                        : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
-                    }`}
-                  >
-                    {pair.ratio}:1 &bull; {passed ? 'PASS AA' : 'FAIL AA'}
-                  </span>
-                </div>
-
-                <div
-                  className="px-4 py-3 rounded-xl border text-center font-semibold text-xs"
-                  style={{
-                    backgroundColor: pair.bgColor,
-                    color: pair.fgColor,
-                    borderColor: 'rgba(148, 163, 184, 0.25)',
-                  }}
-                >
-                  Sample {pair.element}
-                </div>
-
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  <span>
-                    Text <strong className="text-slate-800 dark:text-slate-200">{pair.fgColor}</strong> &middot; BG{' '}
-                    <strong className="text-slate-800 dark:text-slate-200">{pair.bgColor}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCustomFg(pair.suggestedFgColor || pair.fgColor);
-                      setCustomBg(pair.suggestedBgColor || pair.bgColor);
-                      onSwitchToPicker?.();
-                    }}
-                    className="text-emerald-700 dark:text-emerald-400 hover:underline font-sans font-semibold inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Open in Picker</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
+        {/* Optional Real Chrome Lighthouse Verification Card */}
+        {lh && (
+          <div
+            className={`p-5 rounded-2xl border space-y-3 ${
+              lh.status === 'pass'
+                ? 'bg-emerald-500/5 border-emerald-500/25'
+                : lh.status === 'fail'
+                ? 'bg-rose-500/5 border-rose-500/25'
+                : 'bg-slate-100/70 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.08]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck
+                  className={`w-4 h-4 shrink-0 ${
+                    lh.status === 'pass'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : lh.status === 'fail'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-slate-500'
+                  }`}
+                />
+                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                  Chrome Lighthouse Computed Contrast Check
+                </span>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="flex items-center gap-2">
+                {lh.score !== null && (
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                    Accessibility: {lh.score}/100
+                  </span>
+                )}
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                    lh.status === 'pass'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                      : lh.status === 'fail'
+                      ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25'
+                      : 'bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-white/10'
+                  }`}
+                >
+                  {lh.status === 'pass'
+                    ? '0 Chrome Violations'
+                    : lh.status === 'fail'
+                    ? `${lh.failingCount} Chrome Violation${lh.failingCount === 1 ? '' : 's'}`
+                    : 'Unavailable'}
+                </span>
+              </div>
+            </div>
+
+            {lh.status === 'pass' && (
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Real Chromium rendering passed the Lighthouse <code className="font-mono">color-contrast</code> audit across visible page elements.
+              </p>
+            )}
+
+            {lh.status === 'unavailable' && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {lh.errorMessage || 'Chrome Lighthouse check could not complete for this URL. Showing deterministic CSS cascade results below.'}
+              </p>
+            )}
+
+            {lh.status === 'fail' && lh.items.length > 0 && (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {lh.items.map((item, i) => (
+                  <div
+                    key={i}
+                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-rose-200/80 dark:border-rose-500/20 space-y-1 text-xs"
+                  >
+                    <div className="font-mono text-[11px] font-semibold text-rose-700 dark:text-rose-300 truncate" title={item.selector}>
+                      {item.selector}
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {item.explanation}
+                    </p>
+                    {item.snippet && (
+                      <code className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate bg-slate-100 dark:bg-black/30 px-2 py-1 rounded">
+                        {item.snippet}
+                      </code>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Clean Element Pair Cards */}
+        {report.pairs.length === 0 ? (
+          <div className="p-6 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] text-center text-xs text-slate-500 dark:text-slate-400">
+            No visible text elements (buttons, headings, paragraphs, or links) could be extracted from static HTML for this page. Enable <strong>Deep Chrome Scan</strong> to inspect client-rendered UI.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {report.pairs.map((pair, idx) => {
+              const passed = pair.isLargeText ? pair.wcagAaLarge : pair.wcagAaNormal;
+              const thresholdLabel = pair.isLargeText ? 'Large >=3.0:1' : 'Normal >=4.5:1';
+              const resolutionLabel =
+                pair.resolution === 'explicit'
+                  ? 'CSS Matched'
+                  : pair.resolution === 'inherited'
+                  ? 'Inherited'
+                  : 'Partial / Fallback';
+
+              return (
+                <div
+                  key={idx}
+                  className="p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-3 shadow-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">
+                      {pair.element}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0 ${
+                        passed
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
+                      }`}
+                    >
+                      {pair.ratio}:1 &bull; {passed ? 'PASS AA' : 'FAIL AA'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                    <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10">
+                      {thresholdLabel}
+                    </span>
+                    <span
+                      title={pair.sourceNote}
+                      className={`px-1.5 py-0.5 rounded border inline-flex items-center gap-1 ${
+                        pair.resolution === 'explicit'
+                          ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20'
+                          : pair.resolution === 'inherited'
+                          ? 'bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-white/10'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
+                      }`}
+                    >
+                      {pair.resolution === 'partial' && <AlertTriangle className="w-2.5 h-2.5" />}
+                      <span>{resolutionLabel}</span>
+                    </span>
+                  </div>
+
+                  <div
+                    className="px-4 py-3 rounded-xl border text-center font-semibold text-xs"
+                    style={{
+                      backgroundColor: pair.bgColor,
+                      color: pair.fgColor,
+                      borderColor: 'rgba(148, 163, 184, 0.25)',
+                    }}
+                  >
+                    Sample {pair.element}
+                  </div>
+
+                  {!passed && pair.suggestedFgColor && (
+                    <div className="p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 truncate">
+                        <Info className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="truncate">
+                          Suggested fix: <strong className="font-mono">{pair.suggestedFgColor}</strong> on{' '}
+                          <strong className="font-mono">{pair.suggestedBgColor}</strong>
+                        </span>
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span>
+                      Text <strong className="text-slate-800 dark:text-slate-200">{pair.fgColor}</strong> &middot; BG{' '}
+                      <strong className="text-slate-800 dark:text-slate-200">{pair.bgColor}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSwitchToPicker?.(pair.fgColor, pair.bgColor);
+                      }}
+                      className="text-emerald-700 dark:text-emerald-400 hover:underline font-sans font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Open in Picker</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }
@@ -209,7 +369,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                 <input
                   type="color"
                   aria-label="Pick text color"
-                  value={customFg}
+                  value={/^#[0-9A-Fa-f]{6}$/.test(customFg) ? customFg : '#1E293B'}
                   onChange={(e) => setCustomFg(e.target.value.toUpperCase())}
                   className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0"
                 />
@@ -246,7 +406,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                 <input
                   type="color"
                   aria-label="Pick background color"
-                  value={customBg}
+                  value={/^#[0-9A-Fa-f]{6}$/.test(customBg) ? customBg : '#FFFFFF'}
                   onChange={(e) => setCustomBg(e.target.value.toUpperCase())}
                   className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent shrink-0"
                 />

@@ -1,16 +1,16 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Free Affiliate Link & Sponsored Tag Checker',
+  title: 'Free Affiliate Link Checker & Sponsored Tag Tester',
   description:
-    'Audit outbound and cloaked affiliate links (Amazon, CJ, ShareASale, Impact), verify Google rel="sponsored" & rel="nofollow" compliance, and spot untagged links.',
+    'Check and audit outbound or cloaked affiliate links (Amazon, CJ, ShareASale, Impact). Verify Google rel="sponsored" & rel="nofollow" compliance and spot untagged links free.',
   alternates: {
     canonical: 'https://analyzeserp.com/affiliate-link-checker',
   },
   openGraph: {
-    title: 'Affiliate Link & Sponsored Tag Checker | AnalyzeSERP',
+    title: 'Free Affiliate Link Checker & Sponsored Tag Tester | AnalyzeSERP',
     description:
-      'Audit outbound and cloaked affiliate links (Amazon, CJ, ShareASale, Impact), verify Google rel="sponsored" & rel="nofollow" compliance, and spot untagged links.',
+      'Check and audit outbound or cloaked affiliate links (Amazon, CJ, ShareASale, Impact), verify Google rel="sponsored" & rel="nofollow" compliance, and spot untagged links.',
     url: 'https://analyzeserp.com/affiliate-link-checker',
     type: 'website',
     images: [
@@ -24,9 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Affiliate Link & Sponsored Tag Checker | AnalyzeSERP',
+    title: 'Free Affiliate Link Checker & Sponsored Tag Tester | AnalyzeSERP',
     description:
-      'Audit outbound and cloaked affiliate links and verify Google rel="sponsored" & rel="nofollow" compliance.',
+      'Check and audit outbound or cloaked affiliate links and verify Google rel="sponsored" & rel="nofollow" compliance.',
     images: ['/og-image.jpg'],
   },
 };
@@ -53,7 +53,7 @@ const toolSchemas = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'AnalyzeSERP Affiliate Link & Sponsored Tag Checker',
+    name: 'AnalyzeSERP Free Affiliate Link Checker & Sponsored Tag Tester',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     url: 'https://analyzeserp.com/affiliate-link-checker',

@@ -99,7 +99,10 @@ const DEFAULT_SAMPLE_REPORT: ContrastReportData = {
 export default function ColorContrastCheckerPage() {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [activeMode, setActiveMode] = useState<'picker' | 'url'>('picker');
+  const [pickerFg, setPickerFg] = useState<string>('#1E293B');
+  const [pickerBg, setPickerBg] = useState<string>('#FFFFFF');
   const [urlInput, setUrlInput] = useState('');
+  const [includeLighthouse, setIncludeLighthouse] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [report, setReport] = useState<ContrastReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,15 +158,14 @@ export default function ColorContrastCheckerPage() {
     },
   ];
 
-  const handleAudit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!urlInput.trim()) return;
+  const runContrastAudit = async (rawTarget: string, withLighthouse: boolean = includeLighthouse) => {
+    if (!rawTarget.trim()) return;
 
-    let targetUrl = urlInput.trim();
+    let targetUrl = rawTarget.trim();
     if (!/^https?:\/\//i.test(targetUrl)) {
       targetUrl = `https://${targetUrl}`;
-      setUrlInput(targetUrl);
     }
+    setUrlInput(targetUrl);
 
     setIsLoading(true);
     setError(null);
@@ -172,7 +174,7 @@ export default function ColorContrastCheckerPage() {
       const res = await fetch('/api/contrast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: targetUrl }),
+        body: JSON.stringify({ url: targetUrl, includeLighthouse: withLighthouse }),
       });
 
       if (!res.ok) {
@@ -191,6 +193,17 @@ export default function ColorContrastCheckerPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleAudit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runContrastAudit(urlInput, includeLighthouse);
+  };
+
+  const handleSwitchToPicker = (fg?: string, bg?: string) => {
+    if (fg) setPickerFg(fg);
+    if (bg) setPickerBg(bg);
+    setActiveMode('picker');
   };
 
   return (
@@ -262,7 +275,12 @@ export default function ColorContrastCheckerPage() {
 
           {activeMode === 'picker' ? (
             <div className="animate-in fade-in duration-150">
-              <ContrastPreviewController />
+              <ContrastPreviewController
+                customFg={pickerFg}
+                customBg={pickerBg}
+                onFgChange={setPickerFg}
+                onBgChange={setPickerBg}
+              />
             </div>
           ) : (
             <div className="space-y-6 animate-in fade-in duration-150">
@@ -287,7 +305,7 @@ export default function ColorContrastCheckerPage() {
                     {isLoading ? (
                       <>
                         <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Extracting...</span>
+                        <span>{includeLighthouse ? 'Scanning (Chrome)...' : 'Extracting...'}</span>
                       </>
                     ) : (
                       <>
@@ -298,12 +316,39 @@ export default function ColorContrastCheckerPage() {
                   </button>
                 </form>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
-                  <div className="flex items-center gap-1.5 font-mono">
-                    <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>Zero data logging · Transient URL scan</span>
+                {/* Deep Chrome Lighthouse Toggle + Quick Demo URLs */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={includeLighthouse}
+                      onChange={(e) => setIncludeLighthouse(e.target.checked)}
+                      className="rounded border-slate-300 dark:border-white/20 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    />
+                    <span className="font-medium text-slate-700 dark:text-slate-200">
+                      Deep Chrome Scan (Lighthouse)
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400 hidden md:inline">
+                      ~8–12s · Computed DOM check
+                    </span>
+                  </label>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-400 mr-0.5">
+                      Sample:
+                    </span>
+                    {['analyzeserp.com', 'stripe.com', 'github.com'].map((demo) => (
+                      <button
+                        key={demo}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => runContrastAudit(demo, includeLighthouse)}
+                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/60 dark:border-white/5 text-[10px] font-mono transition-all cursor-pointer disabled:opacity-50"
+                      >
+                        {demo}
+                      </button>
+                    ))}
                   </div>
-                  <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">WCAG AA: &ge;4.5:1 · WCAG AAA: &ge;7.0:1</span>
                 </div>
 
                 {error && (
@@ -317,7 +362,11 @@ export default function ColorContrastCheckerPage() {
               {report && (
                 <ContrastPreviewController
                   report={report}
-                  onSwitchToPicker={() => setActiveMode('picker')}
+                  customFg={pickerFg}
+                  customBg={pickerBg}
+                  onFgChange={setPickerFg}
+                  onBgChange={setPickerBg}
+                  onSwitchToPicker={handleSwitchToPicker}
                 />
               )}
             </div>

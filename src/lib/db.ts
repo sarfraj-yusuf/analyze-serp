@@ -1,4 +1,6 @@
 import mysql from 'mysql2/promise';
+import crypto from 'crypto';
+import { getLatestAvailableGeminiModel } from './gemini';
 
 /**
  * Hostinger MySQL Connection Pool Configuration
@@ -487,6 +489,55 @@ export async function initDatabaseTables(): Promise<void> {
       } catch (colErr) {
         console.error('[DB Migration Error] blog_media data check:', colErr);
       }
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+          bucket_key VARCHAR(191) PRIMARY KEY,
+          hits INT NOT NULL DEFAULT 0,
+          window_reset_at BIGINT NOT NULL DEFAULT 0,
+          cooldown_until BIGINT NOT NULL DEFAULT 0,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS url_audit_cache (
+          url_hash VARCHAR(64) PRIMARY KEY,
+          normalized_url VARCHAR(768) NOT NULL,
+          audit_json LONGTEXT NOT NULL,
+          body_text LONGTEXT NULL,
+          expires_at BIGINT NOT NULL,
+          INDEX idx_url_cache_expires (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS crawl_jobs (
+          id VARCHAR(64) PRIMARY KEY,
+          user_email VARCHAR(255) NULL,
+          seed_url VARCHAR(768) NOT NULL,
+          status VARCHAR(20) NOT NULL DEFAULT 'completed',
+          pages_crawled INT NOT NULL DEFAULT 0,
+          orphans_count INT NOT NULL DEFAULT 0,
+          broken_count INT NOT NULL DEFAULT 0,
+          duplicates_count INT NOT NULL DEFAULT 0,
+          summary_json LONGTEXT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_crawl_user (user_email),
+          INDEX idx_crawl_created (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS user_gsc_tokens (
+          user_email VARCHAR(255) PRIMARY KEY,
+          encrypted_refresh_token TEXT NOT NULL,
+          encrypted_access_token TEXT NULL,
+          expires_at BIGINT NOT NULL DEFAULT 0,
+          scope TEXT NULL,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
     } finally {
       connection.release();
     }
@@ -1352,14 +1403,15 @@ export async function getUserAudits(
 ): Promise<DbUserAudit[]> {
   const db = getPool();
 
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(Number(limit) || 50)));
   if (db) {
     try {
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
         const [rows] = await connection.execute(
-          `SELECT * FROM user_audit_history WHERE user_email = ? ORDER BY created_at DESC LIMIT ?`,
-          [email, String(limit)]
+          `SELECT * FROM user_audit_history WHERE user_email = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+          [email]
         );
         return rows as DbUserAudit[];
       } finally {
@@ -1372,7 +1424,7 @@ export async function getUserAudits(
 
   return memoryAuditHistory
     .filter((a) => a.user_email.toLowerCase() === email.toLowerCase())
-    .slice(0, limit);
+    .slice(0, safeLimit);
 }
 
 /**
@@ -1466,14 +1518,15 @@ export async function getUserAiActivities(
 ): Promise<DbUserAiActivity[]> {
   const db = getPool();
 
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(Number(limit) || 50)));
   if (db) {
     try {
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
         const [rows] = await connection.execute(
-          `SELECT * FROM user_ai_history WHERE user_email = ? ORDER BY created_at DESC LIMIT ?`,
-          [email, String(limit)]
+          `SELECT * FROM user_ai_history WHERE user_email = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+          [email]
         );
         return rows as DbUserAiActivity[];
       } finally {
@@ -1486,7 +1539,7 @@ export async function getUserAiActivities(
 
   return memoryAiHistory
     .filter((a) => a.user_email.toLowerCase() === email.toLowerCase())
-    .slice(0, limit);
+    .slice(0, safeLimit);
 }
 
 /**
@@ -1574,6 +1627,7 @@ export async function getUserAuditSnapshots(
 ): Promise<DbUserAuditSnapshot[]> {
   const db = getPool();
 
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(Number(limit) || 20)));
   if (db) {
     try {
       await initDatabaseTables();
@@ -1581,14 +1635,14 @@ export async function getUserAuditSnapshots(
       try {
         if (url) {
           const [rows] = await connection.execute(
-            `SELECT * FROM user_audit_snapshots WHERE user_email = ? AND url = ? ORDER BY created_at DESC LIMIT ?`,
-            [email, url, String(limit)]
+            `SELECT * FROM user_audit_snapshots WHERE user_email = ? AND url = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+            [email, url]
           );
           return rows as DbUserAuditSnapshot[];
         } else {
           const [rows] = await connection.execute(
-            `SELECT * FROM user_audit_snapshots WHERE user_email = ? ORDER BY created_at DESC LIMIT ?`,
-            [email, String(limit)]
+            `SELECT * FROM user_audit_snapshots WHERE user_email = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+            [email]
           );
           return rows as DbUserAuditSnapshot[];
         }
@@ -2141,6 +2195,7 @@ export async function logSecurityIncident(incident: {
 }
 
 export async function getSecurityIncidents(limit: number = 50): Promise<DbSecurityIncident[]> {
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(Number(limit) || 50)));
   const db = getPool();
   if (db) {
     try {
@@ -2148,8 +2203,7 @@ export async function getSecurityIncidents(limit: number = 50): Promise<DbSecuri
       const connection = await db.getConnection();
       try {
         const [rows] = (await connection.execute(
-          `SELECT * FROM security_incident_logs ORDER BY created_at DESC LIMIT ?`,
-          [String(limit)]
+          `SELECT * FROM security_incident_logs ORDER BY created_at DESC LIMIT ${safeLimit}`
         )) as any;
         return rows as DbSecurityIncident[];
       } finally {
@@ -2160,7 +2214,7 @@ export async function getSecurityIncidents(limit: number = 50): Promise<DbSecuri
     }
   }
 
-  return memoryIncidentLogs.slice(0, limit);
+  return memoryIncidentLogs.slice(0, safeLimit);
 }
 
 // In-memory 45s health cache to avoid spamming external Google APIs on repeated admin tab clicks
@@ -2173,7 +2227,8 @@ let cachedLiveHealth: {
 async function checkLiveGeminiHealth(apiKey: string): Promise<{ live: boolean; pingMs: number }> {
   try {
     const start = Date.now();
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite?key=${apiKey}`, {
+    const modelId = await getLatestAvailableGeminiModel(apiKey);
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}?key=${apiKey}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(3000),
@@ -2356,12 +2411,13 @@ const DEFAULT_SITE_CONFIG: SiteConfigurations = {
   },
 };
 
-// In-memory cache for O(1) sync access without DB query latency
+// Short 60s TTL cache so config updates sync cleanly across multi-worker instances
+const SITE_CONFIG_CACHE_TTL_MS = 60 * 1000;
 let cachedSiteConfig: SiteConfigurations = { ...DEFAULT_SITE_CONFIG };
-let isSiteConfigLoaded = false;
+let siteConfigFetchedAt = 0;
 
 export async function getSiteConfigurations(): Promise<SiteConfigurations> {
-  if (isSiteConfigLoaded) {
+  if (siteConfigFetchedAt > 0 && Date.now() - siteConfigFetchedAt < SITE_CONFIG_CACHE_TTL_MS) {
     return cachedSiteConfig;
   }
 
@@ -2375,13 +2431,13 @@ export async function getSiteConfigurations(): Promise<SiteConfigurations> {
           `SELECT config_key, config_value FROM site_configurations`
         )) as any;
 
-        if (rows && rows.length > 0) {
-          const loadedConfig: SiteConfigurations = {
-            maintenance: { ...DEFAULT_SITE_CONFIG.maintenance },
-            announcement: { ...DEFAULT_SITE_CONFIG.announcement },
-            credits: { ...DEFAULT_SITE_CONFIG.credits },
-          };
+        const loadedConfig: SiteConfigurations = {
+          maintenance: { ...DEFAULT_SITE_CONFIG.maintenance },
+          announcement: { ...DEFAULT_SITE_CONFIG.announcement },
+          credits: { ...DEFAULT_SITE_CONFIG.credits },
+        };
 
+        if (rows && rows.length > 0) {
           rows.forEach((row: any) => {
             try {
               if (row.config_key === 'maintenance') {
@@ -2395,19 +2451,20 @@ export async function getSiteConfigurations(): Promise<SiteConfigurations> {
               console.error(`[DB Error] Failed to parse site_configurations key ${row.config_key}:`, err);
             }
           });
-          cachedSiteConfig = loadedConfig;
-          isSiteConfigLoaded = true;
-          return cachedSiteConfig;
         }
+
+        cachedSiteConfig = loadedConfig;
+        siteConfigFetchedAt = Date.now();
+        return cachedSiteConfig;
       } finally {
         connection.release();
       }
     } catch (err) {
       console.error('[DB Error] Failed to load site_configurations:', err);
+      // Keep siteConfigFetchedAt unchanged on error so next request retries recovery
     }
   }
 
-  isSiteConfigLoaded = true;
   return cachedSiteConfig;
 }
 
@@ -2424,6 +2481,7 @@ export async function updateSiteConfigurations(
   };
 
   cachedSiteConfig = newConfig;
+  siteConfigFetchedAt = Date.now();
 
   const db = getPool();
   if (db) {
@@ -3169,6 +3227,425 @@ export async function deleteDbBlogMedia(id: number): Promise<DbBlogMedia | null>
     memoryBlogMedia.splice(idx, 1);
   }
   return existing;
+}
+
+// ==============================================================================
+// DISTRIBUTED STATE HELPERS (MySQL-backed Rate Limits, Persistent Cache, Crawls & GSC)
+// ==============================================================================
+
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+export async function consumeDistributedRateLimitBucket(
+  bucketKey: string,
+  maxRequests: number,
+  windowMs: number,
+  cost: number = 1
+): Promise<{ success: boolean; limit: number; remaining: number; resetMs: number } | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    const now = Date.now();
+    try {
+      await connection.beginTransaction();
+      const [rows] = (await connection.execute(
+        `SELECT hits, window_reset_at FROM rate_limit_buckets WHERE bucket_key = ? FOR UPDATE`,
+        [bucketKey.slice(0, 190)]
+      )) as any;
+
+      let hits = 0;
+      let windowResetAt = now + windowMs;
+
+      if (rows && rows.length > 0) {
+        const rowReset = Number(rows[0].window_reset_at) || 0;
+        if (rowReset > now) {
+          hits = Number(rows[0].hits) || 0;
+          windowResetAt = rowReset;
+        }
+      }
+
+      if (hits + cost > maxRequests) {
+        await connection.commit();
+        return {
+          success: false,
+          limit: maxRequests,
+          remaining: Math.max(0, maxRequests - hits),
+          resetMs: Math.max(1000, windowResetAt - now),
+        };
+      }
+
+      const newHits = hits + cost;
+      await connection.execute(
+        `INSERT INTO rate_limit_buckets (bucket_key, hits, window_reset_at, cooldown_until)
+         VALUES (?, ?, ?, 0)
+         ON DUPLICATE KEY UPDATE hits = VALUES(hits), window_reset_at = VALUES(window_reset_at)`,
+        [bucketKey.slice(0, 190), newHits, windowResetAt]
+      );
+      await connection.commit();
+
+      return {
+        success: true,
+        limit: maxRequests,
+        remaining: Math.max(0, maxRequests - newHits),
+        resetMs: Math.max(1000, windowResetAt - now),
+      };
+    } catch (txErr) {
+      await connection.rollback().catch(() => {});
+      throw txErr;
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB Distributed Rate Limit Fallback]:', err);
+    return null;
+  }
+}
+
+export async function reserveDistributedGuestQuota(
+  ip: string,
+  count: number,
+  maxBatchAudits: number,
+  cooldownDurationMs: number
+): Promise<{
+  allowed: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+  cooldownSeconds: number;
+} | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  const bucketKey = `guest_quota:${ip.slice(0, 170)}`;
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    const now = Date.now();
+    try {
+      await connection.beginTransaction();
+      const [rows] = (await connection.execute(
+        `SELECT hits, window_reset_at, cooldown_until FROM rate_limit_buckets WHERE bucket_key = ? FOR UPDATE`,
+        [bucketKey]
+      )) as any;
+
+      let usedCount = 0;
+      let cooldownUntil = 0;
+
+      if (rows && rows.length > 0) {
+        usedCount = Number(rows[0].hits) || 0;
+        cooldownUntil = Number(rows[0].cooldown_until) || 0;
+        if (cooldownUntil > 0 && now >= cooldownUntil) {
+          usedCount = 0;
+          cooldownUntil = 0;
+        }
+      }
+
+      if (cooldownUntil > 0 && now < cooldownUntil) {
+        await connection.commit();
+        return {
+          allowed: false,
+          used: usedCount,
+          limit: maxBatchAudits,
+          remaining: 0,
+          cooldownSeconds: Math.ceil((cooldownUntil - now) / 1000),
+        };
+      }
+
+      if (count <= 0) {
+        await connection.commit();
+        return {
+          allowed: true,
+          used: usedCount,
+          limit: maxBatchAudits,
+          remaining: Math.max(0, maxBatchAudits - usedCount),
+          cooldownSeconds: 0,
+        };
+      }
+
+      if (usedCount + count > maxBatchAudits) {
+        await connection.commit();
+        return {
+          allowed: false,
+          used: usedCount,
+          limit: maxBatchAudits,
+          remaining: Math.max(0, maxBatchAudits - usedCount),
+          cooldownSeconds: 0,
+        };
+      }
+
+      const nextUsed = usedCount + count;
+      const nextCooldown = nextUsed >= maxBatchAudits ? now + cooldownDurationMs : 0;
+
+      await connection.execute(
+        `INSERT INTO rate_limit_buckets (bucket_key, hits, window_reset_at, cooldown_until)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE hits = VALUES(hits), window_reset_at = VALUES(window_reset_at), cooldown_until = VALUES(cooldown_until)`,
+        [bucketKey, nextUsed, now, nextCooldown]
+      );
+      await connection.commit();
+
+      return {
+        allowed: true,
+        used: nextUsed,
+        limit: maxBatchAudits,
+        remaining: Math.max(0, maxBatchAudits - nextUsed),
+        cooldownSeconds: nextCooldown > 0 ? Math.ceil(cooldownDurationMs / 1000) : 0,
+      };
+    } catch (txErr) {
+      await connection.rollback().catch(() => {});
+      throw txErr;
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB Distributed Guest Quota Fallback]:', err);
+    return null;
+  }
+}
+
+export async function refundDistributedGuestQuota(ip: string, count: number): Promise<boolean> {
+  if (count <= 0) return true;
+  const db = getPool();
+  if (!db) return false;
+
+  const bucketKey = `guest_quota:${ip.slice(0, 170)}`;
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [rows] = (await connection.execute(
+        `SELECT hits FROM rate_limit_buckets WHERE bucket_key = ? FOR UPDATE`,
+        [bucketKey]
+      )) as any;
+      if (rows && rows.length > 0) {
+        const nextUsed = Math.max(0, (Number(rows[0].hits) || 0) - count);
+        await connection.execute(
+          `UPDATE rate_limit_buckets SET hits = ?, cooldown_until = 0, window_reset_at = ? WHERE bucket_key = ?`,
+          [nextUsed, Date.now(), bucketKey]
+        );
+      }
+      await connection.commit();
+      return true;
+    } catch (txErr) {
+      await connection.rollback().catch(() => {});
+      throw txErr;
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return false;
+  }
+}
+
+export async function getPersistentCachedUrlAudit(
+  normalizedUrl: string
+): Promise<{ audit: any; bodyText: string | null } | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  const urlHash = sha256Hex(normalizedUrl);
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [rows] = (await connection.execute(
+        `SELECT audit_json, body_text, expires_at FROM url_audit_cache WHERE url_hash = ? LIMIT 1`,
+        [urlHash]
+      )) as any;
+      if (!rows || rows.length === 0) return null;
+      const row = rows[0];
+      if (Number(row.expires_at) < Date.now()) {
+        await connection.execute(`DELETE FROM url_audit_cache WHERE url_hash = ?`, [urlHash]).catch(() => {});
+        return null;
+      }
+      return {
+        audit: JSON.parse(row.audit_json),
+        bodyText: row.body_text || null,
+      };
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return null;
+  }
+}
+
+export async function setPersistentCachedUrlAudit(
+  normalizedUrl: string,
+  audit: unknown,
+  bodyText: string,
+  ttlMs: number = 6 * 60 * 60 * 1000
+): Promise<void> {
+  const db = getPool();
+  if (!db) return;
+
+  const urlHash = sha256Hex(normalizedUrl);
+  const expiresAt = Date.now() + ttlMs;
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.execute(
+        `INSERT INTO url_audit_cache (url_hash, normalized_url, audit_json, body_text, expires_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           audit_json = VALUES(audit_json),
+           body_text = VALUES(body_text),
+           expires_at = VALUES(expires_at)`,
+        [
+          urlHash,
+          normalizedUrl.slice(0, 760),
+          JSON.stringify(audit),
+          (bodyText || '').slice(0, 120000),
+          expiresAt,
+        ]
+      );
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB URL Audit Cache Error]:', err);
+  }
+}
+
+export async function saveCrawlJobRecord(job: {
+  id: string;
+  user_email?: string | null;
+  seed_url: string;
+  status: string;
+  pages_crawled: number;
+  orphans_count: number;
+  broken_count: number;
+  duplicates_count: number;
+  summary_json: string;
+}): Promise<boolean> {
+  const db = getPool();
+  if (!db) return false;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.execute(
+        `INSERT INTO crawl_jobs (id, user_email, seed_url, status, pages_crawled, orphans_count, broken_count, duplicates_count, summary_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          job.id.slice(0, 64),
+          job.user_email ?? null,
+          job.seed_url.slice(0, 760),
+          job.status.slice(0, 20),
+          job.pages_crawled,
+          job.orphans_count,
+          job.broken_count,
+          job.duplicates_count,
+          job.summary_json,
+        ]
+      );
+      return true;
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB Error] Failed to save crawl job:', err);
+    return false;
+  }
+}
+
+export async function saveUserGscToken(data: {
+  user_email: string;
+  encrypted_refresh_token: string;
+  encrypted_access_token?: string | null;
+  expires_at: number;
+  scope?: string | null;
+}): Promise<boolean> {
+  const db = getPool();
+  if (!db) return false;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.execute(
+        `INSERT INTO user_gsc_tokens (user_email, encrypted_refresh_token, encrypted_access_token, expires_at, scope)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           encrypted_refresh_token = VALUES(encrypted_refresh_token),
+           encrypted_access_token = VALUES(encrypted_access_token),
+           expires_at = VALUES(expires_at),
+           scope = VALUES(scope)`,
+        [
+          data.user_email,
+          data.encrypted_refresh_token,
+          data.encrypted_access_token ?? null,
+          data.expires_at,
+          data.scope ?? null,
+        ]
+      );
+      return true;
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB Error] Failed to save GSC tokens:', err);
+    return false;
+  }
+}
+
+export async function getUserGscToken(email: string): Promise<{
+  user_email: string;
+  encrypted_refresh_token: string;
+  encrypted_access_token: string | null;
+  expires_at: number;
+  scope: string | null;
+} | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [rows] = (await connection.execute(
+        `SELECT user_email, encrypted_refresh_token, encrypted_access_token, expires_at, scope FROM user_gsc_tokens WHERE user_email = ? LIMIT 1`,
+        [email]
+      )) as any;
+      if (!rows || rows.length === 0) return null;
+      return {
+        user_email: rows[0].user_email,
+        encrypted_refresh_token: rows[0].encrypted_refresh_token,
+        encrypted_access_token: rows[0].encrypted_access_token,
+        expires_at: Number(rows[0].expires_at) || 0,
+        scope: rows[0].scope || null,
+      };
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteUserGscToken(email: string): Promise<boolean> {
+  const db = getPool();
+  if (!db) return false;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      await connection.execute(`DELETE FROM user_gsc_tokens WHERE user_email = ?`, [email]);
+      return true;
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return false;
+  }
 }
 
 

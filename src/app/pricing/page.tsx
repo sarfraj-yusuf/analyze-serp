@@ -125,7 +125,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
     features: [
       { name: 'Daily Audit Capacity', starter: '5 URLs / day', proBeta: 'Unlimited (in Beta)', agency: 'Unlimited Priority', highlight: true },
       { name: 'Team Member Seats', starter: '1 Seat', proBeta: '1 Seat', agency: '10 Seats' },
-      { name: 'Client-Side Privacy (Zero URL Tracking)', starter: true, proBeta: true, agency: true },
+      { name: 'Privacy Commitment (No Ad Trackers or Resale)', starter: true, proBeta: true, agency: true },
       { name: 'Support Tier', starter: 'Community Docs', proBeta: 'Priority Beta Channel', agency: 'Dedicated Account Lead' },
     ],
   },
@@ -305,7 +305,7 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Complete Client-Side Privacy (Zero URL Tracking)</span>
+                  <span>No Third-Party Ad Trackers or Data Resale</span>
                 </li>
               </ul>
             </div>

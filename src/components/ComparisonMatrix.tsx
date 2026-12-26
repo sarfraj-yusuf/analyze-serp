@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
 import { SinglePageAudit } from '@/types/seo';
 import { DetailedMatrixTabViewer } from '@/components/DetailedMatrixTabViewer';
+import { evaluateTargetKeywordOnPage } from '@/lib/target-keyword-analyzer';
 import {
   Trophy,
   FileText,
@@ -30,36 +31,22 @@ import {
 interface ComparisonMatrixProps {
   results: SinglePageAudit[];
   targetUrl?: string;
+  targetKeyword?: string;
 }
 
 type MetricCategoryFilter = 'all' | 'technical' | 'content' | 'headings' | 'links';
 
-export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, targetUrl }) => {
-  if (!results || results.length < 2) return null;
-
-  const validResults = results.filter((r) => r.status === 'success');
-  if (validResults.length < 2) return null;
+export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, targetUrl, targetKeyword }) => {
+  const validResults = useMemo(
+    () => (results || []).filter((r) => r.status === 'success'),
+    [results]
+  );
 
   const [sortMetric, setSortMetric] = useState<'none' | 'score' | 'wordCount' | 'ttfb'>('none');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [showAnalytics, setShowAnalytics] = useState<boolean>(true);
   const [activeCategory, setActiveCategory] = useState<MetricCategoryFilter>('all');
 
-  const handleSort = (metric: 'score' | 'wordCount' | 'ttfb') => {
-    if (sortMetric === metric) {
-      if (sortOrder === 'desc') {
-        setSortOrder('asc');
-      } else {
-        setSortMetric('none');
-        setSortOrder('desc');
-      }
-    } else {
-      setSortMetric(metric);
-      setSortOrder('desc');
-    }
-  };
-
-  // Identify target audit vs competitors
   const effectiveTargetUrl = targetUrl || validResults[0]?.url || '';
   const targetAudit = validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
 
@@ -90,6 +77,22 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
 
     return target ? [target, ...sortedCompetitors] : sortedCompetitors;
   }, [validResults, effectiveTargetUrl, sortMetric, sortOrder]);
+
+  if (!results || results.length < 2 || validResults.length < 2) return null;
+
+  const handleSort = (metric: 'score' | 'wordCount' | 'ttfb') => {
+    if (sortMetric === metric) {
+      if (sortOrder === 'desc') {
+        setSortOrder('asc');
+      } else {
+        setSortMetric('none');
+        setSortOrder('desc');
+      }
+    } else {
+      setSortMetric(metric);
+      setSortOrder('desc');
+    }
+  };
 
   // Compute key benchmarks
   const maxWordCount = Math.max(...validResults.map((r) => r.wordCount));
@@ -507,6 +510,85 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
           </thead>
 
           <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 text-slate-800 dark:text-slate-200">
+            {/* ======================================================== */}
+            {/* TARGET KEYWORD ALIGNMENT (WHEN TARGET KEYWORD PROVIDED)  */}
+            {/* ======================================================== */}
+            {targetKeyword && targetKeyword.trim() && (activeCategory === 'all' || activeCategory === 'content') && (
+              <>
+                <tr className="bg-emerald-50/50 dark:bg-emerald-950/20">
+                  <td
+                    colSpan={sortedResults.length + 1}
+                    className="py-1.5 px-4 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 border-y border-emerald-200/70 dark:border-emerald-800/40"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Target className="size-3 text-emerald-600 dark:text-emerald-400" />
+                      <span>Target Keyword Signals (&ldquo;{targetKeyword.trim()}&rdquo;)</span>
+                    </span>
+                  </td>
+                </tr>
+
+                <tr className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+                  <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-100 sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-white/10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                    <div className="flex items-center gap-1.5">
+                      <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>Keyword Alignment</span>
+                      <SEOExplanationTooltip text="Evaluates whether the target keyword appears in Title Tag, H1, Meta Description, first 100 words, and body copy." />
+                    </div>
+                  </td>
+                  {sortedResults.map((r, idx) => {
+                    const kwEval = evaluateTargetKeywordOnPage(r, targetKeyword.trim());
+                    const isTarget = r.url === effectiveTargetUrl;
+                    return (
+                      <td
+                        key={idx}
+                        className={`py-3 px-4 border-r border-slate-200/60 dark:border-white/5 ${
+                          isTarget ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : ''
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2 font-mono">
+                            <span
+                              className={`px-2 py-0.5 rounded text-xs font-bold ${
+                                kwEval.keywordScore >= 75
+                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                                  : kwEval.keywordScore >= 45
+                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+                                  : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                              }`}
+                            >
+                              {kwEval.keywordScore} / 100
+                            </span>
+                            <span className="text-[11px] text-slate-600 dark:text-slate-300">
+                              {kwEval.bodyCount}x ({kwEval.bodyDensity}%)
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1 text-[10px] font-medium">
+                            {[
+                              { label: 'Title', ok: kwEval.inTitle },
+                              { label: 'H1', ok: kwEval.inH1 },
+                              { label: 'Intro', ok: kwEval.inOpeningText },
+                              { label: 'Desc', ok: kwEval.inMetaDescription },
+                            ].map((sig) => (
+                              <span
+                                key={sig.label}
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
+                                  sig.ok
+                                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                }`}
+                              >
+                                {sig.ok ? '✓' : '✗'} {sig.label}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              </>
+            )}
+
             {/* ======================================================== */}
             {/* CATEGORY A: TECHNICAL HEALTH & SPEED                     */}
             {/* ======================================================== */}

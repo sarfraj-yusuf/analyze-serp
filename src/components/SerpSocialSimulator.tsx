@@ -47,10 +47,11 @@ function renderHighlightedText(text: string, keyword: string): React.ReactNode {
   const trimmed = keyword.trim();
   if (!trimmed || !text) return text;
   const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const regex = new RegExp(`(${escaped})`, 'gi');
-  const parts = text.split(regex);
+  const splitRegex = new RegExp(`(${escaped})`, 'gi');
+  const lowerTrimmed = trimmed.toLowerCase();
+  const parts = text.split(splitRegex);
   return parts.map((part, idx) =>
-    regex.test(part) ? (
+    part.toLowerCase() === lowerTrimmed ? (
       <strong key={idx} className="font-semibold text-slate-900 dark:text-slate-100">
         {part}
       </strong>
@@ -599,6 +600,7 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
         currentTitle={title}
         currentDescription={description}
         pageUrl={url}
+        targetKeyword={highlightKeyword.trim() || undefined}
         onApplyTitle={(newT) => setTitle(newT)}
         onApplyDescription={(newD) => setDescription(newD)}
       />

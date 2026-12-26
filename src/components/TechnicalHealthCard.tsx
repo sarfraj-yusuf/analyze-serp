@@ -1,12 +1,14 @@
 'use client';
 
 import { TechnicalAudit, RobotsValidationResult } from '@/types/seo';
-import { Zap, Clock, FileCode, Layers, ShieldCheck, AlertTriangle, Check, Cpu, Code2, Lock, FileText, ExternalLink, CheckCircle2, XCircle, Info } from 'lucide-react';
+import type { SitemapAuditResult } from '@/lib/sitemap-validator';
+import { Zap, Clock, FileCode, Layers, ShieldCheck, AlertTriangle, Check, Cpu, Code2, Lock, FileText, ExternalLink, CheckCircle2, XCircle, Info, Map } from 'lucide-react';
 import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
 
 interface TechnicalHealthCardProps {
   technicalAudit: TechnicalAudit;
   robotsValidation?: RobotsValidationResult;
+  sitemapAudit?: SitemapAuditResult | null;
   canonicalUrl?: string;
   robotsDirective?: string;
   hasJsonLdSchema?: boolean;
@@ -15,6 +17,7 @@ interface TechnicalHealthCardProps {
 export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
   technicalAudit,
   robotsValidation,
+  sitemapAudit,
   canonicalUrl,
   robotsDirective,
   hasJsonLdSchema,
@@ -34,10 +37,18 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
     hasViewportMeta,
     hasHttps,
     hasCharsetMeta,
+    httpStatusCode,
+    xRobotsTag,
+    contentEncoding,
+    hasHsts,
+    hreflangTags = [],
     technicalScore,
     technicalGrade,
     warnings,
   } = technicalAudit;
+
+  const isXRobotsBlocked = Boolean(xRobotsTag && /\b(?:noindex|none)\b/i.test(xRobotsTag));
+  const isMetaBlocked = Boolean(robotsDirective && /\b(?:noindex|none)\b/i.test(robotsDirective));
 
   // Grade color
   const gradeColor =
@@ -260,8 +271,8 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
 
           <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
             <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
-              <span>Meta Robots &amp; Schema</span>
-              {robotsDirective?.toLowerCase().includes('noindex') ? (
+              <span>Meta &amp; Header Robots</span>
+              {isMetaBlocked || isXRobotsBlocked ? (
                 <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold">
                   noindex
                 </span>
@@ -272,20 +283,23 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               )}
             </div>
             <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
-              Directive: <span className="font-mono">{robotsDirective || 'index, follow (default)'}</span>
+              Meta: <span className="font-mono">{robotsDirective || 'index, follow (default)'}</span>
+              {xRobotsTag ? ` · Header: ${xRobotsTag}` : ''}
               {hasJsonLdSchema !== undefined && ` · JSON-LD: ${hasJsonLdSchema ? 'Present' : 'None'}`}
             </p>
           </div>
 
           <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
             <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
-              <span>External &amp; Style Assets</span>
+              <span>Assets, Encoding &amp; Hreflang</span>
               <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400 font-bold">
                 {externalScriptCount} JS / {externalStyleCount} CSS
               </span>
             </div>
             <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
-              Inline CSS: {inlineStyleSizeKb} kB ({inlineStyleCount} blocks)
+              Compression: <span className="font-mono">{contentEncoding || 'None/Unknown'}</span>
+              {hasHsts !== undefined ? ` · HSTS: ${hasHsts ? 'On' : 'Off'}` : ''}
+              {hreflangTags.length > 0 ? ` · Hreflang: ${hreflangTags.length}` : ''}
             </p>
           </div>
         </div>
@@ -353,6 +367,64 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* XML Sitemap Validation Summary */}
+      {sitemapAudit && (
+        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-white/10 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+              <Map className="w-4 h-4 text-emerald-500" />
+              <span>XML Sitemap Validator</span>
+            </div>
+            {sitemapAudit.found && (
+              <a
+                href={sitemapAudit.sitemapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-mono truncate max-w-[220px]"
+              >
+                <span className="truncate">{sitemapAudit.sitemapUrl}</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+            )}
+          </div>
+
+          {sitemapAudit.found ? (
+            <div className="space-y-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold">
+                  {sitemapAudit.isIndex ? `Sitemap Index (${sitemapAudit.childSitemapsCount} child)` : 'URL Sitemap'}
+                </span>
+                <span className="text-slate-700 dark:text-slate-300">
+                  <strong>{sitemapAudit.urlCount.toLocaleString()}</strong> URLs discovered
+                </span>
+                <span>&bull;</span>
+                <span className="text-slate-600 dark:text-slate-400">
+                  Sampled {sitemapAudit.sampleUrlsChecked}:{' '}
+                  {sitemapAudit.brokenSampleUrls.length === 0 ? (
+                    <strong className="text-emerald-600 dark:text-emerald-400">All 200/OK</strong>
+                  ) : (
+                    <strong className="text-rose-600 dark:text-rose-400">
+                      {sitemapAudit.brokenSampleUrls.length} Broken
+                    </strong>
+                  )}
+                </span>
+              </div>
+              {sitemapAudit.issues.length > 0 && (
+                <ul className="space-y-1 pl-4 list-disc text-[11px] text-amber-700 dark:text-amber-300">
+                  {sitemapAudit.issues.map((iss, i) => (
+                    <li key={i}>{iss}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+              {sitemapAudit.issues[0] || 'No reachable XML sitemap detected.'}
+            </p>
+          )}
         </div>
       )}
 

@@ -108,7 +108,7 @@ const toolSchema = [
         name: 'How does internal link density affect organic rankings?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'A healthy internal link density is typically 3 to 8 internal links per 1,000 words. Too few links leaves pages orphaned and starves them of PageRank, while too many links (> 25 per 1,000 words) dilutes the link equity passed to each target page.',
+          text: 'A healthy internal link density is typically 3 to 8 internal links per 1,000 words. Too few internal links can starve key pages of discovery and internal PageRank flow, while too many links (> 25 per 1,000 words) dilutes the link equity passed to each target page. (This analyzer scans links on a single page URL.)',
         },
       },
     ],

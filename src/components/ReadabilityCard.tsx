@@ -28,12 +28,17 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
   sampleText = '',
   onApplyText,
 }) => {
+  const defaultExcerpt =
+    sampleText.trim() ||
+    (readability.hardSentences || []).slice(0, 3).map((s) => s.text).join(' ') ||
+    '';
+
   const [isSimplifyModalOpen, setIsSimplifyModalOpen] = useState(false);
-  const [customText, setCustomText] = useState(sampleText);
+  const [customText, setCustomText] = useState(defaultExcerpt);
 
   useEffect(() => {
-    setCustomText(sampleText);
-  }, [sampleText]);
+    setCustomText(defaultExcerpt);
+  }, [defaultExcerpt]);
 
   const {
     fleschReadingEase,
@@ -204,15 +209,28 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
                     }`}
                   >
                     <p className="line-clamp-3">{item.text}</p>
-                    <span
-                      className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold shrink-0 self-start ${
-                        item.level === 'very-hard'
-                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      }`}
-                    >
-                      {item.wordCount} words
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0 self-start">
+                      <span
+                        className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold ${
+                          item.level === 'very-hard'
+                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        {item.wordCount} words
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomText(item.text);
+                          setIsSimplifyModalOpen(true);
+                        }}
+                        className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="size-2.5" />
+                        <span>Simplify</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

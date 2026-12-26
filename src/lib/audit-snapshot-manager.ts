@@ -174,7 +174,7 @@ export function autoCaptureSnapshot(
     url: audit.url,
     label,
     timestamp: now,
-    score: calculateAuditScore(audit),
+    score: calculateAuditScore(audit, targetKeyword),
     targetKeyword,
     audit,
   };

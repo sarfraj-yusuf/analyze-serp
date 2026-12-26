@@ -142,10 +142,20 @@ export function analyzePage(scrapedData: ScrapedRawDOM): SinglePageAudit {
   const readability = calculateReadability(cleanBodyText);
 
   // Compute Performance & Technical Health Audit
-  const technicalAudit = analyzeTechnicalHealth(html, fetchTimeMs, ttfbMs, finalUrl || url, cheerioDom);
+  const technicalAudit = analyzeTechnicalHealth(
+    html,
+    fetchTimeMs,
+    ttfbMs,
+    finalUrl || url,
+    cheerioDom,
+    scrapedData.responseHeaders
+  );
 
   // Compute Search Intent & Topical Entity Analysis
   const searchIntent = analyzeSearchIntentAndEntities(meta.title, headings, keywords);
+
+  // Preserve compact opening copy (~first 110 words) for intro keyword prominence checks
+  const openingText = cleanBodyText.trim().split(/\s+/).slice(0, 110).join(' ').slice(0, 750);
 
   return {
     url,
@@ -154,6 +164,7 @@ export function analyzePage(scrapedData: ScrapedRawDOM): SinglePageAudit {
     wordCount,
     characterCount,
     readingTimeMinutes,
+    openingText,
     meta,
     headings,
     imageAudit,

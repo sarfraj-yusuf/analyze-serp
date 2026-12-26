@@ -42,6 +42,7 @@ import {
   InternalTargetHub,
   LinkTopologyAnalysisResult,
 } from '@/lib/link-topology-engine';
+import type { BoundedSiteCrawlReport } from '@/lib/site-crawler';
 
 const SAMPLE_INITIAL_URL = 'https://example.com/blog/technical-seo-guide';
 
@@ -77,7 +78,7 @@ const FAQS = [
   },
   {
     q: 'How does internal link density affect organic rankings?',
-    a: 'A healthy internal link density is typically 3 to 8 internal links per 1,000 words. Too few links leaves pages orphaned and starves them of PageRank, while too many links (> 25 per 1,000 words) dilutes the link equity passed to each target page.',
+    a: 'A healthy internal link density is typically 3 to 8 internal links per 1,000 words. Too few internal links can starve key pages of discovery and internal PageRank flow, while too many links (> 25 per 1,000 words) dilutes the link equity passed to each target page. (Note: this tool inspects all links present on a single scanned page rather than running a full-site crawler.)',
   },
 ];
 
@@ -91,7 +92,10 @@ export default function InternalLinkMapperPage() {
   const [isLiveScan, setIsLiveScan] = useState(false);
 
   const [keyword, setKeyword] = useState('technical seo audit');
-  const [activeMainTab, setActiveMainTab] = useState<'hubs' | 'all-links'>('hubs');
+  const [activeMainTab, setActiveMainTab] = useState<'hubs' | 'all-links' | 'crawl'>('hubs');
+  const [crawlReport, setCrawlReport] = useState<BoundedSiteCrawlReport | null>(null);
+  const [isCrawling, setIsCrawling] = useState(false);
+  const [crawlError, setCrawlError] = useState<string | null>(null);
   const [anchorFilter, setAnchorFilter] = useState<'all' | DetailedAnchorCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -112,10 +116,10 @@ export default function InternalLinkMapperPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/audit', {
+      const res = await fetch('/api/technical-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls: [normalized], keyword: keyword.trim() || undefined }),
+        body: JSON.stringify({ url: normalized, keyword: keyword.trim() || undefined }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -123,7 +127,7 @@ export default function InternalLinkMapperPage() {
         throw new Error(data.error || 'Failed to map internal links for this URL.');
       }
 
-      const result = data.results?.[0];
+      const result = data.result;
       if (result && result.status === 'success' && result.linkAudit) {
         setTargetUrl(result.url || normalized);
         setActiveLinks(result.linkAudit.links || []);
@@ -131,12 +135,36 @@ export default function InternalLinkMapperPage() {
         setIsLiveScan(true);
         triggerToolExecutionFeedback();
       } else {
-        throw new Error(result?.errorMessage || 'Unable to extract internal links from this page.');
+        throw new Error(result?.errorMessage || data.error || 'Unable to extract internal links from this page.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred while mapping links.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleRunSiteCrawl = async () => {
+    const seed = urlInput.trim() || targetUrl;
+    if (!seed) return;
+    setIsCrawling(true);
+    setCrawlError(null);
+    setActiveMainTab('crawl');
+    try {
+      const res = await fetch('/api/crawl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: seed, maxPages: 20 }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || 'Site crawl failed.');
+      }
+      setCrawlReport(json.report || null);
+    } catch (err: any) {
+      setCrawlError(err.message || 'Failed to run multi-page site crawl.');
+    } finally {
+      setIsCrawling(false);
     }
   };
 
@@ -362,7 +390,12 @@ export default function InternalLinkMapperPage() {
             <div className="p-3.5 sm:px-6">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">Dofollow Equity</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                100%
+                {(() => {
+                  const total = topology.detailedLinks.length;
+                  if (total === 0) return '0%';
+                  const dofollow = topology.detailedLinks.filter((l) => !l.isNofollow).length;
+                  return `${Math.round((dofollow / total) * 100)}%`;
+                })()}
                 <span className="text-xs text-slate-400 font-normal ml-1">pass equity</span>
               </div>
             </div>
@@ -389,7 +422,7 @@ export default function InternalLinkMapperPage() {
 
                   <button
                     onClick={() => setActiveMainTab('all-links')}
-                    className={`py-3 px-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                    className={`py-3 px-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
                       activeMainTab === 'all-links'
                         ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
                         : 'border-transparent text-slate-500'
@@ -398,7 +431,29 @@ export default function InternalLinkMapperPage() {
                     <Link2 className="w-3.5 h-3.5" />
                     <span>All Internal Links ({topology.internalCount})</span>
                   </button>
+
+                  <button
+                    onClick={() => setActiveMainTab('crawl')}
+                    className={`py-3 px-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer ${
+                      activeMainTab === 'crawl'
+                        ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                        : 'border-transparent text-slate-500'
+                    }`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Site Crawl (Up to 20 Pages)</span>
+                  </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleRunSiteCrawl}
+                  disabled={isCrawling}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isCrawling ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Layers className="w-3.5 h-3.5" />}
+                  <span>{isCrawling ? 'Crawling Site...' : 'Crawl Site'}</span>
+                </button>
               </div>
 
               {/* Tab 1: Hubs */}
@@ -443,26 +498,53 @@ export default function InternalLinkMapperPage() {
 
               {/* Tab 2: All Links */}
               {activeMainTab === 'all-links' && (
-                <div className="flex-1 flex flex-col p-4 min-h-0">
-                  <div className="flex items-center gap-1 mb-2 overflow-x-auto text-[10px]">
-                    <button
-                      onClick={() => setAnchorFilter('all')}
-                      className={`px-2 py-0.5 rounded-full ${anchorFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
-                    >
-                      All ({topology.detailedLinks.length})
-                    </button>
-                    <button
-                      onClick={() => setAnchorFilter('exact-match')}
-                      className={`px-2 py-0.5 rounded-full ${anchorFilter === 'exact-match' ? 'bg-purple-600 text-white' : 'bg-purple-500/10 text-purple-600'}`}
-                    >
-                      Exact Match ({topology.anchorBreakdown.exactCount})
-                    </button>
-                    <button
-                      onClick={() => setAnchorFilter('partial-match')}
-                      className={`px-2 py-0.5 rounded-full ${anchorFilter === 'partial-match' ? 'bg-emerald-600 text-white' : 'bg-emerald-500/10 text-emerald-600'}`}
-                    >
-                      Partial Match ({topology.anchorBreakdown.partialCount})
-                    </button>
+                <div className="flex-1 flex flex-col p-4 min-h-0 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 overflow-x-auto text-[10px]">
+                      <button
+                        onClick={() => setAnchorFilter('all')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
+                      >
+                        All ({topology.detailedLinks.length})
+                      </button>
+                      <button
+                        onClick={() => setAnchorFilter('exact-match')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'exact-match' ? 'bg-purple-600 text-white' : 'bg-purple-500/10 text-purple-600'}`}
+                      >
+                        Exact ({topology.anchorBreakdown.exactCount})
+                      </button>
+                      <button
+                        onClick={() => setAnchorFilter('partial-match')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'partial-match' ? 'bg-emerald-600 text-white' : 'bg-emerald-500/10 text-emerald-600'}`}
+                      >
+                        Partial ({topology.anchorBreakdown.partialCount})
+                      </button>
+                      <button
+                        onClick={() => setAnchorFilter('branded')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'branded' ? 'bg-blue-600 text-white' : 'bg-blue-500/10 text-blue-600'}`}
+                      >
+                        Branded ({topology.anchorBreakdown.brandedCount})
+                      </button>
+                      <button
+                        onClick={() => setAnchorFilter('generic')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'generic' ? 'bg-slate-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
+                      >
+                        Generic ({topology.anchorBreakdown.genericCount})
+                      </button>
+                      <button
+                        onClick={() => setAnchorFilter('naked-url')}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'naked-url' ? 'bg-amber-600 text-white' : 'bg-amber-500/10 text-amber-600'}`}
+                      >
+                        Naked ({topology.anchorBreakdown.nakedCount})
+                      </button>
+                    </div>
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Filter anchor or URL..."
+                      className="px-2.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 outline-none focus:border-indigo-500 w-44"
+                    />
                   </div>
 
                   <div className="flex-1 overflow-y-auto">
@@ -493,6 +575,122 @@ export default function InternalLinkMapperPage() {
                       </tbody>
                     </table>
                   </div>
+                </div>
+              )}
+
+              {/* Tab 3: Bounded Site Crawl (True Orphan Pages, Duplicates & Crawl Depth) */}
+              {activeMainTab === 'crawl' && (
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {crawlError && (
+                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300">
+                      {crawlError}
+                    </div>
+                  )}
+
+                  {isCrawling ? (
+                    <div className="py-16 text-center space-y-2">
+                      <RefreshCw className="w-6 h-6 text-emerald-500 animate-spin mx-auto" />
+                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Running bounded multi-page BFS crawl &amp; sitemap cross-check...
+                      </p>
+                    </div>
+                  ) : !crawlReport ? (
+                    <div className="py-12 text-center space-y-3 max-w-md mx-auto">
+                      <Globe className="w-8 h-8 text-emerald-500 mx-auto" />
+                      <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                        Run a Multi-Page Site Crawl (Up to 20 URLs)
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Follows internal links from the seed URL, parses sitemap.xml, detects true orphan sitemap pages, duplicate titles/H1s, broken 4xx/5xx URLs, and crawl depth.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleRunSiteCrawl}
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                      >
+                        Start 20-Page Crawl Now
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                          <div className="text-[11px] text-slate-500">Pages Crawled</div>
+                          <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100">
+                            {crawlReport.pagesCrawled}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                          <div className="text-[11px] text-slate-500">Broken (4xx/5xx)</div>
+                          <div className={`text-lg font-bold font-mono ${crawlReport.brokenPages.length > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            {crawlReport.brokenPages.length}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                          <div className="text-[11px] text-slate-500">Orphan Sitemap URLs</div>
+                          <div className={`text-lg font-bold font-mono ${crawlReport.orphanSitemapUrls.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            {crawlReport.orphanSitemapUrls.length}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                          <div className="text-[11px] text-slate-500">Duplicate Meta/H1</div>
+                          <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100">
+                            {crawlReport.duplicateTitles.length + crawlReport.duplicateDescriptions.length + crawlReport.duplicateH1s.length}
+                          </div>
+                        </div>
+                      </div>
+
+                      {crawlReport.orphanSitemapUrls.length > 0 && (
+                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+                          <div className="font-semibold text-amber-800 dark:text-amber-300">
+                            Sitemap URLs Without Discovered Internal Links ({crawlReport.orphanSitemapUrls.length})
+                          </div>
+                          <div className="space-y-1 max-h-28 overflow-y-auto font-mono text-[11px]">
+                            {crawlReport.orphanSitemapUrls.slice(0, 15).map((u, idx) => (
+                              <div key={idx} className="truncate text-slate-700 dark:text-slate-300">
+                                {u}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-[11px] font-semibold text-slate-500 uppercase">
+                              <th className="py-2 px-3">Crawled URL</th>
+                              <th className="py-2 px-3 text-center">Status</th>
+                              <th className="py-2 px-3 text-center">Depth</th>
+                              <th className="py-2 px-3 text-center">Inlinks</th>
+                              <th className="py-2 px-3 text-center">Outlinks</th>
+                              <th className="py-2 px-3">Title</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                            {crawlReport.pages.map((p, idx) => (
+                              <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
+                                <td className="py-2 px-3 font-mono truncate max-w-[200px]" title={p.url}>
+                                  {p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
+                                </td>
+                                <td className="py-2 px-3 text-center font-mono">
+                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${p.statusCode >= 200 && p.statusCode < 300 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'}`}>
+                                    {p.statusCode || 'ERR'}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-3 text-center font-mono">{p.depth}</td>
+                                <td className="py-2 px-3 text-center font-mono">{p.inlinksCount}</td>
+                                <td className="py-2 px-3 text-center font-mono">{p.outlinksCount}</td>
+                                <td className="py-2 px-3 truncate max-w-[220px] text-slate-700 dark:text-slate-300">
+                                  {p.title || p.error || <span className="italic text-rose-500">Missing Title</span>}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -567,23 +765,43 @@ export default function InternalLinkMapperPage() {
                 </div>
               </div>
 
-              {/* Opportunities */}
+              {/* Dynamic Hub & Descriptive Anchor Suggestions */}
               <div className="p-4 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] space-y-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
-                  Anchor Opportunities
+                  Anchor Recommendations
                 </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Descriptive phrases competitors link to that help build topical authority:
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-medium text-slate-700 dark:text-slate-300">
-                    &quot;technical site audit&quot;
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-medium text-slate-700 dark:text-slate-300">
-                    &quot;core web vitals checklist&quot;
-                  </span>
-                </div>
+                {(() => {
+                  const genericOrNaked = topology.detailedLinks.filter(
+                    (l) => l.detailedAnchorCategory === 'generic' || l.detailedAnchorCategory === 'naked-url'
+                  );
+                  const descriptiveSamples = topology.targetHubs
+                    .flatMap((h) => h.uniqueAnchors)
+                    .filter((a) => a.length > 4 && !/^https?:\/\//i.test(a) && !/click here|read more|learn more/i.test(a))
+                    .slice(0, 3);
+                  return (
+                    <>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                        {genericOrNaked.length > 0
+                          ? `Replace ${genericOrNaked.length} generic/naked-URL link(s) on this page with descriptive phrases like:`
+                          : 'Strong descriptive anchors detected across your top internal destination hubs:'}
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {(descriptiveSamples.length > 0
+                          ? descriptiveSamples
+                          : [keyword.trim() ? `${keyword.trim()} guide` : 'descriptive topic anchor']
+                        ).map((sample, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate max-w-[180px]"
+                          >
+                            &quot;{sample}&quot;
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

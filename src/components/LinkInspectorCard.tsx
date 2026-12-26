@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { LinkAudit } from '@/types/seo';
+import type { LinkCheckResult } from '@/lib/broken-link-checker';
 import {
   Link2,
   ExternalLink,
@@ -9,6 +10,8 @@ import {
   ShoppingBag,
   CheckCircle2,
   AlertTriangle,
+  Loader2,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface LinkInspectorCardProps {
@@ -21,6 +24,49 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
   >('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [linkStatuses, setLinkStatuses] = useState<Record<string, LinkCheckResult>>({});
+  const [linkCheckSummary, setLinkCheckSummary] = useState<{
+    checked: number;
+    broken: number;
+    redirects: number;
+  } | null>(null);
+  const [linkCheckError, setLinkCheckError] = useState<string | null>(null);
+
+  const handleCheckBrokenLinks = async () => {
+    const urlsToCheck = Array.from(
+      new Set(links.map((l) => l.href).filter((u) => /^https?:\/\//i.test(u)))
+    ).slice(0, 35);
+    if (urlsToCheck.length === 0) return;
+
+    setIsCheckingStatus(true);
+    setLinkCheckError(null);
+    try {
+      const res = await fetch('/api/link-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls: urlsToCheck }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to verify link HTTP status codes.');
+      }
+      const nextMap: Record<string, LinkCheckResult> = {};
+      for (const r of json.report?.results || []) {
+        nextMap[r.url] = r;
+      }
+      setLinkStatuses(nextMap);
+      setLinkCheckSummary({
+        checked: json.report?.checkedCount || 0,
+        broken: json.report?.brokenCount || 0,
+        redirects: json.report?.redirectCount || 0,
+      });
+    } catch (err: any) {
+      setLinkCheckError(err.message || 'HTTP link check failed.');
+    } finally {
+      setIsCheckingStatus(false);
+    }
+  };
 
   const {
     totalLinks,
@@ -281,14 +327,49 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           </button>
         </div>
 
-        <input
-          type="text"
-          placeholder="Filter link URL or anchor..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs glass-input focus:outline-none shadow-sm"
-        />
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+          <button
+            type="button"
+            onClick={handleCheckBrokenLinks}
+            disabled={isCheckingStatus || links.length === 0}
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          >
+            {isCheckingStatus ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+            <span>{isCheckingStatus ? 'Checking HTTP Status...' : 'Verify Broken Links (Live)'}</span>
+          </button>
+
+          <input
+            type="text"
+            placeholder="Filter link URL or anchor..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs glass-input focus:outline-none shadow-sm"
+          />
+        </div>
       </div>
+
+      {linkCheckError && (
+        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300">
+          {linkCheckError}
+        </div>
+      )}
+
+      {linkCheckSummary && (
+        <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs flex flex-wrap items-center gap-3">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            Live HTTP Check ({linkCheckSummary.checked} URLs):
+          </span>
+          <span className="font-mono text-emerald-700 dark:text-emerald-400">
+            {linkCheckSummary.checked - linkCheckSummary.broken - linkCheckSummary.redirects} OK
+          </span>
+          <span className="font-mono text-amber-700 dark:text-amber-400">
+            {linkCheckSummary.redirects} Redirects
+          </span>
+          <span className="font-mono font-bold text-rose-700 dark:text-rose-400">
+            {linkCheckSummary.broken} Broken (4xx/5xx/Error)
+          </span>
+        </div>
+      )}
 
       {/* Enhanced Links Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/80 max-h-80 overflow-y-auto shadow-inner">
@@ -300,19 +381,21 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
               <th className="py-3 px-4 text-center">Anchor Type</th>
               <th className="py-3 px-4 text-center">Monetization</th>
               <th className="py-3 px-4 text-center">rel Attribute</th>
+              <th className="py-3 px-4 text-center">HTTP Status</th>
               <th className="py-3 px-4 text-center">Scope</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-white/5 text-slate-800 dark:text-gray-200 font-sans">
             {filteredList.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-400 dark:text-gray-500">
+                <td colSpan={7} className="py-8 text-center text-slate-400 dark:text-gray-500">
                   No matching links found for this selection.
                 </td>
               </tr>
             ) : (
               (showAll ? filteredList : filteredList.slice(0, 50)).map((l, idx) => {
                 const isUntaggedAffiliate = l.isAffiliate && !l.isSponsored && !l.isNofollow;
+                const statusInfo = linkStatuses[l.href];
                 return (
                   <tr key={idx} className="hover:bg-slate-200/50 dark:hover:bg-white/5 transition-all">
                     <td className="py-2.5 px-4 font-mono max-w-xs truncate">
@@ -330,6 +413,25 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
 
                     <td className="py-2.5 px-4 text-slate-800 dark:text-slate-100 max-w-xs truncate font-medium">
                       {l.text || <span className="text-slate-400 dark:text-gray-500 italic">(No text anchor)</span>}
+                    </td>
+
+                    <td className="py-2.5 px-4 text-center font-mono">
+                      {statusInfo ? (
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            statusInfo.isBroken
+                              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                              : statusInfo.isRedirect
+                              ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          }`}
+                          title={statusInfo.error || (statusInfo.finalUrl ? `-> ${statusInfo.finalUrl}` : undefined)}
+                        >
+                          {statusInfo.statusCode > 0 ? statusInfo.statusCode : 'ERR'}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">—</span>
+                      )}
                     </td>
 
                     <td className="py-2.5 px-4 text-center">
@@ -377,6 +479,25 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                         </span>
                       ) : (
                         <span className="text-slate-400 dark:text-gray-500 text-[10px]">dofollow</span>
+                      )}
+                    </td>
+
+                    <td className="py-2.5 px-4 text-center font-mono">
+                      {statusInfo ? (
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            statusInfo.isBroken
+                              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                              : statusInfo.isRedirect
+                              ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          }`}
+                          title={statusInfo.error || (statusInfo.finalUrl ? `-> ${statusInfo.finalUrl}` : undefined)}
+                        >
+                          {statusInfo.statusCode > 0 ? statusInfo.statusCode : 'ERR'}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">—</span>
                       )}
                     </td>
 

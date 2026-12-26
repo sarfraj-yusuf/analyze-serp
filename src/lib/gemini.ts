@@ -81,19 +81,238 @@ export interface SnippetBaitResult {
   rationale: string;
 }
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-
-// High-availability fallback cascade prioritizing active, high-capacity models
-const FALLBACK_MODELS = [
-  DEFAULT_MODEL,
-  'gemini-3.5-flash-lite',
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
+const STATIC_FALLBACK_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-flash-latest',
 ];
 
-const MAX_FALLBACK_ATTEMPTS = 3; // Allows primary attempt + up to 2 distinct fallbacks
+const MODEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const MAX_FALLBACK_ATTEMPTS = 4;
+
+interface CachedModelList {
+  models: string[];
+  fetchedAt: number;
+  apiKeyFingerprint: string;
+}
+
+let cachedDiscoveredModels: CachedModelList | null = null;
+let inFlightDiscoveryPromise: Promise<string[]> | null = null;
+const deadModelsMap = new Map<string, number>(); // model -> expiresAt
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const DISALLOWED_MODEL_KEYWORDS = [
+  'embedding',
+  'aqa',
+  'imagen',
+  'veo',
+  'tts',
+  'audio',
+  'live',
+  'robotics',
+  'computer-use',
+  'deep-research',
+  'bisheng',
+  'learnlm',
+  'gemma',
+  'nano',
+];
+
+/**
+ * Scores a Gemini model ID to prefer the latest stable Flash / Flash-Lite models
+ * suitable for fast JSON structured SEO generation.
+ */
+export function scoreGeminiModel(modelId: string): number {
+  const id = modelId.toLowerCase().trim();
+  if (!id.startsWith('gemini-')) return -1;
+  if (DISALLOWED_MODEL_KEYWORDS.some((kw) => id.includes(kw))) return -1;
+
+  // Parse major.minor version (e.g. gemini-2.5-flash -> 250, gemini-3.0-flash -> 300, gemini-3-flash -> 300)
+  let versionScore = 0;
+  const verMatch = id.match(/^gemini-(\d+)(?:\.(\d+))?(?:-|$)/);
+  if (verMatch) {
+    const major = parseInt(verMatch[1], 10);
+    const minor = verMatch[2] ? parseInt(verMatch[2], 10) : 0;
+    versionScore = major * 100 + minor * 10;
+  } else if (id.includes('latest')) {
+    versionScore = 240;
+  } else {
+    versionScore = 100;
+  }
+
+  // Prefer stable GA models, then -latest aliases, then preview, then experimental
+  let stabilityScore = 3000;
+  if (id.includes('-exp') || id.includes('experimental')) {
+    stabilityScore = 1000;
+  } else if (id.includes('-alpha') || id.includes('-beta')) {
+    stabilityScore = 1500;
+  } else if (id.includes('-preview')) {
+    stabilityScore = 2400;
+  } else if (id.includes('-latest')) {
+    stabilityScore = 2800;
+  }
+
+  // Penalize dated snapshots (e.g. -001, -04-17, -20250520) slightly vs rolling alias
+  if (/-\d{3,8}$/.test(id) || /-\d{2}-\d{2}$/.test(id)) {
+    stabilityScore -= 150;
+  }
+
+  // Variant preference for fast low-latency structured JSON responses
+  let variantScore = 50;
+  if (id.includes('flash') && !id.includes('lite') && !id.includes('8b')) {
+    variantScore = 300;
+  } else if (id.includes('flash-lite')) {
+    variantScore = 260;
+  } else if (id.includes('flash-8b')) {
+    variantScore = 200;
+  } else if (id.includes('pro')) {
+    variantScore = 120;
+  }
+
+  if (id.includes('thinking')) {
+    variantScore -= 80;
+  }
+
+  return stabilityScore + versionScore * 10 + variantScore;
+}
+
+/**
+ * Ranks a list of Google AI Studio model records by newest stable Flash availability.
+ */
+export function rankAvailableGeminiModels(
+  rawModels: Array<{ name?: string; supportedGenerationMethods?: string[] }>
+): string[] {
+  const scored: Array<{ id: string; score: number }> = [];
+  const seen = new Set<string>();
+
+  for (const m of rawModels) {
+    if (!m?.name) continue;
+    if (
+      Array.isArray(m.supportedGenerationMethods) &&
+      !m.supportedGenerationMethods.includes('generateContent')
+    ) {
+      continue;
+    }
+
+    const id = m.name.replace(/^models\//, '').trim();
+    if (!id || seen.has(id)) continue;
+
+    const score = scoreGeminiModel(id);
+    if (score < 0) continue;
+
+    seen.add(id);
+    scored.push({ id, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((s) => s.id);
+}
+
+function getActiveDeadModels(): Set<string> {
+  const now = Date.now();
+  const active = new Set<string>();
+  for (const [model, expiresAt] of deadModelsMap.entries()) {
+    if (expiresAt > now) {
+      active.add(model);
+    } else {
+      deadModelsMap.delete(model);
+    }
+  }
+  return active;
+}
+
+function markModelAsDead(modelId: string): void {
+  deadModelsMap.set(modelId, Date.now() + MODEL_CACHE_TTL_MS);
+}
+
+/**
+ * Discovers currently available Gemini models from Google AI Studio API and caches them for 6 hours.
+ */
+export async function resolveGeminiCandidateModels(apiKey: string): Promise<string[]> {
+  const now = Date.now();
+  const fingerprint = apiKey.slice(-6);
+  const deadSet = getActiveDeadModels();
+
+  const buildOrder = (discovered: string[]): string[] => {
+    const envModel = process.env.GEMINI_MODEL?.trim();
+    const combined: string[] = [];
+
+    if (envModel && envModel.toLowerCase() !== 'auto') {
+      combined.push(envModel);
+    }
+
+    for (const m of discovered) {
+      if (!combined.includes(m)) combined.push(m);
+    }
+
+    for (const fallback of STATIC_FALLBACK_MODELS) {
+      if (!combined.includes(fallback)) combined.push(fallback);
+    }
+
+    const filtered = combined.filter((m) => !deadSet.has(m));
+    return filtered.length > 0 ? filtered : [...STATIC_FALLBACK_MODELS];
+  };
+
+  if (
+    cachedDiscoveredModels &&
+    cachedDiscoveredModels.apiKeyFingerprint === fingerprint &&
+    now - cachedDiscoveredModels.fetchedAt < MODEL_CACHE_TTL_MS
+  ) {
+    return buildOrder(cachedDiscoveredModels.models);
+  }
+
+  if (!inFlightDiscoveryPromise) {
+    inFlightDiscoveryPromise = (async () => {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}&pageSize=100`,
+          {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(4000),
+          }
+        );
+
+        if (!res.ok) {
+          return [...STATIC_FALLBACK_MODELS];
+        }
+
+        const json = (await res.json()) as {
+          models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
+        };
+        const ranked = rankAvailableGeminiModels(json.models || []);
+        if (ranked.length > 0) {
+          cachedDiscoveredModels = {
+            models: ranked,
+            fetchedAt: Date.now(),
+            apiKeyFingerprint: fingerprint,
+          };
+          return ranked;
+        }
+        return [...STATIC_FALLBACK_MODELS];
+      } catch {
+        return [...STATIC_FALLBACK_MODELS];
+      } finally {
+        inFlightDiscoveryPromise = null;
+      }
+    })();
+  }
+
+  const discovered = await inFlightDiscoveryPromise;
+  return buildOrder(discovered);
+}
+
+/**
+ * Returns the top currently available Gemini model ID (for health checks & diagnostics).
+ */
+export async function getLatestAvailableGeminiModel(apiKey?: string): Promise<string> {
+  const key = apiKey || process.env.GEMINI_API_KEY;
+  if (!key) return STATIC_FALLBACK_MODELS[0];
+  const candidates = await resolveGeminiCandidateModels(key);
+  return candidates[0] || STATIC_FALLBACK_MODELS[0];
+}
 
 /**
  * Global Anti-Prompt Injection System Directive
@@ -144,6 +363,7 @@ export async function callGeminiApi(
     jsonMode?: boolean;
     model?: string;
     attemptIndex?: number;
+    candidateModels?: string[];
   }
 ): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -152,9 +372,12 @@ export async function callGeminiApi(
   }
 
   const attemptIndex = options?.attemptIndex ?? 0;
-  const model =
-    options?.model ||
-    (attemptIndex === 0 ? DEFAULT_MODEL : FALLBACK_MODELS[attemptIndex % FALLBACK_MODELS.length]);
+  const candidateModels =
+    options?.candidateModels && options.candidateModels.length > 0
+      ? options.candidateModels
+      : await resolveGeminiCandidateModels(apiKey);
+
+  const model = options?.model || candidateModels[attemptIndex] || STATIC_FALLBACK_MODELS[0];
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   const requestBody: Record<string, unknown> = {
@@ -183,6 +406,10 @@ export async function callGeminiApi(
     parts: [{ text: fullSystemInstruction }],
   };
 
+  const nextAttempt = attemptIndex + 1;
+  const hasNextCandidate =
+    nextAttempt < Math.min(candidateModels.length, MAX_FALLBACK_ATTEMPTS);
+
   let res: Response;
   try {
     res = await fetch(url, {
@@ -194,16 +421,15 @@ export async function callGeminiApi(
       signal: AbortSignal.timeout(18000),
     });
   } catch (netErr) {
-    const canRetry = attemptIndex < MAX_FALLBACK_ATTEMPTS - 1;
-    if (canRetry) {
-      const nextAttempt = attemptIndex + 1;
-      const nextModel = FALLBACK_MODELS[nextAttempt % FALLBACK_MODELS.length];
+    if (hasNextCandidate) {
+      const nextModel = candidateModels[nextAttempt];
       console.warn(`[Gemini Network/Timeout Retry] Transient failure on ${model} (attempt ${attemptIndex + 1}). Switching to ${nextModel}...`);
       await sleep(400);
       return callGeminiApi(prompt, {
         ...options,
         model: nextModel,
         attemptIndex: nextAttempt,
+        candidateModels,
       });
     }
     throw new Error(`Network error contacting Gemini API: ${netErr instanceof Error ? netErr.message : 'Unknown network failure'}`);
@@ -226,52 +452,49 @@ export async function callGeminiApi(
       if (errorBody) parsedMessage += `: ${errorBody.slice(0, 200)}`;
     }
 
-    const canRetry = attemptIndex < MAX_FALLBACK_ATTEMPTS - 1;
-
-    // 1. Model Not Found / Deprecated (404) -> Immediately switch to verified fallback model
-    if (res.status === 404 && canRetry) {
-      const nextAttempt = attemptIndex + 1;
-      const nextModel = FALLBACK_MODELS[nextAttempt % FALLBACK_MODELS.length];
-      console.warn(`[Gemini Fallback] Model ${model} returned 404. Switching to fallback model: ${nextModel}...`);
-      return callGeminiApi(prompt, {
-        ...options,
-        model: nextModel,
-        attemptIndex: nextAttempt,
-      });
+    // 1. Model Not Found / Deprecated (404) -> Evict dead model and immediately switch to next discovered candidate
+    if (res.status === 404) {
+      markModelAsDead(model);
+      if (hasNextCandidate) {
+        const nextModel = candidateModels[nextAttempt];
+        console.warn(`[Gemini Fallback] Model ${model} returned 404. Evicting and switching to ${nextModel}...`);
+        return callGeminiApi(prompt, {
+          ...options,
+          model: nextModel,
+          attemptIndex: nextAttempt,
+          candidateModels,
+        });
+      }
     }
 
-    // 2. Temporary Server Overload / Google Capacity Spike (503 / 500) -> Exponential backoff then single retry
-    if ((res.status === 503 || res.status === 500) && canRetry) {
+    // 2. Temporary Server Overload / Google Capacity Spike (503 / 500) -> Exponential backoff then fallback
+    if ((res.status === 503 || res.status === 500) && hasNextCandidate) {
       const backoffMs = 800 * Math.pow(2, attemptIndex);
-      console.warn(`[Gemini Overload Backoff] HTTP ${res.status} from ${model}. Pausing ${backoffMs}ms before fallback retry...`);
+      console.warn(`[Gemini Overload Backoff] HTTP ${res.status} from ${model}. Pausing ${backoffMs}ms before switching to ${candidateModels[nextAttempt]}...`);
       await sleep(backoffMs);
-      const nextAttempt = attemptIndex + 1;
-      const nextModel = FALLBACK_MODELS[nextAttempt % FALLBACK_MODELS.length];
       return callGeminiApi(prompt, {
         ...options,
-        model: nextModel,
+        model: candidateModels[nextAttempt],
         attemptIndex: nextAttempt,
+        candidateModels,
       });
     }
 
     // 3. Rate Limit / Quota Exceeded (429)
     if (res.status === 429) {
-      // If project daily quota is completely exhausted, do NOT flood fallback models
       if (isQuotaError) {
-        throw new Error('[Gemini Quota Exceeded] Google AI Studio daily API quota has been reached. Please check your quota or try again tomorrow.');
+        throw new Error('[Gemini Quota Exceeded] Google AI Studio API quota has been reached. Please check your quota or try again later.');
       }
 
-      // If it's a transient per-minute rate limit spike, allow a single backoff retry
-      if (canRetry) {
+      if (hasNextCandidate) {
         const backoffMs = 1200 * Math.pow(2, attemptIndex);
-        console.warn(`[Gemini RateLimit] 429 received. Backing off for ${backoffMs}ms before retry...`);
+        console.warn(`[Gemini RateLimit] 429 received on ${model}. Backing off ${backoffMs}ms before trying ${candidateModels[nextAttempt]}...`);
         await sleep(backoffMs);
-        const nextAttempt = attemptIndex + 1;
-        const nextModel = FALLBACK_MODELS[nextAttempt % FALLBACK_MODELS.length];
         return callGeminiApi(prompt, {
           ...options,
-          model: nextModel,
+          model: candidateModels[nextAttempt],
           attemptIndex: nextAttempt,
+          candidateModels,
         });
       }
 

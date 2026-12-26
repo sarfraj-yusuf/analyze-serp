@@ -44,8 +44,8 @@ const SUPPORT_FAQS: FaqItem[] = [
     a: 'Yes! We actively collaborate with digital marketing agencies and technical SEO consultants during our Public Beta. If you need custom report sections, specific metrics, or specialized client notes in the White-Label PDF Engine, choose "Agency & White-Label Partnerships" in the form.',
   },
   {
-    q: 'Is any confidential client or competitor URL data retained or logged?',
-    a: 'Never. AnalyzeSERP operates on a strict client-side privacy philosophy. We do not store competitor query targets in historical databases, nor do we sell competitive intelligence to third parties. Your audit queries remain strictly private.',
+    q: 'Is any confidential client or competitor URL data retained or sold?',
+    a: 'We never sell, share, or monetize competitor URLs or keyword intelligence with third parties. Scraped webpage HTML is processed in memory and not archived; lightweight operational usage logs exist strictly for rate-limiting and security, and saved workspace snapshots are stored only when you sign in to use Cloud History.',
   },
 ];
 

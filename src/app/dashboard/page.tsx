@@ -9,6 +9,7 @@ import { Footer } from '@/components/Footer';
 import { AuthModal } from '@/components/AuthModal';
 import { AiRewriteModal } from '@/components/AiRewriteModal';
 import { Logo } from '@/components/Logo';
+import { SearchConsolePanel } from '@/components/SearchConsolePanel';
 import { DbUserAudit, DbUserAiActivity } from '@/lib/db';
 import { UserCreditsInfo } from '@/lib/user-credits';
 import { subscribeToCreditUpdates, LiveCreditUpdate } from '@/lib/credit-events';
@@ -43,6 +44,7 @@ import {
   History,
   GitCompare,
   Camera,
+  TrendingUp,
   Star,
   Download,
   Loader2,
@@ -81,7 +83,16 @@ export default function DashboardPage() {
   const router = useRouter();
   const [data, setData] = useState<DashboardHistoryData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'audits' | 'snapshots' | 'ai' | 'tools'>('audits');
+  const [activeTab, setActiveTab] = useState<'audits' | 'snapshots' | 'ai' | 'gsc' | 'tools'>('audits');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qsTab = new URLSearchParams(window.location.search).get('tab');
+      if (qsTab === 'gsc' || qsTab === 'snapshots' || qsTab === 'ai' || qsTab === 'tools') {
+        setActiveTab(qsTab);
+      }
+    }
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [scoreFilter, setScoreFilter] = useState<'ALL' | 'HIGH' | 'MEDIUM' | 'LOW'>('ALL');
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -154,12 +165,12 @@ export default function DashboardPage() {
     setShowAiModal(true);
   };
 
-  const availableTabs: Array<'audits' | 'snapshots' | 'ai' | 'tools'> = ['audits', 'snapshots', 'ai', 'tools'];
+  const availableTabs: Array<'audits' | 'snapshots' | 'ai' | 'gsc' | 'tools'> = ['audits', 'snapshots', 'ai', 'gsc', 'tools'];
   const handleTabsKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const currentIndex = availableTabs.indexOf(activeTab);
     if (currentIndex === -1) return;
 
-    let targetTab: 'audits' | 'snapshots' | 'ai' | 'tools' | null = null;
+    let targetTab: 'audits' | 'snapshots' | 'ai' | 'gsc' | 'tools' | null = null;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       targetTab = availableTabs[(currentIndex + 1) % availableTabs.length];
@@ -214,7 +225,7 @@ export default function DashboardPage() {
         a.score !== null
           ? a.score >= 80
             ? 'Optimal'
-            : a.score >= 50
+            : a.score >= 60
             ? 'Needs Work'
             : 'Critical'
           : 'Unscored';
@@ -254,10 +265,10 @@ export default function DashboardPage() {
       return typeof item.score === 'number' && item.score >= 80;
     }
     if (scoreFilter === 'MEDIUM') {
-      return typeof item.score === 'number' && item.score >= 50 && item.score < 80;
+      return typeof item.score === 'number' && item.score >= 60 && item.score < 80;
     }
     if (scoreFilter === 'LOW') {
-      return typeof item.score === 'number' && item.score < 50;
+      return typeof item.score === 'number' && item.score < 60;
     }
 
     return true;
@@ -281,10 +292,10 @@ export default function DashboardPage() {
       return typeof item.score === 'number' && item.score >= 80;
     }
     if (scoreFilter === 'MEDIUM') {
-      return typeof item.score === 'number' && item.score >= 50 && item.score < 80;
+      return typeof item.score === 'number' && item.score >= 60 && item.score < 80;
     }
     if (scoreFilter === 'LOW') {
-      return typeof item.score === 'number' && item.score < 50;
+      return typeof item.score === 'number' && item.score < 60;
     }
     return true;
   });
@@ -367,8 +378,8 @@ export default function DashboardPage() {
   const allAudits = data?.audits || [];
   const scoredAudits = allAudits.filter((a) => typeof a.score === 'number');
   const optimalCount = scoredAudits.filter((a) => a.score! >= 80).length;
-  const warningCount = scoredAudits.filter((a) => a.score! >= 50 && a.score! < 80).length;
-  const criticalCount = scoredAudits.filter((a) => a.score! < 50).length;
+  const warningCount = scoredAudits.filter((a) => a.score! >= 60 && a.score! < 80).length;
+  const criticalCount = scoredAudits.filter((a) => a.score! < 60).length;
   const totalScored = scoredAudits.length;
   const optimalPct = totalScored > 0 ? Math.round((optimalCount / totalScored) * 100) : 0;
   const warningPct = totalScored > 0 ? Math.round((warningCount / totalScored) * 100) : 0;
@@ -738,7 +749,7 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-mono tabular-nums">
                   {stats.avgScore > 0 ? `${stats.avgScore}/100` : 'N/A'}
                 </p>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Technical Score</span>
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Canonical SEO Score</span>
               </div>
 
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
@@ -811,7 +822,7 @@ export default function DashboardPage() {
                     <div
                       style={{ width: `${warningPct}%` }}
                       className="h-full bg-amber-500 hover:bg-amber-400 transition-all cursor-pointer"
-                      title={`Needs Work (50-79): ${warningCount} URLs (${warningPct}%)`}
+                      title={`Needs Work (60-79): ${warningCount} URLs (${warningPct}%)`}
                       onClick={() => setScoreFilter(scoreFilter === 'MEDIUM' ? 'ALL' : 'MEDIUM')}
                     />
                   )}
@@ -819,7 +830,7 @@ export default function DashboardPage() {
                     <div
                       style={{ width: `${criticalPct}%` }}
                       className="h-full bg-rose-500 hover:bg-rose-400 transition-all cursor-pointer"
-                      title={`Critical (<50): ${criticalCount} URLs (${criticalPct}%)`}
+                      title={`Critical (<60): ${criticalCount} URLs (${criticalPct}%)`}
                       onClick={() => setScoreFilter(scoreFilter === 'LOW' ? 'ALL' : 'LOW')}
                     />
                   )}
@@ -893,6 +904,24 @@ export default function DashboardPage() {
                   </button>
 
                   <button
+                    id="tab-gsc"
+                    role="tab"
+                    aria-selected={activeTab === 'gsc'}
+                    aria-controls="panel-gsc"
+                    tabIndex={activeTab === 'gsc' ? 0 : -1}
+                    type="button"
+                    onClick={() => setActiveTab('gsc')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      activeTab === 'gsc'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Search Console</span>
+                  </button>
+
+                  <button
                     id="tab-tools"
                     role="tab"
                     aria-selected={activeTab === 'tools'}
@@ -947,7 +976,7 @@ export default function DashboardPage() {
                             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
                         }`}
                       >
-                        50-79
+                        60-79
                       </button>
                       <button
                         type="button"
@@ -958,7 +987,7 @@ export default function DashboardPage() {
                             : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
                         }`}
                       >
-                        &lt;50 Critical
+                        &lt;60 Critical
                       </button>
                     </div>
 
@@ -1145,7 +1174,7 @@ export default function DashboardPage() {
                                   className={`px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
                                     item.score >= 80
                                       ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
-                                      : item.score >= 50
+                                      : item.score >= 60
                                       ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                                       : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
                                   }`}
@@ -1383,6 +1412,18 @@ export default function DashboardPage() {
                   </Link>
                 </div>
               )}
+
+              {/* Search Console Insights Tab */}
+              {activeTab === 'gsc' && (
+                <div
+                  id="panel-gsc"
+                  role="tabpanel"
+                  aria-labelledby="tab-gsc"
+                  className="animate-in fade-in duration-150"
+                >
+                  <SearchConsolePanel />
+                </div>
+              )}
             </div>
           </>
         )}
@@ -1523,7 +1564,7 @@ export default function DashboardPage() {
               className={`px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
                 item.score >= 80
                   ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
-                  : item.score >= 50
+                  : item.score >= 60
                   ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                   : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
               }`}

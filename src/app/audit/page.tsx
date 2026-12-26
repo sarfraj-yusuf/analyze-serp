@@ -70,7 +70,7 @@ function AuditWorkspaceClient() {
 
   // Core audit execution function
   const runAudit = useCallback(
-    async (urlsToAudit: string[], keyword: string = '') => {
+    async (urlsToAudit: string[], keyword: string = '', forceRefresh: boolean = false) => {
       const rawUrls = urlsToAudit.map((u) => u.trim()).filter(Boolean);
       if (rawUrls.length === 0) {
         setErrorMsg('Please enter at least 1 valid URL to run the audit.');
@@ -103,6 +103,7 @@ function AuditWorkspaceClient() {
           body: JSON.stringify({
             urls: normalizedUrls,
             keyword: keyword.trim() || undefined,
+            forceRefresh,
           }),
         });
 
@@ -118,7 +119,7 @@ function AuditWorkspaceClient() {
         const successfulAudits = data.results.filter((r) => r.status === 'success');
         let gapAnalysis: KeywordGapAnalysis | null = null;
         if (successfulAudits.length >= 2) {
-          gapAnalysis = analyzeKeywordGaps(successfulAudits);
+          gapAnalysis = analyzeKeywordGaps(successfulAudits, undefined, keyword.trim() || undefined);
         }
 
         // Persist session
@@ -739,7 +740,7 @@ function AuditWorkspaceClient() {
             initialOpenDiff={searchParams.get('openDiff') === 'true'}
             onStartNewAudit={handleClearAndNew}
             onEditUrls={() => setIsEditDockOpen((prev) => !prev)}
-            onReRunAudit={() => runAudit(urls, targetKeyword)}
+            onReRunAudit={() => runAudit(urls, targetKeyword, true)}
           />
         ) : (
           /* Empty State: Clean, Immediate Audit Form */

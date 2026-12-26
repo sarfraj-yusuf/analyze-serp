@@ -16,6 +16,164 @@ import {
   generateActionRoadmapPlan,
 } from '@/lib/gemini';
 
+type SupportedAiType =
+  | 'meta-rewrite'
+  | 'fix-recommendation'
+  | 'content-section'
+  | 'simplify-tone'
+  | 'snippet-bait'
+  | 'scratchpad-assist'
+  | 'internal-link-strategy'
+  | 'topical-gap-blueprint'
+  | 'action-roadmap-plan';
+
+const SUPPORTED_TYPES: readonly SupportedAiType[] = [
+  'meta-rewrite',
+  'fix-recommendation',
+  'content-section',
+  'simplify-tone',
+  'snippet-bait',
+  'scratchpad-assist',
+  'internal-link-strategy',
+  'topical-gap-blueprint',
+  'action-roadmap-plan',
+];
+
+function validateAiPayload(
+  type: string,
+  body: Record<string, unknown>
+): string | null {
+  if (!SUPPORTED_TYPES.includes(type as SupportedAiType)) {
+    return `Unsupported generation type: "${type}". Supported: ${SUPPORTED_TYPES.join(', ')}.`;
+  }
+
+  switch (type as SupportedAiType) {
+    case 'meta-rewrite': {
+      const { title, description } = body;
+      if (typeof title === 'string' && title.length > 300) {
+        return 'Title parameter exceeds 300 characters limit';
+      }
+      if (typeof description === 'string' && description.length > 1000) {
+        return 'Description parameter exceeds 1,000 characters limit';
+      }
+      return null;
+    }
+
+    case 'fix-recommendation': {
+      const { issueTitle, currentCode } = body;
+      if (!issueTitle || typeof issueTitle !== 'string') {
+        return 'Missing required "issueTitle" parameter';
+      }
+      if (issueTitle.length > 300) {
+        return 'issueTitle exceeds 300 characters limit';
+      }
+      if (typeof currentCode === 'string' && currentCode.length > 5000) {
+        return 'currentCode exceeds 5,000 characters limit';
+      }
+      return null;
+    }
+
+    case 'content-section': {
+      const { topic, context } = body;
+      if (!topic || typeof topic !== 'string') {
+        return 'Missing required "topic" parameter';
+      }
+      if (topic.length > 300) {
+        return 'topic exceeds 300 characters limit';
+      }
+      if (typeof context === 'string' && context.length > 5000) {
+        return 'context exceeds 5,000 characters limit';
+      }
+      return null;
+    }
+
+    case 'simplify-tone': {
+      const { text } = body;
+      if (!text || typeof text !== 'string') {
+        return 'Missing required "text" parameter';
+      }
+      if (text.length > 6000) {
+        return 'Input text exceeds 6,000 characters limit. Please simplify a shorter excerpt.';
+      }
+      return null;
+    }
+
+    case 'snippet-bait': {
+      const { query, context } = body;
+      if (!query || typeof query !== 'string') {
+        return 'Missing required "query" parameter';
+      }
+      if (query.length > 300) {
+        return 'query parameter exceeds 300 characters limit';
+      }
+      if (typeof context === 'string' && context.length > 5000) {
+        return 'context exceeds 5,000 characters limit';
+      }
+      return null;
+    }
+
+    case 'scratchpad-assist': {
+      const { action, draftText, targetKeyword } = body;
+      if (
+        action !== 'insert-keywords' &&
+        action !== 'improve-intro' &&
+        action !== 'simplify-reading'
+      ) {
+        return 'Invalid or missing "action" for scratchpad-assist. Supported: insert-keywords, improve-intro, simplify-reading.';
+      }
+      if (!targetKeyword || typeof targetKeyword !== 'string') {
+        return 'Missing required "targetKeyword" parameter';
+      }
+      if (targetKeyword.length > 200) {
+        return 'targetKeyword exceeds 200 characters limit';
+      }
+      if (typeof draftText === 'string' && draftText.length > 15000) {
+        return 'Draft text exceeds 15,000 characters limit for AI assistant.';
+      }
+      return null;
+    }
+
+    case 'internal-link-strategy': {
+      const { pageTitle, pageUrl, targetKeyword } = body;
+      if (!pageTitle || !pageUrl || !targetKeyword) {
+        return 'Missing required "pageTitle", "pageUrl", or "targetKeyword" parameters';
+      }
+      if (typeof pageTitle === 'string' && pageTitle.length > 300) {
+        return 'pageTitle exceeds 300 characters limit';
+      }
+      if (typeof targetKeyword === 'string' && targetKeyword.length > 200) {
+        return 'targetKeyword exceeds 200 characters limit';
+      }
+      return null;
+    }
+
+    case 'topical-gap-blueprint': {
+      const { targetUrl, missingKeywords } = body;
+      if (!targetUrl || typeof targetUrl !== 'string') {
+        return 'Missing required "targetUrl" parameter';
+      }
+      if (targetUrl.length > 1000) {
+        return 'targetUrl exceeds 1,000 characters limit';
+      }
+      if (!Array.isArray(missingKeywords) || missingKeywords.length === 0) {
+        return 'Missing required "missingKeywords" list for topical blueprint';
+      }
+      return null;
+    }
+
+    case 'action-roadmap-plan': {
+      const { targetUrl, actions } = body;
+      if (!targetUrl || typeof targetUrl !== 'string') {
+        return 'Missing required "targetUrl" parameter';
+      }
+      if (!Array.isArray(actions) || actions.length === 0) {
+        return 'Missing required "actions" list for sprint roadmap';
+      }
+      return null;
+    }
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     // 0. CSRF / Origin Guard
@@ -95,7 +253,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Parse and validate payload first (before credit reservation)
+    // 3. Parse and validate FULL payload BEFORE reserving a credit (prevents burning credits on 400 errors)
     const contentLength = req.headers.get('content-length');
     if (contentLength && Number(contentLength) > 200 * 1024) {
       return NextResponse.json(
@@ -116,7 +274,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing or invalid "type" parameter' }, { status: 400 });
     }
 
-    // 4. Atomically reserve 1 AI credit BEFORE calling Gemini (eliminates race condition)
+    const validationError = validateAiPayload(type, body);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
+    }
+
+    // 4. Atomically reserve 1 AI credit AFTER input validation succeeds
     const reservation = await reserveUserCredit(userEmail);
     if (!reservation.success) {
       return NextResponse.json(
@@ -131,242 +294,142 @@ export async function POST(req: NextRequest) {
 
     let generatedData: unknown;
 
-    // 5. Route generation request to appropriate Gemini handler with automatic refund on failure
+    // 5. Route generation request to Gemini with guaranteed refund on any failure
     try {
-      switch (type) {
-      case 'meta-rewrite': {
-        const { title, description, targetKeyword, pageUrl } = body;
-        if (typeof title === 'string' && title.length > 300) {
-          return NextResponse.json({ error: 'Title parameter exceeds 300 characters limit' }, { status: 400 });
+      switch (type as SupportedAiType) {
+        case 'meta-rewrite': {
+          const { title, description, targetKeyword, pageUrl } = body;
+          generatedData = await generateMetaRewrite({
+            title: typeof title === 'string' ? title.slice(0, 300) : undefined,
+            description: typeof description === 'string' ? description.slice(0, 1000) : undefined,
+            targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : undefined,
+            pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : undefined,
+          });
+          break;
         }
-        if (typeof description === 'string' && description.length > 1000) {
-          return NextResponse.json({ error: 'Description parameter exceeds 1,000 characters limit' }, { status: 400 });
-        }
-        generatedData = await generateMetaRewrite({
-          title: typeof title === 'string' ? title.slice(0, 300) : undefined,
-          description: typeof description === 'string' ? description.slice(0, 1000) : undefined,
-          targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : undefined,
-          pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : undefined,
-        });
-        break;
-      }
 
-      case 'fix-recommendation': {
-        const { issueTitle, issueCategory, issueDescription, currentCode, pageUrl } = body;
-        if (!issueTitle || typeof issueTitle !== 'string') {
-          return NextResponse.json({ error: 'Missing required "issueTitle" parameter' }, { status: 400 });
+        case 'fix-recommendation': {
+          const { issueTitle, issueCategory, issueDescription, currentCode, pageUrl } = body;
+          generatedData = await generateFixRecommendation({
+            issueTitle: String(issueTitle).slice(0, 300),
+            issueCategory: typeof issueCategory === 'string' ? issueCategory.slice(0, 100) : 'SEO Audit',
+            issueDescription: typeof issueDescription === 'string' ? issueDescription.slice(0, 2000) : 'Technical SEO recommendation',
+            currentCode: typeof currentCode === 'string' ? currentCode.slice(0, 5000) : undefined,
+            pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : undefined,
+          });
+          break;
         }
-        if (issueTitle.length > 300) {
-          return NextResponse.json({ error: 'issueTitle exceeds 300 characters limit' }, { status: 400 });
-        }
-        if (typeof currentCode === 'string' && currentCode.length > 5000) {
-          return NextResponse.json({ error: 'currentCode exceeds 5,000 characters limit' }, { status: 400 });
-        }
-        generatedData = await generateFixRecommendation({
-          issueTitle: issueTitle.slice(0, 300),
-          issueCategory: typeof issueCategory === 'string' ? issueCategory.slice(0, 100) : 'SEO Audit',
-          issueDescription: typeof issueDescription === 'string' ? issueDescription.slice(0, 2000) : 'Technical SEO recommendation',
-          currentCode: typeof currentCode === 'string' ? currentCode.slice(0, 5000) : undefined,
-          pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : undefined,
-        });
-        break;
-      }
 
-      case 'content-section': {
-        const { topic, targetKeyword, sectionHeading, context } = body;
-        if (!topic || typeof topic !== 'string') {
-          return NextResponse.json({ error: 'Missing required "topic" parameter' }, { status: 400 });
+        case 'content-section': {
+          const { topic, targetKeyword, sectionHeading, context } = body;
+          generatedData = await generateContentSection({
+            topic: String(topic).slice(0, 300),
+            targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : String(topic).slice(0, 300),
+            sectionHeading: typeof sectionHeading === 'string' ? sectionHeading.slice(0, 300) : undefined,
+            context: typeof context === 'string' ? context.slice(0, 5000) : undefined,
+          });
+          break;
         }
-        if (topic.length > 300) {
-          return NextResponse.json({ error: 'topic exceeds 300 characters limit' }, { status: 400 });
-        }
-        if (typeof context === 'string' && context.length > 5000) {
-          return NextResponse.json({ error: 'context exceeds 5,000 characters limit' }, { status: 400 });
-        }
-        generatedData = await generateContentSection({
-          topic: topic.slice(0, 300),
-          targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : topic.slice(0, 300),
-          sectionHeading: typeof sectionHeading === 'string' ? sectionHeading.slice(0, 300) : undefined,
-          context: typeof context === 'string' ? context.slice(0, 5000) : undefined,
-        });
-        break;
-      }
 
-      case 'simplify-tone': {
-        const { text, targetGrade } = body;
-        if (!text || typeof text !== 'string') {
-          return NextResponse.json({ error: 'Missing required "text" parameter' }, { status: 400 });
+        case 'simplify-tone': {
+          const { text, targetGrade } = body;
+          generatedData = await generateReadabilityRewrite({
+            text: String(text).slice(0, 6000),
+            targetGrade: typeof targetGrade === 'string' ? targetGrade.slice(0, 100) : undefined,
+          });
+          break;
         }
-        if (text.length > 6000) {
-          return NextResponse.json(
-            { error: 'Input text exceeds 6,000 characters limit. Please simplify a shorter excerpt.' },
-            { status: 400 }
-          );
-        }
-        generatedData = await generateReadabilityRewrite({
-          text: text.slice(0, 6000),
-          targetGrade: typeof targetGrade === 'string' ? targetGrade.slice(0, 100) : undefined,
-        });
-        break;
-      }
 
-      case 'snippet-bait': {
-        const { query, format, heading, context } = body;
-        if (!query || typeof query !== 'string') {
-          return NextResponse.json({ error: 'Missing required "query" parameter' }, { status: 400 });
+        case 'snippet-bait': {
+          const { query, format, heading, context } = body;
+          generatedData = await generateSnippetBait({
+            query: String(query).slice(0, 300),
+            format: typeof format === 'string' ? format.slice(0, 50) : undefined,
+            heading: typeof heading === 'string' ? heading.slice(0, 300) : undefined,
+            context: typeof context === 'string' ? context.slice(0, 5000) : undefined,
+          });
+          break;
         }
-        if (query.length > 300) {
-          return NextResponse.json({ error: 'query parameter exceeds 300 characters limit' }, { status: 400 });
-        }
-        if (typeof context === 'string' && context.length > 5000) {
-          return NextResponse.json({ error: 'context exceeds 5,000 characters limit' }, { status: 400 });
-        }
-        generatedData = await generateSnippetBait({
-          query: query.slice(0, 300),
-          format: typeof format === 'string' ? format.slice(0, 50) : undefined,
-          heading: typeof heading === 'string' ? heading.slice(0, 300) : undefined,
-          context: typeof context === 'string' ? context.slice(0, 5000) : undefined,
-        });
-        break;
-      }
 
-      case 'scratchpad-assist': {
-        const { action, draftText, targetKeyword, missingKeywords } = body;
-        if (
-          action !== 'insert-keywords' &&
-          action !== 'improve-intro' &&
-          action !== 'simplify-reading'
-        ) {
-          return NextResponse.json(
-            { error: 'Invalid or missing "action" for scratchpad-assist. Supported: insert-keywords, improve-intro, simplify-reading.' },
-            { status: 400 }
-          );
+        case 'scratchpad-assist': {
+          const { action, draftText, targetKeyword, missingKeywords } = body;
+          generatedData = await assistContentScratchpad({
+            action: action as 'insert-keywords' | 'improve-intro' | 'simplify-reading',
+            draftText: typeof draftText === 'string' ? draftText.slice(0, 15000) : '',
+            targetKeyword: String(targetKeyword).slice(0, 200),
+            missingKeywords: Array.isArray(missingKeywords)
+              ? missingKeywords.slice(0, 20).filter((k): k is string => typeof k === 'string').map((k) => k.slice(0, 100))
+              : [],
+          });
+          break;
         }
-        if (!targetKeyword || typeof targetKeyword !== 'string') {
-          return NextResponse.json(
-            { error: 'Missing required "targetKeyword" parameter' },
-            { status: 400 }
-          );
-        }
-        if (targetKeyword.length > 200) {
-          return NextResponse.json({ error: 'targetKeyword exceeds 200 characters limit' }, { status: 400 });
-        }
-        if (typeof draftText === 'string' && draftText.length > 15000) {
-          return NextResponse.json(
-            { error: 'Draft text exceeds 15,000 characters limit for AI assistant.' },
-            { status: 400 }
-          );
-        }
-        generatedData = await assistContentScratchpad({
-          action,
-          draftText: typeof draftText === 'string' ? draftText.slice(0, 15000) : '',
-          targetKeyword: targetKeyword.slice(0, 200),
-          missingKeywords: Array.isArray(missingKeywords)
-            ? missingKeywords.slice(0, 20).filter((k): k is string => typeof k === 'string').map(k => k.slice(0, 100))
-            : [],
-        });
-        break;
-      }
 
-      case 'internal-link-strategy': {
-        const { pageTitle, pageUrl, targetKeyword, headings, existingLinks } = body;
-        if (!pageTitle || !pageUrl || !targetKeyword) {
-          return NextResponse.json(
-            { error: 'Missing required "pageTitle", "pageUrl", or "targetKeyword" parameters' },
-            { status: 400 }
-          );
+        case 'internal-link-strategy': {
+          const { pageTitle, pageUrl, targetKeyword, headings, existingLinks } = body;
+          generatedData = await generateInternalLinkStrategy({
+            pageTitle: typeof pageTitle === 'string' ? pageTitle.slice(0, 300) : '',
+            pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : '',
+            targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : '',
+            headings: Array.isArray(headings)
+              ? headings.slice(0, 30).filter((h): h is string => typeof h === 'string').map((h) => h.slice(0, 200))
+              : [],
+            existingLinks: Array.isArray(existingLinks) ? existingLinks.slice(0, 30) : [],
+          });
+          break;
         }
-        if (typeof pageTitle === 'string' && pageTitle.length > 300) {
-          return NextResponse.json({ error: 'pageTitle exceeds 300 characters limit' }, { status: 400 });
-        }
-        if (typeof targetKeyword === 'string' && targetKeyword.length > 200) {
-          return NextResponse.json({ error: 'targetKeyword exceeds 200 characters limit' }, { status: 400 });
-        }
-        generatedData = await generateInternalLinkStrategy({
-          pageTitle: typeof pageTitle === 'string' ? pageTitle.slice(0, 300) : '',
-          pageUrl: typeof pageUrl === 'string' ? pageUrl.slice(0, 1000) : '',
-          targetKeyword: typeof targetKeyword === 'string' ? targetKeyword.slice(0, 200) : '',
-          headings: Array.isArray(headings)
-            ? headings.slice(0, 30).filter((h): h is string => typeof h === 'string').map(h => h.slice(0, 200))
-            : [],
-          existingLinks: Array.isArray(existingLinks) ? existingLinks.slice(0, 30) : [],
-        });
-        break;
-      }
 
-      case 'topical-gap-blueprint': {
-        const { targetUrl, targetTitle, targetDescription, targetHeadings, competitorUrls, missingKeywords, searchIntent } = body;
-        if (!targetUrl || typeof targetUrl !== 'string') {
-          return NextResponse.json(
-            { error: 'Missing required "targetUrl" parameter' },
-            { status: 400 }
-          );
+        case 'topical-gap-blueprint': {
+          const { targetUrl, targetTitle, targetDescription, targetHeadings, competitorUrls, missingKeywords, searchIntent } = body;
+          generatedData = await generateTopicalGapBlueprint({
+            targetUrl: String(targetUrl).slice(0, 1000),
+            targetTitle: typeof targetTitle === 'string' ? targetTitle.slice(0, 300) : undefined,
+            targetDescription: typeof targetDescription === 'string' ? targetDescription.slice(0, 1000) : undefined,
+            targetHeadings: Array.isArray(targetHeadings)
+              ? targetHeadings.slice(0, 15).filter((h): h is string => typeof h === 'string').map((h) => h.slice(0, 200))
+              : [],
+            competitorUrls: Array.isArray(competitorUrls)
+              ? competitorUrls.slice(0, 5).filter((u): u is string => typeof u === 'string').map((u) => u.slice(0, 500))
+              : [],
+            missingKeywords: (missingKeywords as unknown[])
+              .slice(0, 20)
+              .filter((k): k is string => typeof k === 'string')
+              .map((k) => k.slice(0, 100)),
+            searchIntent: typeof searchIntent === 'string' ? searchIntent.slice(0, 100) : undefined,
+          });
+          break;
         }
-        if (targetUrl.length > 1000) {
-          return NextResponse.json({ error: 'targetUrl exceeds 1,000 characters limit' }, { status: 400 });
-        }
-        if (!Array.isArray(missingKeywords) || missingKeywords.length === 0) {
-          return NextResponse.json(
-            { error: 'Missing required "missingKeywords" list for topical blueprint' },
-            { status: 400 }
-          );
-        }
-        generatedData = await generateTopicalGapBlueprint({
-          targetUrl: targetUrl.slice(0, 1000),
-          targetTitle: typeof targetTitle === 'string' ? targetTitle.slice(0, 300) : undefined,
-          targetDescription: typeof targetDescription === 'string' ? targetDescription.slice(0, 1000) : undefined,
-          targetHeadings: Array.isArray(targetHeadings)
-            ? targetHeadings.slice(0, 15).filter((h): h is string => typeof h === 'string').map((h) => h.slice(0, 200))
-            : [],
-          competitorUrls: Array.isArray(competitorUrls)
-            ? competitorUrls.slice(0, 5).filter((u): u is string => typeof u === 'string').map((u) => u.slice(0, 500))
-            : [],
-          missingKeywords: missingKeywords
-            .slice(0, 20)
-            .filter((k): k is string => typeof k === 'string')
-            .map((k) => k.slice(0, 100)),
-          searchIntent: typeof searchIntent === 'string' ? searchIntent.slice(0, 100) : undefined,
-        });
-        break;
-      }
 
-      case 'action-roadmap-plan': {
-        const { targetUrl, targetTitle, targetDomain, competitorDomains, actions } = body;
-        if (!targetUrl || typeof targetUrl !== 'string') {
-          return NextResponse.json(
-            { error: 'Missing required "targetUrl" parameter' },
-            { status: 400 }
-          );
+        case 'action-roadmap-plan': {
+          const { targetUrl, targetTitle, targetDomain, competitorDomains, actions } = body;
+          generatedData = await generateActionRoadmapPlan({
+            targetUrl: String(targetUrl).slice(0, 1000),
+            targetTitle: typeof targetTitle === 'string' ? targetTitle.slice(0, 300) : undefined,
+            targetDomain: typeof targetDomain === 'string' ? targetDomain.slice(0, 200) : 'target domain',
+            competitorDomains: Array.isArray(competitorDomains)
+              ? competitorDomains.slice(0, 5).filter((c): c is string => typeof c === 'string').map((c) => c.slice(0, 200))
+              : [],
+            actions: (actions as any[]).slice(0, 15),
+          });
+          break;
         }
-        if (!Array.isArray(actions) || actions.length === 0) {
-          return NextResponse.json(
-            { error: 'Missing required "actions" list for sprint roadmap' },
-            { status: 400 }
-          );
-        }
-        generatedData = await generateActionRoadmapPlan({
-          targetUrl: targetUrl.slice(0, 1000),
-          targetTitle: typeof targetTitle === 'string' ? targetTitle.slice(0, 300) : undefined,
-          targetDomain: typeof targetDomain === 'string' ? targetDomain.slice(0, 200) : 'target domain',
-          competitorDomains: Array.isArray(competitorDomains)
-            ? competitorDomains.slice(0, 5).filter((c): c is string => typeof c === 'string').map((c) => c.slice(0, 200))
-            : [],
-          actions: actions.slice(0, 15),
-        });
-        break;
-      }
-
-      default:
-        await refundUserCredit(userEmail);
-        return NextResponse.json(
-          { error: `Unsupported generation type: "${type}". Supported: meta-rewrite, fix-recommendation, content-section, simplify-tone, snippet-bait, scratchpad-assist, internal-link-strategy, topical-gap-blueprint, action-roadmap-plan.` },
-          { status: 400 }
-        );
       }
     } catch (geminiError: any) {
       // Auto-refund credit if Gemini call fails
       await refundUserCredit(userEmail);
-      throw geminiError;
+      const errMsg = geminiError instanceof Error ? geminiError.message : 'AI generation failed';
+      const status = errMsg.includes('GEMINI_API_KEY')
+        ? 503
+        : errMsg.includes('Quota Exceeded') || errMsg.includes('Rate Limit')
+        ? 429
+        : 502;
+      return NextResponse.json(
+        {
+          error: errMsg,
+          success: false,
+          creditRefunded: true,
+        },
+        { status }
+      );
     }
 
     // 6. Log activity to user_ai_history

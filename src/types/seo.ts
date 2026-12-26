@@ -121,6 +121,11 @@ export interface TechnicalAudit {
   hasViewportMeta: boolean;
   hasHttps: boolean;
   hasCharsetMeta: boolean;
+  httpStatusCode?: number;
+  xRobotsTag?: string | null;
+  contentEncoding?: string | null;
+  hasHsts?: boolean;
+  hreflangTags?: { lang: string; href: string }[];
   technicalScore: number; // 0 - 100
   technicalGrade: 'Fast & Optimized' | 'Moderate Overhead' | 'Heavy & Unoptimized';
   warnings: string[];
@@ -156,6 +161,31 @@ export interface SpaDiagnostic {
   spaWarning?: string;
 }
 
+export type KeywordMatchQuality = 'exact' | 'partial' | 'missing';
+
+export interface TargetKeywordPageAnalysis {
+  keyword: string;
+  keywordScore: number; // 0 - 100
+  status: 'Strong' | 'Partial' | 'Weak' | 'Missing';
+  inTitle: boolean;
+  titleMatch: KeywordMatchQuality;
+  inH1: boolean;
+  h1Match: KeywordMatchQuality;
+  inMetaDescription: boolean;
+  descriptionMatch: KeywordMatchQuality;
+  inSubheadings: boolean;
+  subheadingMatches: number;
+  inUrlSlug: boolean;
+  isRootUrl: boolean;
+  inOpeningText: boolean;
+  openingMatch: KeywordMatchQuality;
+  bodyCount: number;
+  bodyDensity: number; // %
+  isStuffing: boolean;
+  tokenCoveragePercent: number;
+  missingSignals: string[];
+}
+
 export interface SinglePageAudit {
   url: string;
   fetchTimeMs: number;
@@ -164,6 +194,8 @@ export interface SinglePageAudit {
   wordCount: number;
   characterCount: number;
   readingTimeMinutes: number;
+  openingText?: string;
+  targetKeywordAnalysis?: TargetKeywordPageAnalysis;
   meta: MetaData;
   headings: HeadingItem[];
   imageAudit: ImageAudit;
@@ -193,6 +225,15 @@ export interface KeywordGapItem {
 export interface KeywordGapAnalysis {
   totalUniqueKeywords: number;
   targetPageUrl?: string;
+  targetKeywordSummary?: {
+    keyword: string;
+    targetPageCount: number;
+    targetPageDensity: number;
+    competitorMaxDensity: number;
+    competitorAvgDensity: number;
+    topCompetitorUrl: string;
+    presenceMap: { [url: string]: { count: number; density: number } };
+  };
   yourPageMissingGaps?: KeywordGapItem[];
   commonCoreKeywords: KeywordGapItem[];
   keywordGaps: KeywordGapItem[];
@@ -210,7 +251,7 @@ export type OpportunityLevel = 'High' | 'Medium' | 'Low';
 export interface SerpConsensusPattern {
   frequencyRatio: string; // e.g. "5/5", "4/5", "3/5"
   frequencyPercent: number; // e.g. 100, 80, 60
-  patternType: 'TOPIC' | 'QUESTION' | 'STRUCTURE' | 'SCHEMA' | 'INTENT';
+  patternType: 'TOPIC' | 'QUESTION' | 'STRUCTURE' | 'SCHEMA' | 'INTENT' | 'KEYWORD';
   title: string;
   description: string;
   isPresentOnTarget: boolean;
@@ -239,6 +280,16 @@ export interface SerpAlignmentReport {
   strengthsCount: number;
   targetUrl: string;
   targetKeyword?: string;
+  targetKeywordBreakdown?: TargetKeywordPageAnalysis;
+  competitorKeywordCoverage?: {
+    keyword: string;
+    competitorsInTitle: number;
+    competitorsInH1: number;
+    competitorsInDescription: number;
+    competitorsInOpening: number;
+    avgCompetitorDensity: number;
+    avgCompetitorScore: number;
+  };
   top3Opportunities: {
     title: string;
     category: string;

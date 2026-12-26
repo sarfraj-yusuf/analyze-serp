@@ -3,6 +3,14 @@ import { MetaData, HeadingItem, ImageAudit, ImageItem, LinkAudit, LinkItem, SpaD
 import { enhanceLinkAudit } from './link-inspector';
 import { validateUrlSafety, safeFetchWithSsrf } from './ssrf-protection';
 import { performSpaFallbackExtraction } from './spa-extractor';
+import { isHeadlessRendererConfigured, renderWithRemoteHeadless } from './headless-renderer';
+
+export interface ScrapedResponseHeaders {
+  statusCode: number;
+  xRobotsTag: string | null;
+  contentEncoding: string | null;
+  hasHsts: boolean;
+}
 
 export interface ScrapedRawDOM {
   url: string;
@@ -10,6 +18,7 @@ export interface ScrapedRawDOM {
   html: string;
   fetchTimeMs: number;
   ttfbMs: number;
+  responseHeaders?: ScrapedResponseHeaders;
   meta: MetaData;
   headings: HeadingItem[];
   imageAudit: ImageAudit;
@@ -237,81 +246,97 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
 
   const ttfbStart = Date.now();
   let response: Response;
+  let html: string;
+  let finalUrl: string;
+  let ttfbMs: number;
+  let responseHeaders: ScrapedResponseHeaders;
+
   try {
-    response = await safeFetchWithSsrf(formattedUrl, {
-      signal: controller.signal,
-      headers: browserHeaders,
-      maxRedirects: 5,
-    });
-  } catch (fetchErr: any) {
-    // If the 8-second timer aborted the request, do NOT retry; fail immediately
-    if (fetchErr.name === 'AbortError' || controller.signal.aborted) {
-      throw new Error(`Connection Timeout: Target website at ${formattedUrl} took longer than 8 seconds to respond.`);
-    }
-
-    // If https connection failed (e.g. SSL/TLS handshake error) and user entered bare domain without protocol, try http fallback
-    if (formattedUrl.startsWith('https://') && !/^https:\/\//i.test(targetUrl.trim())) {
-      const fallbackUrl = `http://${targetUrl.trim().replace(/^https?:\/\//i, '')}`;
-      // Generate new headers with correct Host for fallback URL
-      const fallbackHeaders = getRotatingBrowserHeaders(fallbackUrl, profileIndex);
-      try {
-        response = await safeFetchWithSsrf(fallbackUrl, {
-          signal: controller.signal,
-          headers: fallbackHeaders,
-          maxRedirects: 5,
-        });
-      } catch (fallbackErr: any) {
-        throw formatNetworkError(fallbackErr, formattedUrl);
+    try {
+      response = await safeFetchWithSsrf(formattedUrl, {
+        signal: controller.signal,
+        headers: browserHeaders,
+        maxRedirects: 5,
+      });
+    } catch (fetchErr: any) {
+      // If the 8-second timer aborted the request, do NOT retry; fail immediately
+      if (fetchErr.name === 'AbortError' || controller.signal.aborted) {
+        throw new Error(`Connection Timeout: Target website at ${formattedUrl} took longer than 8 seconds to respond.`);
       }
-    } else {
-      throw formatNetworkError(fetchErr, formattedUrl);
+
+      // If https connection failed (e.g. SSL/TLS handshake error) and user entered bare domain without protocol, try http fallback
+      if (formattedUrl.startsWith('https://') && !/^https:\/\//i.test(targetUrl.trim())) {
+        const fallbackUrl = `http://${targetUrl.trim().replace(/^https?:\/\//i, '')}`;
+        const fallbackHeaders = getRotatingBrowserHeaders(fallbackUrl, profileIndex);
+        try {
+          response = await safeFetchWithSsrf(fallbackUrl, {
+            signal: controller.signal,
+            headers: fallbackHeaders,
+            maxRedirects: 5,
+          });
+        } catch (fallbackErr: any) {
+          throw formatNetworkError(fallbackErr, formattedUrl);
+        }
+      } else {
+        throw formatNetworkError(fetchErr, formattedUrl);
+      }
     }
-  }
 
-  const ttfbMs = Date.now() - ttfbStart;
+    ttfbMs = Date.now() - ttfbStart;
 
-  if (!response.ok) {
-    const serverHeader = response.headers.get('server') || '';
-    const cfRay = response.headers.get('cf-ray');
-    if (response.status === 403 || response.status === 503) {
-      if (cfRay || serverHeader.toLowerCase().includes('cloudflare')) {
+    if (!response.ok) {
+      const serverHeader = response.headers.get('server') || '';
+      const cfRay = response.headers.get('cf-ray');
+      if (response.status === 403 || response.status === 503) {
+        if (cfRay || serverHeader.toLowerCase().includes('cloudflare')) {
+          throw new Error(
+            `Cloudflare Bot Protection: The website at ${formattedUrl} requires an interactive browser challenge (HTTP ${response.status}). Automated crawling was declined by their security policy.`
+          );
+        }
         throw new Error(
-          `Cloudflare Bot Protection: The website at ${formattedUrl} requires an interactive browser challenge (HTTP ${response.status}). Automated crawling was declined by their security policy.`
+          `Access Denied (HTTP ${response.status}): The website at ${formattedUrl} blocked automated crawling requests.`
         );
       }
+      if (response.status === 404) {
+        throw new Error(`Page Not Found (HTTP 404): The webpage at ${formattedUrl} does not exist or has been removed.`);
+      }
+      throw new Error(`HTTP Error ${response.status}: ${response.statusText} while fetching ${formattedUrl}`);
+    }
+
+    // Validate Content-Type
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType && !contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')) {
       throw new Error(
-        `Access Denied (HTTP ${response.status}): The website at ${formattedUrl} blocked automated crawling requests.`
+        `Unsupported Content-Type: Target URL returned "${contentType}". AnalyzeSERP only audits HTML webpages.`
       );
     }
-    if (response.status === 404) {
-      throw new Error(`Page Not Found (HTTP 404): The webpage at ${formattedUrl} does not exist or has been removed.`);
+
+    // Content Length Guard (Max 5MB)
+    const contentLength = Number(response.headers.get('content-length'));
+    if (contentLength && contentLength > 5 * 1024 * 1024) {
+      throw new Error(
+        `Payload Too Large: Webpage size (${(contentLength / 1024 / 1024).toFixed(1)}MB) exceeds the 5MB crawl limit.`
+      );
     }
-    throw new Error(`HTTP Error ${response.status}: ${response.statusText} while fetching ${formattedUrl}`);
+
+    responseHeaders = {
+      statusCode: response.status,
+      xRobotsTag: response.headers.get('x-robots-tag')?.trim() || null,
+      contentEncoding: response.headers.get('content-encoding')?.trim() || null,
+      hasHsts: Boolean(response.headers.get('strict-transport-security')),
+    };
+
+    finalUrl = response.url || formattedUrl;
+
+    // Body download stream is protected by 8-second global timeout and strict 5MB chunked stream limit
+    html = await readBodyWithLimit(response, 5 * 1024 * 1024);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
-  // Validate Content-Type
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType && !contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')) {
-    throw new Error(
-      `Unsupported Content-Type: Target URL returned "${contentType}". AnalyzeSERP only audits HTML webpages.`
-    );
-  }
-
-  // Content Length Guard (Max 5MB)
-  const contentLength = Number(response.headers.get('content-length'));
-  if (contentLength && contentLength > 5 * 1024 * 1024) {
-    throw new Error(
-      `Payload Too Large: Webpage size (${(contentLength / 1024 / 1024).toFixed(1)}MB) exceeds the 5MB crawl limit.`
-    );
-  }
-
-  const finalUrl = response.url || formattedUrl;
-
-  // Body download stream is protected by 8-second global timeout and strict 5MB chunked stream limit
-  const html = await readBodyWithLimit(response, 5 * 1024 * 1024);
+  const effectiveBaseUrl = finalUrl || formattedUrl;
   const fetchTimeMs = Date.now() - startTime;
-  clearTimeout(timeoutId);
-  const $ = cheerio.load(html);
+  let $ = cheerio.load(html);
 
   // Clean junk meta tags from DOM inspection
   $('meta[name="next-size-adjust"]').remove();
@@ -330,11 +355,11 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
   const descriptionLength = description.length;
   const descriptionTruncated = descriptionLength > 160;
 
-  const canonicalUrl = $('link[rel="canonical"]').attr('href')?.trim() || null;
+  const canonicalUrl = resolveAssetUrl($('link[rel="canonical"]').attr('href'), effectiveBaseUrl);
   const robotsDirective = $('meta[name="robots"]').attr('content')?.trim() || null;
   const ogTitle = $('meta[property="og:title"]').attr('content')?.trim() || null;
   const ogDescription = $('meta[property="og:description"]').attr('content')?.trim() || null;
-  const ogImage = $('meta[property="og:image"]').attr('content')?.trim() || null;
+  const ogImage = resolveAssetUrl($('meta[property="og:image"]').attr('content'), effectiveBaseUrl);
   const hasJsonLdSchema = $('script[type="application/ld+json"]').length > 0;
 
   const meta: MetaData = {
@@ -368,36 +393,8 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     }
   });
 
-  // 3. Image Audit Extraction
-  const imageList: ImageItem[] = [];
-  let missingAltCount = 0;
-  let webpOrSvgCount = 0;
-
-  $('img').each((_, el) => {
-    const src = $(el).attr('src')?.trim() || $(el).attr('data-src')?.trim() || '';
-    const alt = $(el).attr('alt')?.trim() || '';
-    const hasAlt = alt.length > 0;
-    const isWebpOrSvg = /\.webp(\?.*)?$/i.test(src) || /\.svg(\?.*)?$/i.test(src) || src.startsWith('data:image/svg');
-
-    if (!hasAlt) missingAltCount++;
-    if (isWebpOrSvg) webpOrSvgCount++;
-
-    if (src) {
-      imageList.push({
-        src,
-        alt,
-        hasAlt,
-        isWebpOrSvg,
-      });
-    }
-  });
-
-  const imageAudit: ImageAudit = {
-    totalImages: imageList.length,
-    missingAltCount,
-    webpOrSvgCount,
-    imageList,
-  };
+  // 3. Image Audit Extraction (resolves relative & lazy-loaded image URLs cleanly)
+  const imageAudit: ImageAudit = extractImageAudit($, effectiveBaseUrl);
 
   // 4. Raw Link Extraction
   const rawLinks: {
@@ -409,7 +406,6 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     isUgc?: boolean;
     rel?: string;
   }[] = [];
-  const effectiveBaseUrl = finalUrl || formattedUrl;
   const baseUrlObj = new URL(effectiveBaseUrl);
 
   $('a[href]').each((_, el) => {
@@ -465,11 +461,40 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
 
   const initialBodyText = primaryContainer.text().replace(/\s+/g, ' ').trim();
 
-  // 6. SPA & Client-Rendered Fallback Cascades (Next.js __NEXT_DATA__, JSON-LD articleBody, Meta)
-  const fallbackResult = performSpaFallbackExtraction(html, $, initialBodyText, headings, meta);
-  const cleanBodyText = fallbackResult.cleanBodyText;
-  const finalHeadings = fallbackResult.headings;
-  const spaDiagnostic = fallbackResult.spaDiagnostic;
+  // 6. SPA & Client-Rendered Fallback Cascades (Optional Remote Headless -> Next.js __NEXT_DATA__ -> JSON-LD -> Meta)
+  let fallbackResult = performSpaFallbackExtraction(html, $, initialBodyText, headings, meta);
+  let cleanBodyText = fallbackResult.cleanBodyText;
+  let finalHeadings = fallbackResult.headings;
+  let spaDiagnostic = fallbackResult.spaDiagnostic;
+
+  if (spaDiagnostic?.isClientRenderedSpa && isHeadlessRendererConfigured()) {
+    const renderedHtml = await renderWithRemoteHeadless(effectiveBaseUrl);
+    if (renderedHtml) {
+      const $rendered = cheerio.load(renderedHtml);
+      const renderedClean = cheerio.load(renderedHtml);
+      renderedClean('script, style, nav, footer, header, iframe, aside, noscript, svg, form').remove();
+      const renderedBody = (renderedClean('main').text() || renderedClean('body').text() || '').replace(/\s+/g, ' ').trim();
+      if (renderedBody.length > cleanBodyText.length) {
+        const renderedHeadings: HeadingItem[] = [];
+        $rendered('h1, h2, h3, h4, h5, h6').each((_, el) => {
+          const tag = el.tagName.toLowerCase() as HeadingItem['level'];
+          const text = $rendered(el).text().replace(/\s+/g, ' ').trim();
+          if (text) renderedHeadings.push({ level: tag, text, depth: parseInt(tag.replace('h', ''), 10) });
+        });
+        html = renderedHtml;
+        $ = $rendered;
+        cleanBodyText = renderedBody;
+        if (renderedHeadings.length > finalHeadings.length) {
+          finalHeadings = renderedHeadings;
+        }
+        spaDiagnostic = {
+          isClientRenderedSpa: true,
+          frameworkDetected: spaDiagnostic.frameworkDetected,
+          extractionMethod: 'DOM',
+        };
+      }
+    }
+  }
 
   return {
     url: formattedUrl,
@@ -477,6 +502,7 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     html,
     fetchTimeMs,
     ttfbMs,
+    responseHeaders,
     meta,
     headings: finalHeadings,
     imageAudit,
@@ -488,3 +514,79 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
 }
 
 export const scrapeURL = scrapePage;
+
+/**
+ * Resolves relative, protocol-relative, or root-relative asset/meta URLs against baseUrl.
+ * Preserves data: URLs and returns null for empty or non-URL strings.
+ */
+export function resolveAssetUrl(raw: string | undefined | null, baseUrl: string): string | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return null;
+  if (/^data:/i.test(trimmed)) return trimmed;
+  if (/^(javascript|mailto|tel):/i.test(trimmed)) return null;
+
+  try {
+    return new URL(trimmed, baseUrl).href;
+  } catch {
+    return trimmed;
+  }
+}
+
+function firstSrcsetUrl(srcset: string | undefined | null): string {
+  if (!srcset) return '';
+  const firstEntry = srcset.split(',')[0]?.trim() || '';
+  return firstEntry.split(/\s+/)[0] || '';
+}
+
+/**
+ * Extracts resolved image assets from a Cheerio DOM without miscounting empty/placeholder tags.
+ */
+export function extractImageAudit($: cheerio.CheerioAPI, baseUrl: string): ImageAudit {
+  const imageList: ImageItem[] = [];
+  let missingAltCount = 0;
+  let webpOrSvgCount = 0;
+
+  $('img').each((_, el) => {
+    const rawPrimary = $(el).attr('src')?.trim() || '';
+    const rawLazy =
+      $(el).attr('data-src')?.trim() ||
+      $(el).attr('data-lazy-src')?.trim() ||
+      $(el).attr('data-original')?.trim() ||
+      firstSrcsetUrl($(el).attr('data-srcset')) ||
+      firstSrcsetUrl($(el).attr('srcset')) ||
+      '';
+
+    // Prefer real lazy URL when src is an inline 1x1 spacer data URI
+    const isSpacerPlaceholder = /^data:image\/gif;base64,R0lGOD/i.test(rawPrimary);
+    const selectedRaw = isSpacerPlaceholder && rawLazy ? rawLazy : rawPrimary || rawLazy;
+
+    const resolvedSrc = resolveAssetUrl(selectedRaw, baseUrl);
+    if (!resolvedSrc || /^data:image\/gif;base64,R0lGOD/i.test(resolvedSrc)) {
+      return;
+    }
+
+    const alt = $(el).attr('alt')?.trim() || '';
+    const hasAlt = alt.length > 0;
+    const isWebpOrSvg =
+      /\.webp(?:[?#].*)?$/i.test(resolvedSrc) ||
+      /\.svg(?:[?#].*)?$/i.test(resolvedSrc) ||
+      /^data:image\/svg/i.test(resolvedSrc);
+
+    if (!hasAlt) missingAltCount++;
+    if (isWebpOrSvg) webpOrSvgCount++;
+
+    imageList.push({
+      src: resolvedSrc,
+      alt,
+      hasAlt,
+      isWebpOrSvg,
+    });
+  });
+
+  return {
+    totalImages: imageList.length,
+    missingAltCount,
+    webpOrSvgCount,
+    imageList,
+  };
+}

@@ -27,6 +27,7 @@ import { Tooltip } from './Tooltip';
 interface KeywordGapMatrixProps {
   results: SinglePageAudit[];
   targetUrl?: string;
+  targetKeyword?: string;
 }
 
 type GapStatusTab = 'yourGaps' | 'common' | 'allGaps' | 'all';
@@ -35,6 +36,7 @@ type NGramFilter = 'all' | '1-gram' | '2-gram' | '3-gram';
 export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   results,
   targetUrl: initialTargetUrl,
+  targetKeyword,
 }) => {
   const validResults = useMemo(
     () => (results || []).filter((r) => r.status === 'success'),
@@ -82,9 +84,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   const [aiTargetKeyword, setAiTargetKeyword] = useState('');
   const [aiContext, setAiContext] = useState('');
 
-  if (validResults.length < 2) return null;
-
-  const currentTargetUrl = targetUrl || validResults[0].url;
+  const currentTargetUrl = targetUrl || validResults[0]?.url || '';
 
   const targetAudit = useMemo(
     () => validResults.find((r) => r.url === currentTargetUrl) || validResults[0],
@@ -96,9 +96,14 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
     [validResults, currentTargetUrl]
   );
 
-  const gapAnalysis = analyzeKeywordGaps(validResults, currentTargetUrl);
+  const gapAnalysis = useMemo(
+    () => analyzeKeywordGaps(validResults, currentTargetUrl, targetKeyword),
+    [validResults, currentTargetUrl, targetKeyword]
+  );
+
   const {
     totalUniqueKeywords,
+    targetKeywordSummary,
     yourPageMissingGaps = [],
     commonCoreKeywords,
     keywordGaps,
@@ -135,6 +140,8 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
       return true;
     });
   }, [baseList, activeGram, searchTerm]);
+
+  if (validResults.length < 2) return null;
 
   // Copy plain words list
   const handleCopyWords = () => {
@@ -199,10 +206,11 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  // AI Draft Section from Missing Keyword Gaps
+  // AI Draft Section from Target Keyword & Missing Keyword Gaps
   const handleDraftWithAi = (specificPhrase?: string) => {
     const primaryTerm =
       specificPhrase ||
+      targetKeyword?.trim() ||
       yourPageMissingGaps[0]?.phrase ||
       filteredList[0]?.phrase ||
       'SEO Content Strategy';
@@ -211,7 +219,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
     setAiTargetKeyword(primaryTerm);
     setAiTopic(`Strategic Guide: ${primaryTerm}`);
     setAiContext(
-      `High-priority missing competitor keyword gaps to cover in subheadings and body paragraphs: ${topGapsList.join(', ')}`
+      `Primary target keyword: "${primaryTerm}". High-priority missing competitor keyword gaps to cover in subheadings and body paragraphs: ${topGapsList.join(', ')}`
     );
     setIsAiWriterOpen(true);
   };
@@ -349,6 +357,29 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 1.5 Primary Target Keyword Benchmark Strip */}
+      {targetKeywordSummary && (
+        <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <Target className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Primary Target Keyword: &ldquo;{targetKeywordSummary.keyword}&rdquo;</span>
+            </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              Your page: <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.targetPageCount}</strong> mentions ({targetKeywordSummary.targetPageDensity}% density) &bull; Competitors avg <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.competitorAvgDensity}%</strong> (max {targetKeywordSummary.competitorMaxDensity}%).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleDraftWithAi(targetKeywordSummary.keyword)}
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-emerald-300/60 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
+          >
+            <Sparkles className="size-3.5" />
+            <span>Draft Section for Keyword</span>
+          </button>
+        </div>
+      )}
 
       {/* 2. Quiet Overview KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
