@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { reserveUserCredit, refundUserCredit } from '@/lib/user-credits';
-import { saveUserAiActivity, getUserByEmail } from '@/lib/db';
+import { saveUserAiActivity, getUserByEmail, checkAiExecutionAllowance, AiFeatureKey } from '@/lib/db';
 import { aiRateLimiter } from '@/lib/rate-limiter';
 import { verifySameOrigin } from '@/lib/csrf';
 import { isValidUrl, normalizeUrl } from '@/lib/url-utils';
@@ -21,6 +21,7 @@ import {
   generateActionRoadmapPlan,
   generateIndexingDiagnosis,
   IndexingDiagnosisLiveTelemetry,
+  runWithAiUsageContext,
 } from '@/lib/gemini';
 
 type SupportedAiType =
@@ -47,6 +48,19 @@ const SUPPORTED_TYPES: readonly SupportedAiType[] = [
   'action-roadmap-plan',
   'indexing-diagnosis',
 ];
+
+const AI_TYPE_TO_FEATURE_KEY: Record<SupportedAiType, AiFeatureKey> = {
+  'meta-rewrite': 'metaRewrite',
+  'fix-recommendation': 'fixRecommendation',
+  'content-section': 'contentTools',
+  'simplify-tone': 'contentTools',
+  'snippet-bait': 'contentTools',
+  'scratchpad-assist': 'contentTools',
+  'internal-link-strategy': 'strategyRoadmaps',
+  'topical-gap-blueprint': 'strategyRoadmaps',
+  'action-roadmap-plan': 'strategyRoadmaps',
+  'indexing-diagnosis': 'indexingDiagnosis',
+};
 
 function validateAiPayload(
   type: string,
@@ -312,6 +326,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // 3.5 Check platform-wide AI kill-switches and daily global budget caps BEFORE reserving user credit
+    const featureKey = AI_TYPE_TO_FEATURE_KEY[type as SupportedAiType];
+    const allowance = await checkAiExecutionAllowance(featureKey);
+    if (!allowance.allowed) {
+      return NextResponse.json(
+        {
+          error: allowance.reason || 'AI generation is temporarily unavailable.',
+          featureDisabled: true,
+          code: allowance.code,
+        },
+        { status: allowance.status }
+      );
+    }
+
     // 4. Atomically reserve 1 AI credit AFTER input validation succeeds
     const reservation = await reserveUserCredit(userEmail);
     if (!reservation.success) {
@@ -330,7 +358,10 @@ export async function POST(req: NextRequest) {
 
     // 5. Route generation request to Gemini with guaranteed refund on any failure
     try {
-      switch (type as SupportedAiType) {
+      await runWithAiUsageContext(
+        { userEmail, source: 'user-ai-tool', actionType: type },
+        async () => {
+          switch (type as SupportedAiType) {
         case 'meta-rewrite': {
           const { title, description, targetKeyword, pageUrl } = body;
           generatedData = await generateMetaRewrite({
@@ -519,7 +550,9 @@ export async function POST(req: NextRequest) {
           });
           break;
         }
-      }
+          }
+        }
+      );
     } catch (geminiError: any) {
       // Auto-refund credit if Gemini call fails
       await refundUserCredit(userEmail);

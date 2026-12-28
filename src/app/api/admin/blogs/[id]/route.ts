@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { verifyAdminSession } from '@/lib/auth-admin';
+import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
 import {
   deleteDbBlogPost,
   getDbBlogPostById,
@@ -128,6 +128,15 @@ export async function PATCH(
     }
     revalidatePath('/sitemap.xml');
 
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'BLOG_UPDATE',
+      'blog_post',
+      updated?.slug || existing.slug,
+      `Updated post #${numericId} (${updated?.status || existing.status}: "${updated?.title || existing.title}")`
+    );
+
     return NextResponse.json({ success: true, post: updated });
   } catch (error) {
     console.error('[Admin Blogs PATCH Error]:', error);
@@ -161,6 +170,14 @@ export async function DELETE(
       revalidatePath('/blog');
       revalidatePath(`/blog/${existing.slug}`);
       revalidatePath('/sitemap.xml');
+      recordAdminAudit(
+        req,
+        authResult.adminEmail,
+        'BLOG_DELETE',
+        'blog_post',
+        existing.slug,
+        `Deleted post #${numericId} ("${existing.title}")`
+      );
     }
 
     return NextResponse.json({ success: true });

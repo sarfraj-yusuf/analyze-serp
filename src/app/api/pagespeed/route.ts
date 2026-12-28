@@ -3,12 +3,24 @@ import { fetchGooglePageSpeedData, CoreWebVitalsData } from '@/lib/pagespeed';
 import { pageSpeedRateLimiter } from '@/lib/rate-limiter';
 import { validateUrlSafety } from '@/lib/ssrf-protection';
 import { LRUCache } from '@/lib/lru-cache';
+import { getSiteConfigurations } from '@/lib/db';
 
 // 1-Hour Bounded LRU Cache (max 200 entries, 1-hour TTL)
 const pageSpeedCache = new LRUCache<CoreWebVitalsData>(200, 60 * 60 * 1000);
 
 export async function POST(req: NextRequest) {
   try {
+    const siteConfig = await getSiteConfigurations();
+    if (!siteConfig.featureFlags.pageSpeedAudit) {
+      return NextResponse.json(
+        {
+          error: 'PageSpeed & Core Web Vitals checks are temporarily paused by an administrator.',
+          featureDisabled: true,
+        },
+        { status: 503 }
+      );
+    }
+
     const clientIp = pageSpeedRateLimiter.getClientIp(req);
     const rateLimit = pageSpeedRateLimiter.check(clientIp, '/api/pagespeed');
 

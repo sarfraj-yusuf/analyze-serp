@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
-import { verifyAdminSession } from '@/lib/auth-admin';
+import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
 import { createDbBlogMedia, getDbBlogMediaList } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -122,6 +122,15 @@ export async function POST(req: Request) {
       size_bytes: file.size,
       data: buffer,
     });
+
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'MEDIA_UPLOAD',
+      'blog_media',
+      safeFilename,
+      `Uploaded blog image ${safeFilename} (${Math.round(file.size / 1024)} KB)`
+    );
 
     return NextResponse.json({ success: true, media: created }, { status: 201 });
   } catch (error) {

@@ -11,6 +11,11 @@ import {
   logSecurityIncident,
   getSiteConfigurations,
   getWaitlistEntries,
+  getAdminAiTokenUsageSummary,
+  getDailyGlobalAiUsageToday,
+  getApiErrorSpikeStats,
+  getAdminGscOverview,
+  getAdminActionLogs,
 } from '@/lib/db';
 import { getDetectedSuspiciousBots } from '@/lib/rate-limiter';
 
@@ -26,6 +31,9 @@ export async function GET(req: Request) {
       );
     }
 
+    const reqUrl = new URL(req.url);
+    const forceHealth = reqUrl.searchParams.get('forceHealth') === '1';
+
     const [
       feedbackList,
       activityLogs,
@@ -36,17 +44,27 @@ export async function GET(req: Request) {
       bannedIps,
       siteConfig,
       waitlistEntries,
+      aiTokenUsage,
+      dailyGlobalAiUsage,
+      apiErrorSpike,
+      adminAuditLogs,
     ] = await Promise.all([
       getAllFeedback(),
       getActivityLogs(),
       getAllUsers(),
       getCompetitorMarketIntelligence(),
-      getSystemHealthTelemetry(),
+      getSystemHealthTelemetry({ forceRefresh: forceHealth }),
       getSecurityIncidents(50),
       getBannedIps(),
       getSiteConfigurations(),
       getWaitlistEntries(),
+      getAdminAiTokenUsageSummary(),
+      getDailyGlobalAiUsageToday(),
+      getApiErrorSpikeStats(),
+      getAdminActionLogs(200),
     ]);
+
+    const gscOverview = await getAdminGscOverview(siteConfig.featureFlags.gscIntegration);
 
     // 1. Calculate Summary Metrics
     const totalFeedbackCount = feedbackList.length;
@@ -207,6 +225,11 @@ export async function GET(req: Request) {
       feedbackTable: feedbackList,
       waitlistEntries,
       siteConfig,
+      aiTokenUsage,
+      dailyGlobalAiUsage,
+      apiErrorSpike,
+      gscOverview,
+      adminAuditLogs,
       suspiciousBots: (() => {
         const liveBots = getDetectedSuspiciousBots();
         const bannedIpSet = new Set(bannedIps.map((b) => b.ip_address));

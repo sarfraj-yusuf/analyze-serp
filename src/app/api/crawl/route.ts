@@ -5,12 +5,23 @@ import { verifySameOrigin } from '@/lib/csrf';
 import { isValidUrl, normalizeUrl } from '@/lib/url-utils';
 import { validateUrlSafety } from '@/lib/ssrf-protection';
 import { auth } from '@/auth';
-import { saveCrawlJobRecord } from '@/lib/db';
+import { saveCrawlJobRecord, getSiteConfigurations } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
     if (!verifySameOrigin(req)) {
       return NextResponse.json({ error: 'Cross-origin crawl request rejected.' }, { status: 403 });
+    }
+
+    const siteConfig = await getSiteConfigurations();
+    if (!siteConfig.featureFlags.siteCrawler) {
+      return NextResponse.json(
+        {
+          error: 'Deep Site Crawler is temporarily paused by an administrator.',
+          featureDisabled: true,
+        },
+        { status: 503 }
+      );
     }
 
     const clientIp = auditRateLimiter.getClientIp(req);

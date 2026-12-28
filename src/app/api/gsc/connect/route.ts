@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { buildGscAuthUrl, getGoogleOAuthCredentials, signGscState } from '@/lib/gsc-client';
+import { getSiteConfigurations } from '@/lib/db';
 
 function resolveOrigin(req: NextRequest): string {
   const configured = (process.env.AUTH_URL || process.env.NEXTAUTH_URL || '').trim();
@@ -12,6 +13,14 @@ function resolveOrigin(req: NextRequest): string {
 
 export async function GET(req: NextRequest) {
   try {
+    const siteConfig = await getSiteConfigurations();
+    if (!siteConfig.featureFlags.gscIntegration) {
+      return NextResponse.json(
+        { error: 'Google Search Console integration is temporarily paused by an administrator.', featureDisabled: true },
+        { status: 503 }
+      );
+    }
+
     const session = await auth();
     if (!session?.user?.email) {
       return NextResponse.redirect(new URL('/login?callbackUrl=/dashboard', resolveOrigin(req)));

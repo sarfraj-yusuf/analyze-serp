@@ -114,6 +114,7 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
   const [executiveNotes, setExecutiveNotes] = useState('');
   const [hideVendorAttribution, setHideVendorAttribution] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isPdfExportDisabled, setIsPdfExportDisabled] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Restore saved agency profile on mount
@@ -148,6 +149,25 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
       setClientName((prev) => (prev === 'Client Website' || !prev.trim() ? host : prev));
     } catch {}
   }, [audit?.url]);
+
+  // Respect live admin feature flag for White-Label PDF Export
+  useEffect(() => {
+    if (!isOpen) return;
+    let mounted = true;
+    fetch('/api/site-config', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (mounted && json?.success && json?.data?.featureFlags?.pdfExport === false) {
+          setIsPdfExportDisabled(true);
+        } else if (mounted) {
+          setIsPdfExportDisabled(false);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -184,6 +204,10 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
 
   const handleGeneratePdf = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPdfExportDisabled) {
+      setError('White-Label PDF Export is temporarily paused by an administrator.');
+      return;
+    }
     setError(null);
     setIsGenerating(true);
 
@@ -466,6 +490,15 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
             </div>
           </div>
 
+          {isPdfExportDisabled && (
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-300" role="alert">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <p className="text-xs font-medium leading-relaxed">
+                White-Label PDF Export is temporarily paused by the site administrator.
+              </p>
+            </div>
+          )}
+
           {error && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-300" role="alert">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -485,7 +518,7 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
 
             <button
               type="submit"
-              disabled={isGenerating}
+              disabled={isGenerating || isPdfExportDisabled}
               className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-60"
             >
               {isGenerating ? (

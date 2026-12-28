@@ -62,8 +62,19 @@ import {
   X,
   LogOut,
   FileText,
+  Trash2,
 } from 'lucide-react';
 import { AdminBlogManager } from '@/components/AdminBlogManager';
+import type {
+  AdminAiTokenUsageSummary,
+  SiteConfigurations,
+  AiFeatureKey,
+  FeatureFlagsConfig,
+  DailyGlobalAiUsageStats,
+  ApiErrorSpikeStats,
+  AdminGscOverview,
+  DbAdminAuditLog,
+} from '@/lib/db';
 
 interface DbUser {
   id: string;
@@ -74,6 +85,8 @@ interface DbUser {
   provider_id: string;
   daily_ai_credits_used: number;
   daily_ai_credits_limit: number;
+  daily_audit_credits_used?: number;
+  daily_audit_credits_limit?: number;
   role?: 'user' | 'pro' | 'admin';
   status?: 'active' | 'suspended';
   last_credit_reset: string | Date;
@@ -97,6 +110,9 @@ interface FeedbackRow {
   message: string;
   email: string | null;
   ip_address: string;
+  triage_status?: 'new' | 'reviewed' | 'resolved' | 'spam';
+  admin_note?: string | null;
+  triaged_at?: string | null;
   created_at: string;
 }
 
@@ -199,6 +215,8 @@ export interface SystemHealthData {
   };
   bannedIpsCount: number;
   incidents24hCount: number;
+  healthCheckedAt?: string;
+  healthCacheHit?: boolean;
 }
 
 function getLatencyStatus(ms: number | undefined | null) {
@@ -246,27 +264,6 @@ interface MaintenanceConfig {
   expectedCompletion: string;
 }
 
-interface AnnouncementBannerConfig {
-  enabled: boolean;
-  badge: string;
-  text: string;
-  linkText: string;
-  linkUrl: string;
-  variant: 'info' | 'promotion' | 'warning' | 'success';
-  dismissable: boolean;
-}
-
-interface CreditLimitsConfig {
-  freeUserDailyCredits: number;
-  proUserDailyCredits: number;
-}
-
-interface SiteConfigurations {
-  maintenance: MaintenanceConfig;
-  announcement: AnnouncementBannerConfig;
-  credits: CreditLimitsConfig;
-}
-
 interface AdminData {
   summary: {
     totalVisitors: number;
@@ -298,8 +295,13 @@ interface AdminData {
   usersList: DbUser[];
   userTable: UserUsageRow[];
   feedbackTable: FeedbackRow[];
-  waitlistEntries?: { id: number; email: string; source: string; created_at: string }[];
+  waitlistEntries?: { id: number; email: string; source: string; status?: 'pending' | 'pro_granted'; created_at: string }[];
   siteConfig?: SiteConfigurations;
+  aiTokenUsage?: AdminAiTokenUsageSummary;
+  dailyGlobalAiUsage?: DailyGlobalAiUsageStats;
+  apiErrorSpike?: ApiErrorSpikeStats;
+  gscOverview?: AdminGscOverview;
+  adminAuditLogs?: DbAdminAuditLog[];
   suspiciousBots?: SuspiciousBotInfo[];
 }
 
@@ -315,7 +317,7 @@ export interface SuspiciousBotInfo {
   status: 'active_flood' | 'quarantined' | 'banned';
 }
 
-export type AdminTab = 'overview' | 'users' | 'market' | 'security' | 'controls' | 'blog' | 'usage' | 'feedback' | 'waitlist';
+export type AdminTab = 'overview' | 'users' | 'ai_usage' | 'market' | 'security' | 'controls' | 'blog' | 'usage' | 'feedback' | 'waitlist' | 'audit_log';
 
 export default function AdminPage() {
   const { data: session, status: authStatus } = useSession();
@@ -356,12 +358,26 @@ export default function AdminPage() {
   const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'pro' | 'free' | 'suspended'>('all');
   const [selectedToolFilter, setSelectedToolFilter] = useState('All');
   const [feedbackSubTab, setFeedbackSubTab] = useState<'all' | 'contact' | 'feedback'>('all');
+  const [feedbackStatusFilter, setFeedbackStatusFilter] = useState<'all' | 'new' | 'reviewed' | 'resolved' | 'spam'>('all');
+  const [triagingFeedbackId, setTriagingFeedbackId] = useState<number | null>(null);
+  const [confirmDeleteFeedbackId, setConfirmDeleteFeedbackId] = useState<number | null>(null);
+  const [noteModalFeedback, setNoteModalFeedback] = useState<FeedbackRow | null>(null);
+  const [feedbackNoteInput, setFeedbackNoteInput] = useState('');
+  const [auditLogActionFilter, setAuditLogActionFilter] = useState<string>('ALL');
   const [actionInProgressEmail, setActionInProgressEmail] = useState<string | null>(null);
 
-  // User Management Role Menu & Custom Credit Modal State
+  // User Management Role Menu, Bulk Selection & Custom Quota Modal State
   const [openRoleMenuEmail, setOpenRoleMenuEmail] = useState<string | null>(null);
-  const [creditModalUser, setCreditModalUser] = useState<{ email: string; currentLimit: number } | null>(null);
+  const [selectedUserEmails, setSelectedUserEmails] = useState<string[]>([]);
+  const [isRunningBulkAction, setIsRunningBulkAction] = useState(false);
+  const [grantingWaitlistEmail, setGrantingWaitlistEmail] = useState<string | null>(null);
+  const [creditModalUser, setCreditModalUser] = useState<{
+    email: string;
+    currentAiLimit: number;
+    currentAuditLimit: number;
+  } | null>(null);
   const [customLimitInput, setCustomLimitInput] = useState<number>(5);
+  const [customAuditLimitInput, setCustomAuditLimitInput] = useState<number>(20);
   const [isSubmittingCreditModal, setIsSubmittingCreditModal] = useState(false);
 
   // Security & Blacklist Form State
@@ -377,6 +393,27 @@ export default function AdminPage() {
     maintenance: { enabled: false, title: 'Scheduled Platform Maintenance', message: '', level: 'banner_only', expectedCompletion: '' },
     announcement: { enabled: true, badge: 'Public Beta', text: '', linkText: 'Start Free Audit', linkUrl: '/audit', variant: 'info', dismissable: true },
     credits: { freeUserDailyCredits: 5, proUserDailyCredits: 50 },
+    aiControls: {
+      globalAiEnabled: true,
+      dailyGlobalRequestCap: 0,
+      dailyGlobalTokenCap: 0,
+      disabledMessage: 'AI generation is temporarily paused by the administrator to preserve platform quota. Non-AI SEO audits remain active.',
+      features: {
+        metaRewrite: true,
+        fixRecommendation: true,
+        contentTools: true,
+        strategyRoadmaps: true,
+        indexingDiagnosis: true,
+        blogAiSeo: true,
+      },
+    },
+    featureFlags: {
+      gscIntegration: true,
+      siteCrawler: true,
+      pageSpeedAudit: true,
+      pdfExport: true,
+      bulkCompetitorAudit: true,
+    },
   });
   const [applyToExistingFreeUsers, setApplyToExistingFreeUsers] = useState(false);
   const [isSavingConfig, setIsSavingConfig] = useState(false);
@@ -386,11 +423,37 @@ export default function AdminPage() {
     if (!adminData?.siteConfig) return false;
     return JSON.stringify(liveConfig) !== JSON.stringify(adminData.siteConfig);
   }, [liveConfig, adminData?.siteConfig]);
+  const isConfigDirtyRef = React.useRef(false);
+  useEffect(() => {
+    isConfigDirtyRef.current = isConfigDirty;
+  }, [isConfigDirty]);
 
   // Auto-Sync Telemetry & Threats (15-second background poll)
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
   const [isAutoSyncing, setIsAutoSyncing] = useState(false);
+  const [isProbingHealth, setIsProbingHealth] = useState(false);
   const [, setLastSyncedTime] = useState<Date | null>(null);
+
+  const handleForceHealthProbe = async () => {
+    if (!adminKey || isProbingHealth) return;
+    setIsProbingHealth(true);
+    try {
+      const res = await fetch('/api/admin/data?forceHealth=1', {
+        headers: { 'x-admin-key': adminKey },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to probe live health.');
+      setAdminData(data);
+      setLastSyncedTime(new Date());
+      showToast(
+        `Live probe completed: Gemini ${data.systemHealth?.services?.geminiLive ? 'Online' : 'Offline'}, DB ${data.systemHealth?.dbPingMs ?? -1}ms.`
+      );
+    } catch (err: any) {
+      showToast(err.message || 'Live health probe failed.', 'error');
+    } finally {
+      setIsProbingHealth(false);
+    }
+  };
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type });
@@ -441,7 +504,7 @@ export default function AdminPage() {
       if (res.ok) {
         const data = await res.json();
         setAdminData(data);
-        if (data.siteConfig) {
+        if (data.siteConfig && !isConfigDirtyRef.current) {
           setLiveConfig(data.siteConfig);
         }
         setLastSyncedTime(new Date());
@@ -517,7 +580,14 @@ export default function AdminPage() {
   // Perform Admin Mutation Action
   const executeUserAction = async (
     email: string,
-    action: 'ADJUST_CREDITS' | 'ADD_BONUS_CREDITS' | 'RESET_USAGE' | 'UPDATE_ROLE' | 'TOGGLE_ROLE' | 'TOGGLE_STATUS',
+    action:
+      | 'ADJUST_CREDITS'
+      | 'ADJUST_AUDIT_CREDITS'
+      | 'ADD_BONUS_CREDITS'
+      | 'RESET_USAGE'
+      | 'UPDATE_ROLE'
+      | 'TOGGLE_ROLE'
+      | 'TOGGLE_STATUS',
     value?: any
   ) => {
     setActionInProgressEmail(email);
@@ -560,6 +630,193 @@ export default function AdminPage() {
       showToast(err.message || 'Action failed.', 'error');
     } finally {
       setActionInProgressEmail(null);
+    }
+  };
+
+  // Bulk User Action Handler
+  const executeBulkUserAction = async (
+    bulkAction: 'ADD_BONUS_CREDITS' | 'RESET_USAGE' | 'UPDATE_ROLE' | 'TOGGLE_STATUS',
+    value?: any
+  ) => {
+    if (selectedUserEmails.length === 0) return;
+    setIsRunningBulkAction(true);
+    try {
+      const res = await fetch('/api/admin/users/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'BULK_USER_ACTION',
+          emails: selectedUserEmails,
+          bulkAction,
+          value,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || 'Bulk action failed.');
+      }
+
+      const updatedMap = new Map<string, DbUser>();
+      for (const u of resData.updatedUsers || []) {
+        updatedMap.set(u.email, u);
+      }
+      setAdminData((prev) => {
+        if (!prev) return null;
+        const updatedUsers = prev.usersList.map((u) => updatedMap.get(u.email) || u);
+        return {
+          ...prev,
+          usersList: updatedUsers,
+          summary: {
+            ...prev.summary,
+            proUsersCount: updatedUsers.filter((u) => u.role === 'pro').length,
+            freeUsersCount: updatedUsers.filter((u) => u.role === 'user' || !u.role).length,
+            suspendedUsersCount: updatedUsers.filter((u) => u.status === 'suspended').length,
+            activeUsersCount: updatedUsers.filter((u) => u.status !== 'suspended').length,
+          },
+        };
+      });
+      setSelectedUserEmails([]);
+      showToast(resData.message || 'Bulk action completed.');
+    } catch (err: any) {
+      showToast(err.message || 'Bulk action failed.', 'error');
+    } finally {
+      setIsRunningBulkAction(false);
+    }
+  };
+
+  // 1-Click Waitlist Grant Pro Handler
+  const handleGrantWaitlistPro = async (email: string) => {
+    setGrantingWaitlistEmail(email);
+    try {
+      const res = await fetch('/api/admin/users/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'GRANT_WAITLIST_PRO',
+          email,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) {
+        throw new Error(resData.error || 'Failed to grant Pro access.');
+      }
+
+      showToast(resData.message || `Pro granted to ${email}.`);
+      setAdminData((prev) => {
+        if (!prev) return null;
+        const normalizedTarget = email.trim().toLowerCase();
+        const updatedWaitlist = (prev.waitlistEntries || []).map((entry) =>
+          entry.email.toLowerCase() === normalizedTarget
+            ? { ...entry, status: 'pro_granted' as const }
+            : entry
+        );
+        let updatedUsers = prev.usersList;
+        if (resData.user) {
+          const exists = prev.usersList.some((u) => u.email.toLowerCase() === normalizedTarget);
+          updatedUsers = exists
+            ? prev.usersList.map((u) => (u.email.toLowerCase() === normalizedTarget ? resData.user : u))
+            : prev.usersList;
+        }
+        return {
+          ...prev,
+          waitlistEntries: updatedWaitlist,
+          usersList: updatedUsers,
+          summary: {
+            ...prev.summary,
+            proUsersCount: updatedUsers.filter((u) => u.role === 'pro').length,
+            freeUsersCount: updatedUsers.filter((u) => u.role === 'user' || !u.role).length,
+          },
+        };
+      });
+    } catch (err: any) {
+      showToast(err.message || 'Failed to grant Pro access.', 'error');
+    } finally {
+      setGrantingWaitlistEmail(null);
+    }
+  };
+
+  // Feedback & Contact Triage Handlers
+  const handleTriageFeedback = async (
+    feedbackId: number,
+    updates: { triageStatus?: 'new' | 'reviewed' | 'resolved' | 'spam'; adminNote?: string }
+  ) => {
+    setTriagingFeedbackId(feedbackId);
+    try {
+      const res = await fetch('/api/admin/users/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'TRIAGE_FEEDBACK',
+          feedbackId,
+          triageStatus: updates.triageStatus,
+          adminNote: updates.adminNote,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.error || 'Failed to update triage status.');
+      if (resData.feedback) {
+        setAdminData((prev) =>
+          prev
+            ? {
+                ...prev,
+                feedbackTable: prev.feedbackTable.map((row) =>
+                  row.id === feedbackId ? { ...row, ...resData.feedback } : row
+                ),
+              }
+            : null
+        );
+      }
+      showToast(resData.message || 'Feedback updated.');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update feedback.', 'error');
+    } finally {
+      setTriagingFeedbackId(null);
+    }
+  };
+
+  const handleDeleteFeedback = async (feedbackId: number) => {
+    setTriagingFeedbackId(feedbackId);
+    try {
+      const res = await fetch('/api/admin/users/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          action: 'DELETE_FEEDBACK',
+          feedbackId,
+        }),
+      });
+      const resData = await res.json();
+      if (!res.ok) throw new Error(resData.error || 'Failed to delete inquiry.');
+      setAdminData((prev) =>
+        prev
+          ? {
+              ...prev,
+              feedbackTable: prev.feedbackTable.filter((row) => row.id !== feedbackId),
+              summary: {
+                ...prev.summary,
+                totalReviews: Math.max(0, prev.summary.totalReviews - 1),
+              },
+            }
+          : null
+      );
+      showToast(resData.message || 'Inquiry deleted.');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to delete inquiry.', 'error');
+    } finally {
+      setTriagingFeedbackId(null);
+      setConfirmDeleteFeedbackId(null);
     }
   };
 
@@ -617,9 +874,13 @@ export default function AdminPage() {
         row.message.toLowerCase().includes(q) ||
         row.category.toLowerCase().includes(q) ||
         row.user_type.toLowerCase().includes(q) ||
+        (row.admin_note && row.admin_note.toLowerCase().includes(q)) ||
         (row.email && row.email.toLowerCase().includes(q));
 
-      if (matchesSearch) {
+      const currentStatus = row.triage_status || 'new';
+      const matchesStatus = feedbackStatusFilter === 'all' || currentStatus === feedbackStatusFilter;
+
+      if (matchesSearch && matchesStatus) {
         if (isContact) {
           contact.push(row);
         } else {
@@ -629,7 +890,7 @@ export default function AdminPage() {
     });
 
     return { contactInquiries: contact, userFeedbackList: feedback };
-  }, [adminData?.feedbackTable, searchQuery]);
+  }, [adminData?.feedbackTable, searchQuery, feedbackStatusFilter]);
 
   // Filter Market Intelligence (Domains, Keywords, Snapshots)
   const filteredTopDomains = useMemo(() => {
@@ -789,30 +1050,91 @@ export default function AdminPage() {
     }
   };
 
-  // Quick Export to CSV
+  // Shared RFC-4180 CSV download helper
+  const downloadCsv = (filename: string, headers: string[], rows: (string | number | null | undefined)[][]) => {
+    const escapeCell = (val: string | number | null | undefined) => {
+      const str = String(val ?? '');
+      if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+    const csvString = [
+      headers.map(escapeCell).join(','),
+      ...rows.map((r) => r.map(escapeCell).join(',')),
+    ].join('\r\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Export Registered Users to CSV
   const exportUsersToCsv = () => {
     if (!adminData?.usersList || adminData.usersList.length === 0) return;
-    const headers = ['ID', 'Name', 'Email', 'Provider', 'Role', 'Status', 'DailyLimit', 'DailyUsed', 'CreatedAt'];
+    const headers = [
+      'ID',
+      'Name',
+      'Email',
+      'Provider',
+      'Role',
+      'Status',
+      'DailyAiLimit',
+      'DailyAiUsed',
+      'DailyAuditLimit',
+      'DailyAuditUsed',
+      'CreatedAt',
+    ];
     const rows = adminData.usersList.map((u) => [
       u.id,
-      `"${u.name || ''}"`,
+      u.name || '',
       u.email,
       u.provider,
       u.role || 'user',
       u.status || 'active',
       u.daily_ai_credits_limit,
       u.daily_ai_credits_used,
+      u.daily_audit_credits_limit ?? 20,
+      u.daily_audit_credits_used ?? 0,
       new Date(u.created_at).toISOString(),
     ]);
+    downloadCsv(`analyzeserp_users_${new Date().toISOString().split('T')[0]}.csv`, headers, rows);
+  };
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `analyzeserp_users_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  // Export Pro Waitlist Leads to CSV
+  const exportWaitlistToCsv = () => {
+    if (!adminData?.waitlistEntries || adminData.waitlistEntries.length === 0) return;
+    const headers = ['ID', 'Email', 'Source', 'Status', 'JoinedAt'];
+    const rows = adminData.waitlistEntries.map((entry) => [
+      entry.id,
+      entry.email,
+      entry.source,
+      entry.status || 'pending',
+      new Date(entry.created_at).toISOString(),
+    ]);
+    downloadCsv(`analyzeserp_waitlist_${new Date().toISOString().split('T')[0]}.csv`, headers, rows);
+  };
+
+  // Export Admin Action Audit Log to CSV
+  const exportAuditLogsToCsv = () => {
+    if (!adminData?.adminAuditLogs || adminData.adminAuditLogs.length === 0) return;
+    const headers = ['ID', 'Timestamp', 'AdminEmail', 'Action', 'TargetType', 'TargetID', 'Details', 'IPAddress'];
+    const rows = adminData.adminAuditLogs.map((log) => [
+      log.id,
+      new Date(log.created_at).toISOString(),
+      log.admin_email,
+      log.action,
+      log.target_type,
+      log.target_id,
+      log.details,
+      log.ip_address || '',
+    ]);
+    downloadCsv(`analyzeserp_audit_log_${new Date().toISOString().split('T')[0]}.csv`, headers, rows);
   };
 
   return (
@@ -1063,6 +1385,13 @@ export default function AdminPage() {
                     {[
                       { id: 'overview' as const, label: 'Overview', icon: BarChart3, badge: null, badgeVariant: 'normal' },
                       { id: 'users' as const, label: 'Users', icon: Users, badge: adminData.summary.totalRegisteredUsers, badgeVariant: 'normal' },
+                      {
+                        id: 'ai_usage' as const,
+                        label: 'AI Tokens',
+                        icon: Cpu,
+                        badge: adminData.aiTokenUsage?.totals?.totalRequests || null,
+                        badgeVariant: (adminData.aiTokenUsage?.totals?.rateLimitedRequests || 0) > 0 ? 'alert' : 'normal',
+                      },
                       { id: 'market' as const, label: 'Market Trends', icon: Globe, badge: adminData.marketIntelligence?.topDomains?.length || 0, badgeVariant: 'normal' },
                       {
                         id: 'security' as const,
@@ -1076,6 +1405,7 @@ export default function AdminPage() {
                       { id: 'usage' as const, label: 'Tool Logs', icon: Activity, badge: adminData.userTable?.length || 0, badgeVariant: 'normal' },
                       { id: 'feedback' as const, label: 'Inquiries & Feedback', icon: MessageSquare, badge: adminData.feedbackTable?.length || 0, badgeVariant: 'normal' },
                       { id: 'waitlist' as const, label: 'Pro Waitlist', icon: Clock, badge: adminData.waitlistEntries?.length ?? adminData.summary.waitlistCount ?? 0, badgeVariant: 'normal' },
+                      { id: 'audit_log' as const, label: 'Audit Log', icon: ShieldCheck, badge: adminData.adminAuditLogs?.length || null, badgeVariant: 'normal' },
                     ].map((item) => {
                       const Icon = item.icon;
                       const isActive = activeTab === item.id;
@@ -1262,6 +1592,7 @@ export default function AdminPage() {
                       <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         {activeTab === 'overview' && 'Executive Analytics & Engine Breakdown'}
                         {activeTab === 'users' && `Registered Users Directory (${adminData.usersList?.length || 0})`}
+                        {activeTab === 'ai_usage' && `AI Token & Quota Usage Ledger (${adminData.aiTokenUsage?.totals?.totalTokens?.toLocaleString() || 0} tokens)`}
                         {activeTab === 'market' && `Competitor Intelligence & Search Trends (${adminData.marketIntelligence?.topDomains?.length || 0})`}
                         {activeTab === 'security' && `System Health & Threat Radar (${adminData.securityIncidents?.length || 0})`}
                         {activeTab === 'controls' && 'Live Site Controls & Announcements'}
@@ -1269,17 +1600,20 @@ export default function AdminPage() {
                         {activeTab === 'usage' && `Tool Activity & Session Logs (${adminData.userTable?.length || 0})`}
                         {activeTab === 'feedback' && `Contact Inquiries & Feedback (${adminData.feedbackTable?.length || 0})`}
                         {activeTab === 'waitlist' && `Pro Waitlist (${adminData.waitlistEntries?.length ?? adminData.summary.waitlistCount ?? 0})`}
+                        {activeTab === 'audit_log' && `Admin Action Audit Log (${adminData.adminAuditLogs?.length || 0})`}
                       </h2>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         {activeTab === 'overview' && 'Real-time performance metrics, tool breakdown, and tier distribution'}
                         {activeTab === 'users' && 'Manage user permissions, daily AI quotas, and account status'}
+                        {activeTab === 'ai_usage' && 'Per-user Gemini token consumption, model routing, and 429/quota error logs'}
                         {activeTab === 'market' && 'Domain analysis trends, top keywords, and recent audit snapshots'}
                         {activeTab === 'security' && 'Infrastructure diagnostics, suspicious bot radar, and IP blacklist'}
                         {activeTab === 'controls' && 'Live maintenance alert, top banner, and default credits controller'}
                         {activeTab === 'blog' && 'Write, format, upload SEO images, save drafts, and publish articles directly to /blog'}
                         {activeTab === 'usage' && 'Audit sessions, client IPs, and tool invocation history'}
-                        {activeTab === 'feedback' && 'Contact messages, feature suggestions, and community ratings'}
-                        {activeTab === 'waitlist' && 'Read-only list of users who joined the Pro launch waitlist'}
+                        {activeTab === 'feedback' && 'Triage inquiries, update review status, attach internal notes, and clean up spam'}
+                        {activeTab === 'waitlist' && 'Manage Pro waitlist leads, export CSV lists, and grant instant Pro access'}
+                        {activeTab === 'audit_log' && 'Immutable accountability log of all administrative configuration, quota, security, and CMS changes'}
                       </p>
                     </div>
                   </div>
@@ -1308,12 +1642,26 @@ export default function AdminPage() {
                       </div>
                     )}
 
-                    {activeTab === 'users' && (
-                      <Tooltip content="Export registered users to CSV">
+                    {(activeTab === 'users' || activeTab === 'waitlist' || activeTab === 'audit_log') && (
+                      <Tooltip
+                        content={
+                          activeTab === 'waitlist'
+                            ? 'Export waitlist signups to CSV'
+                            : activeTab === 'audit_log'
+                            ? 'Export admin audit trail to CSV'
+                            : 'Export registered users to CSV'
+                        }
+                      >
                         <button
                           type="button"
-                          onClick={exportUsersToCsv}
-                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                          onClick={
+                            activeTab === 'waitlist'
+                              ? exportWaitlistToCsv
+                              : activeTab === 'audit_log'
+                              ? exportAuditLogsToCsv
+                              : exportUsersToCsv
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer shrink-0 text-slate-800 dark:text-slate-100"
                         >
                           <Download className="size-3.5 text-slate-500" />
                           <span className="hidden sm:inline">Export CSV</span>
@@ -1334,6 +1682,39 @@ export default function AdminPage() {
                     </Tooltip>
                   </div>
                 </div>
+
+                {/* Global Gemini API Error Spike Alert Banner */}
+                {adminData.apiErrorSpike?.spikeDetected && (
+                  <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex items-start gap-2.5 text-rose-800 dark:text-rose-200">
+                      <AlertTriangle className="size-4 text-rose-500 shrink-0 mt-0.5 animate-pulse" />
+                      <div>
+                        <span className="font-bold">Gemini API Error Spike (Last 1h): </span>
+                        <span>
+                          {adminData.apiErrorSpike.last1hErrors} failed / {adminData.apiErrorSpike.last1hTotal} calls ({adminData.apiErrorSpike.errorRate1hPct}% fail rate
+                          {adminData.apiErrorSpike.last1hRateLimited > 0 ? ` • ${adminData.apiErrorSpike.last1hRateLimited} rate-limited (429)` : ''}
+                          {adminData.apiErrorSpike.last1hServiceErrors > 0 ? ` • ${adminData.apiErrorSpike.last1hServiceErrors} 5xx` : ''}).
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('ai_usage')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-slate-800 dark:text-slate-100 border border-rose-500/20 hover:bg-white cursor-pointer"
+                      >
+                        Inspect AI Logs
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('controls')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                      >
+                        Open Kill-Switch
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* TAB 0: OVERVIEW (KPIs + Charts + Health Ring) */}
                 {activeTab === 'overview' && (
@@ -1691,6 +2072,168 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+
+              {/* GSC Integration & Last-1h AI Error Radar Summary */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Google Search Console Overview Card */}
+                <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <Globe className="size-4 text-emerald-500" />
+                        <span>Search Console Connections Overview</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Google OAuth readiness and connected Search Console accounts
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                        adminData.gscOverview?.featureEnabled !== false
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20'
+                      }`}
+                    >
+                      {adminData.gscOverview?.featureEnabled !== false ? 'Module Active' : 'Module Paused'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">Connected</div>
+                      <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
+                        {adminData.gscOverview?.connectedUsersCount ?? 0}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">Fresh Tokens</div>
+                      <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                        {adminData.gscOverview?.activeTokensCount ?? 0}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">OAuth Env</div>
+                      <div
+                        className={`text-xs font-bold font-mono mt-1.5 ${
+                          adminData.gscOverview?.oauthConfigured
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        {adminData.gscOverview?.oauthConfigured ? 'Configured' : 'Missing'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {(adminData.gscOverview?.recentConnections || []).length > 0 ? (
+                    <div className="space-y-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-[10px] font-mono uppercase text-slate-400 font-semibold">
+                        Recent Connected Accounts
+                      </div>
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                        {adminData.gscOverview!.recentConnections.map((conn) => (
+                          <div
+                            key={conn.user_email}
+                            className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-slate-50/70 dark:bg-white/[0.02]"
+                          >
+                            <span className="font-mono text-[11px] text-slate-800 dark:text-slate-100 truncate">
+                              {conn.user_email}
+                            </span>
+                            <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                              {new Date(conn.updated_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-white/5">
+                      No users have connected Google Search Console yet.
+                    </p>
+                  )}
+                </div>
+
+                {/* Gemini API 1h Error & Quota Radar Card */}
+                <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <Activity className="size-4 text-cyan-500" />
+                        <span>Gemini API Error Radar (Last 1h)</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Trailing 60-minute rate limits, model 404s, and upstream 5xx failures
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                        adminData.apiErrorSpike?.spikeDetected
+                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                          : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                      }`}
+                    >
+                      {adminData.apiErrorSpike?.spikeDetected ? 'Spike Alert' : 'Nominal'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2.5 text-center">
+                    <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">1h Calls</div>
+                      <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
+                        {adminData.apiErrorSpike?.last1hTotal ?? 0}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">429 Quota</div>
+                      <div
+                        className={`text-lg font-bold font-mono mt-0.5 ${
+                          (adminData.apiErrorSpike?.last1hRateLimited ?? 0) > 0
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-slate-800 dark:text-slate-100'
+                        }`}
+                      >
+                        {adminData.apiErrorSpike?.last1hRateLimited ?? 0}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">5xx / 404</div>
+                      <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
+                        {(adminData.apiErrorSpike?.last1hServiceErrors ?? 0) +
+                          (adminData.apiErrorSpike?.last1hNotFoundErrors ?? 0)}
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                      <div className="text-[10px] font-mono uppercase text-slate-500">Fail Rate</div>
+                      <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
+                        {adminData.apiErrorSpike?.errorRate1hPct ?? 0}%
+                      </div>
+                    </div>
+                  </div>
+
+                  {adminData.apiErrorSpike?.latestError ? (
+                    <div className="p-3 rounded-xl bg-rose-500/[0.06] border border-rose-500/20 text-[11px] space-y-1">
+                      <div className="flex items-center justify-between font-mono text-rose-700 dark:text-rose-300 font-semibold">
+                        <span>
+                          Latest: {adminData.apiErrorSpike.latestError.action_type} ({adminData.apiErrorSpike.latestError.error_code ?? 'ERR'})
+                        </span>
+                        <span className="text-[10px] opacity-80">
+                          {new Date(adminData.apiErrorSpike.latestError.created_at).toLocaleTimeString()}
+                        </span>
+                      </div>
+                      {adminData.apiErrorSpike.latestError.error_message && (
+                        <p className="text-rose-600 dark:text-rose-400 truncate">
+                          {adminData.apiErrorSpike.latestError.error_message}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                      <CheckCircle2 className="size-4 shrink-0" />
+                      <span>Zero Gemini API failures recorded in the past 60 minutes.</span>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -1730,34 +2273,138 @@ export default function AdminPage() {
                     </div>
                   </div>
 
+                  {/* Bulk User Actions Bar */}
+                  {selectedUserEmails.length > 0 && (
+                    <div className="px-6 py-3 bg-emerald-500/10 border-b border-emerald-500/20 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-[11px]">
+                          {selectedUserEmails.length} selected
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedUserEmails([])}
+                          className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 underline cursor-pointer"
+                        >
+                          Clear selection
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('ADD_BONUS_CREDITS', 10)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          +10 AI Credits
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('RESET_USAGE')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 dark:bg-white/10 dark:hover:bg-white/20 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          Reset Daily Usage
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('UPDATE_ROLE', 'pro')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          Grant Pro
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('TOGGLE_STATUS', 'suspended')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          Suspend
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('TOGGLE_STATUS', 'active')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                        >
+                          Activate
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Users Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                         <tr>
-                          <th className="px-6 py-3">User Profile</th>
-                          <th className="px-6 py-3">Auth Provider</th>
-                          <th className="px-6 py-3">Plan Tier</th>
-                          <th className="px-6 py-3">Daily AI Quota</th>
-                          <th className="px-6 py-3">Status</th>
-                          <th className="px-6 py-3">Quick Credit Boost</th>
+                          <th className="pl-6 pr-2 py-3 w-10">
+                            <input
+                              type="checkbox"
+                              aria-label="Select all visible users"
+                              checked={
+                                filteredUsers.length > 0 &&
+                                filteredUsers.every((u) => selectedUserEmails.includes(u.email))
+                              }
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedUserEmails(Array.from(new Set(filteredUsers.map((u) => u.email))));
+                                } else {
+                                  setSelectedUserEmails([]);
+                                }
+                              }}
+                              className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                            />
+                          </th>
+                          <th className="px-4 py-3">User Profile</th>
+                          <th className="px-4 py-3">Auth Provider</th>
+                          <th className="px-4 py-3">Plan Tier</th>
+                          <th className="px-4 py-3">Daily AI &amp; Audit Quotas</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-4 py-3">Quick Quota Controls</th>
                           <th className="px-6 py-3">Joined Date</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
                         {filteredUsers.length > 0 ? (
                           filteredUsers.map((user) => {
-                            const isBusy = actionInProgressEmail === user.email;
+                            const isBusy = actionInProgressEmail === user.email || isRunningBulkAction;
+                            const isSelected = selectedUserEmails.includes(user.email);
                             const isPro = user.role === 'pro';
                             const isSuspended = user.status === 'suspended';
-                            const quotaLimit = user.daily_ai_credits_limit || 5;
-                            const quotaUsed = user.daily_ai_credits_used || 0;
-                            const quotaPercent = Math.min(100, Math.round((quotaUsed / quotaLimit) * 100));
+                            const quotaLimit = user.daily_ai_credits_limit ?? 5;
+                            const quotaUsed = user.daily_ai_credits_used ?? 0;
+                            const quotaPercent = quotaLimit > 0 ? Math.min(100, Math.round((quotaUsed / quotaLimit) * 100)) : 0;
+                            const auditLimit = user.daily_audit_credits_limit ?? 20;
+                            const auditUsed = user.daily_audit_credits_used ?? 0;
+                            const auditPercent = auditLimit > 0 ? Math.min(100, Math.round((auditUsed / auditLimit) * 100)) : 0;
 
                             return (
-                              <tr key={user.email} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                              <tr
+                                key={user.email}
+                                className={`transition-colors ${
+                                  isSelected
+                                    ? 'bg-emerald-500/[0.06]'
+                                    : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.02]'
+                                }`}
+                              >
+                                <td className="pl-6 pr-2 py-4">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Select ${user.email}`}
+                                    checked={isSelected}
+                                    onChange={(e) => {
+                                      setSelectedUserEmails((prev) =>
+                                        e.target.checked
+                                          ? Array.from(new Set([...prev, user.email]))
+                                          : prev.filter((item) => item !== user.email)
+                                      );
+                                    }}
+                                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                  />
+                                </td>
                                 {/* Profile */}
-                                <td className="px-6 py-4">
+                                <td className="px-4 py-4">
                                   <div className="flex items-center gap-3">
                                     {user.image ? (
                                       <img
@@ -1782,14 +2429,14 @@ export default function AdminPage() {
                                 </td>
 
                                 {/* Auth Provider */}
-                                <td className="px-6 py-4">
+                                <td className="px-4 py-4">
                                   <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
                                     {user.provider}
                                   </span>
                                 </td>
 
                                 {/* Plan Tier & 3-Role Selector Dropdown */}
-                                <td className="px-6 py-4">
+                                <td className="px-4 py-4">
                                   <div className="relative inline-block text-left">
                                     <button
                                       type="button"
@@ -1861,32 +2508,55 @@ export default function AdminPage() {
                                   </div>
                                 </td>
 
-                                {/* Daily AI Quota */}
-                                <td className="px-6 py-4">
-                                  <div className="space-y-1 w-32">
-                                    <div className="flex items-center justify-between text-[11px] font-mono">
-                                      <span className="font-bold text-slate-800 dark:text-slate-200">
-                                        {quotaUsed} / {quotaLimit}
-                                      </span>
-                                      <span className="text-[10px] text-slate-400">{quotaLimit - quotaUsed} left</span>
+                                {/* Daily AI & Audit Quotas */}
+                                <td className="px-4 py-4">
+                                  <div className="space-y-2 w-36">
+                                    <div className="space-y-0.5">
+                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                        <span className="text-slate-500">AI:</span>
+                                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                                          {quotaUsed}/{quotaLimit}
+                                        </span>
+                                      </div>
+                                      <div className="h-1 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                        <div
+                                          className={`h-full rounded-full transition-all ${
+                                            quotaPercent >= 100
+                                              ? 'bg-rose-500'
+                                              : quotaPercent > 70
+                                              ? 'bg-amber-500'
+                                              : 'bg-emerald-500'
+                                          }`}
+                                          style={{ width: `${quotaPercent}%` }}
+                                        />
+                                      </div>
                                     </div>
-                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                                      <div
-                                        className={`h-full rounded-full transition-all ${
-                                          quotaPercent >= 100
-                                            ? 'bg-rose-500'
-                                            : quotaPercent > 70
-                                            ? 'bg-amber-500'
-                                            : 'bg-emerald-500'
-                                        }`}
-                                        style={{ width: `${quotaPercent}%` }}
-                                      />
+
+                                    <div className="space-y-0.5">
+                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                        <span className="text-slate-500">Audits:</span>
+                                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                                          {auditUsed}/{auditLimit}
+                                        </span>
+                                      </div>
+                                      <div className="h-1 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                        <div
+                                          className={`h-full rounded-full transition-all ${
+                                            auditPercent >= 100
+                                              ? 'bg-rose-500'
+                                              : auditPercent > 70
+                                              ? 'bg-amber-500'
+                                              : 'bg-sky-500'
+                                          }`}
+                                          style={{ width: `${auditPercent}%` }}
+                                        />
+                                      </div>
                                     </div>
                                   </div>
                                 </td>
 
                                 {/* Account Status Toggle */}
-                                <td className="px-6 py-4">
+                                <td className="px-4 py-4">
                                   <Tooltip content={isSuspended ? 'Reactivate account' : 'Suspend account'}>
                                     <button
                                       type="button"
@@ -1906,8 +2576,8 @@ export default function AdminPage() {
                                   </Tooltip>
                                 </td>
 
-                                {/* Quick Credit Boost Buttons */}
-                                <td className="px-6 py-4">
+                                {/* Quick Credit & Quota Controls */}
+                                <td className="px-4 py-4">
                                   <div className="flex items-center gap-1.5">
                                     <Tooltip content="Add +10 AI Credits">
                                       <button
@@ -1931,7 +2601,7 @@ export default function AdminPage() {
                                       </button>
                                     </Tooltip>
 
-                                    <Tooltip content="Reset today's used credits to 0">
+                                    <Tooltip content="Reset today's AI & audit usage to 0">
                                       <button
                                         type="button"
                                         disabled={isBusy}
@@ -1942,13 +2612,18 @@ export default function AdminPage() {
                                       </button>
                                     </Tooltip>
 
-                                    <Tooltip content="Set custom daily limit">
+                                    <Tooltip content="Edit daily AI & audit limits">
                                       <button
                                         type="button"
                                         disabled={isBusy}
                                         onClick={() => {
-                                          setCreditModalUser({ email: user.email, currentLimit: quotaLimit });
+                                          setCreditModalUser({
+                                            email: user.email,
+                                            currentAiLimit: quotaLimit,
+                                            currentAuditLimit: auditLimit,
+                                          });
                                           setCustomLimitInput(quotaLimit);
+                                          setCustomAuditLimitInput(auditLimit);
                                         }}
                                         className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-white/10 transition-all cursor-pointer"
                                       >
@@ -1967,7 +2642,7 @@ export default function AdminPage() {
                           })
                         ) : (
                           <tr>
-                            <td colSpan={7} className="px-6 py-8 text-center text-slate-500 dark:text-slate-400">
+                            <td colSpan={8} className="px-6 py-8 text-center text-slate-500 dark:text-slate-400">
                               No registered users match your search criteria.
                             </td>
                           </tr>
@@ -2485,14 +3160,30 @@ export default function AdminPage() {
 
                   {/* Service Connectivity & Environment Health Matrix */}
                   <div className="glass-panel p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-5">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                        <Server className="size-4 text-emerald-500" />
-                        <span>Core Service Connectivity &amp; Infrastructure Matrix</span>
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Live connectivity status, latency benchmarks, and cloud credentials audit
-                      </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                          <Server className="size-4 text-emerald-500" />
+                          <span>Core Service Connectivity &amp; Infrastructure Matrix</span>
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Live connectivity status, latency benchmarks, and cloud credentials audit
+                          {adminData.systemHealth?.healthCheckedAt && (
+                            <span className="ml-2 font-mono text-[11px] text-slate-400">
+                              • Probe: {new Date(adminData.systemHealth.healthCheckedAt).toLocaleTimeString()} ({adminData.systemHealth.healthCacheHit ? '10m cache' : 'fresh'})
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleForceHealthProbe}
+                        disabled={isProbingHealth}
+                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <RefreshCw className={`size-3.5 ${isProbingHealth ? 'animate-spin' : ''}`} />
+                        <span>{isProbingHealth ? 'Probing APIs...' : 'Run Live Probe'}</span>
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
@@ -3134,10 +3825,105 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* TAB 3: CONTACT INQUIRIES & USER REVIEWS TABLES */}
-              {activeTab === 'feedback' && (
+              {/* TAB 3: CONTACT INQUIRIES & USER REVIEWS TABLES WITH TRIAGE WORKFLOW */}
+              {activeTab === 'feedback' && (() => {
+                const statusBadgeStyles: Record<'new' | 'reviewed' | 'resolved' | 'spam', string> = {
+                  new: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+                  reviewed: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+                  resolved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+                  spam: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+                };
+
+                const renderTriageCell = (row: FeedbackRow, replySubject?: string) => {
+                  const status = row.triage_status || 'new';
+                  const isBusy = triagingFeedbackId === row.id;
+                  const isConfirmingDelete = confirmDeleteFeedbackId === row.id;
+
+                  return (
+                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                      <select
+                        aria-label={`Triage status for entry ${row.id}`}
+                        disabled={isBusy}
+                        value={status}
+                        onChange={(e) =>
+                          handleTriageFeedback(row.id, {
+                            triageStatus: e.target.value as 'new' | 'reviewed' | 'resolved' | 'spam',
+                          })
+                        }
+                        className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer focus:outline-none ${statusBadgeStyles[status]}`}
+                      >
+                        <option value="new" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">NEW</option>
+                        <option value="reviewed" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">REVIEWED</option>
+                        <option value="resolved" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">RESOLVED</option>
+                        <option value="spam" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">SPAM</option>
+                      </select>
+
+                      <Tooltip content={row.admin_note ? 'Edit internal admin note' : 'Add internal admin note'}>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            setNoteModalFeedback(row);
+                            setFeedbackNoteInput(row.admin_note || '');
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                            row.admin_note
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                              : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                          }`}
+                        >
+                          Note
+                        </button>
+                      </Tooltip>
+
+                      {replySubject && row.email && (
+                        <a
+                          href={`mailto:${row.email}?subject=Re: AnalyzeSERP Support - ${encodeURIComponent(replySubject)}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-medium transition-all cursor-pointer"
+                        >
+                          <Mail className="size-3" />
+                          <span>Reply</span>
+                        </a>
+                      )}
+
+                      {isConfirmingDelete ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleDeleteFeedback(row.id)}
+                            className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmDeleteFeedbackId(null)}
+                            className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-[11px] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <Tooltip content="Delete inquiry / spam">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmDeleteFeedbackId(row.id)}
+                            className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </Tooltip>
+                      )}
+                    </div>
+                  );
+                };
+
+                return (
                 <div className="space-y-6">
-                  {/* Sub-navigation Pills */}
+                  {/* Sub-navigation & Status Triage Filter Bar */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs">
                       <button
@@ -3201,15 +3987,22 @@ export default function AdminPage() {
                       </button>
                     </div>
 
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Showing{' '}
-                      <strong className="text-slate-800 dark:text-slate-200">
-                        {feedbackSubTab === 'all'
-                          ? `${contactInquiries.length} inquiries + ${userFeedbackList.length} reviews`
-                          : feedbackSubTab === 'contact'
-                          ? `${contactInquiries.length} direct inquiries`
-                          : `${userFeedbackList.length} user reviews`}
-                      </strong>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-mono text-slate-400 mr-1">Status:</span>
+                      {(['all', 'new', 'reviewed', 'resolved', 'spam'] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setFeedbackStatusFilter(st)}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors cursor-pointer ${
+                            feedbackStatusFilter === st
+                              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
@@ -3244,7 +4037,7 @@ export default function AdminPage() {
                               <th className="px-6 py-3">Target URL</th>
                               <th className="px-6 py-3">Inquiry Message</th>
                               <th className="px-6 py-3">Received At</th>
-                              <th className="px-6 py-3 text-right">Quick Action</th>
+                              <th className="px-6 py-3 text-right">Triage &amp; Actions</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
@@ -3295,21 +4088,18 @@ export default function AdminPage() {
                                       )}
                                     </td>
                                     <td className="px-6 py-4 text-slate-800 dark:text-gray-200 max-w-md whitespace-pre-line leading-relaxed text-xs">
-                                      {cleanMessage}
+                                      <div>{cleanMessage}</div>
+                                      {row.admin_note && (
+                                        <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
+                                          <strong>Admin Note:</strong> {row.admin_note}
+                                        </div>
+                                      )}
                                     </td>
                                     <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-[11px] whitespace-nowrap">
                                       {new Date(row.created_at).toLocaleString()}
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                      {row.email && (
-                                        <a
-                                          href={`mailto:${row.email}?subject=Re: AnalyzeSERP Support - ${encodeURIComponent(cleanSubject)}`}
-                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition-all cursor-pointer"
-                                        >
-                                          <Mail className="size-3" />
-                                          <span>Reply</span>
-                                        </a>
-                                      )}
+                                      {renderTriageCell(row, cleanSubject)}
                                     </td>
                                   </tr>
                                 );
@@ -3317,7 +4107,7 @@ export default function AdminPage() {
                             ) : (
                               <tr>
                                 <td colSpan={6} className="px-6 py-8 text-center text-slate-500 dark:text-gray-400">
-                                  No direct contact inquiries match your search query.
+                                  No direct contact inquiries match your filters.
                                 </td>
                               </tr>
                             )}
@@ -3359,6 +4149,7 @@ export default function AdminPage() {
                               <th className="px-6 py-3">Review &amp; Suggestion</th>
                               <th className="px-6 py-3">Email Contact</th>
                               <th className="px-6 py-3">Submitted</th>
+                              <th className="px-6 py-3 text-right">Triage &amp; Actions</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
@@ -3380,7 +4171,12 @@ export default function AdminPage() {
                                     {row.user_type}
                                   </td>
                                   <td className="px-6 py-4 text-slate-800 dark:text-gray-200 max-w-md whitespace-pre-line leading-relaxed">
-                                    {row.message}
+                                    <div>{row.message}</div>
+                                    {row.admin_note && (
+                                      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
+                                        <strong>Admin Note:</strong> {row.admin_note}
+                                      </div>
+                                    )}
                                   </td>
                                   <td className="px-6 py-4 font-mono text-cyan-600 dark:text-cyan-400">
                                     {row.email ? (
@@ -3394,12 +4190,15 @@ export default function AdminPage() {
                                   <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-[11px] whitespace-nowrap">
                                     {new Date(row.created_at).toLocaleString()}
                                   </td>
+                                  <td className="px-6 py-4 text-right">
+                                    {renderTriageCell(row)}
+                                  </td>
                                 </tr>
                               ))
                             ) : (
                               <tr>
-                                <td colSpan={6} className="px-6 py-8 text-center text-slate-500 dark:text-gray-400">
-                                  No community reviews match your search query.
+                                <td colSpan={7} className="px-6 py-8 text-center text-slate-500 dark:text-gray-400">
+                                  No community reviews match your filters.
                                 </td>
                               </tr>
                             )}
@@ -3409,51 +4208,541 @@ export default function AdminPage() {
                     </div>
                   )}
                 </div>
-              )}
+                );
+              })()}
 
-              {/* TAB: PRO WAITLIST (READ-ONLY) */}
-              {activeTab === 'waitlist' && (
-                <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
-                  <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Clock className="size-4 text-emerald-500" />
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                        Pro Waitlist Signups ({adminData.waitlistEntries?.length ?? 0})
-                      </h3>
+              {/* TAB: PRO WAITLIST */}
+              {activeTab === 'waitlist' && (() => {
+                const q = searchQuery.trim().toLowerCase();
+                const registeredMap = new Map(
+                  (adminData.usersList || []).map((u) => [u.email.toLowerCase(), u])
+                );
+                const waitlistRows = (adminData.waitlistEntries || []).filter(
+                  (entry) =>
+                    !q ||
+                    entry.email.toLowerCase().includes(q) ||
+                    entry.source.toLowerCase().includes(q)
+                );
+
+                return (
+                  <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
+                    <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Clock className="size-4 text-emerald-500" />
+                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                          Pro Waitlist Signups ({waitlistRows.length})
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={exportWaitlistToCsv}
+                        disabled={!adminData.waitlistEntries || adminData.waitlistEntries.length === 0}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-800 dark:text-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <Download className="size-3.5 text-slate-500" />
+                        <span>Export Waitlist CSV</span>
+                      </button>
                     </div>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-white/10">
-                        <tr>
-                          <th className="py-3 px-4 font-semibold">Email</th>
-                          <th className="py-3 px-4 font-semibold">Source</th>
-                          <th className="py-3 px-4 font-semibold">Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200/70 dark:divide-white/5">
-                        {!adminData.waitlistEntries || adminData.waitlistEntries.length === 0 ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-white/10">
                           <tr>
-                            <td colSpan={3} className="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
-                              No waitlist signups yet.
-                            </td>
+                            <th className="py-3 px-4 font-semibold">Email</th>
+                            <th className="py-3 px-4 font-semibold">Source</th>
+                            <th className="py-3 px-4 font-semibold">Account</th>
+                            <th className="py-3 px-4 font-semibold">Status</th>
+                            <th className="py-3 px-4 font-semibold">Date</th>
+                            <th className="py-3 px-4 font-semibold text-right">Action</th>
                           </tr>
-                        ) : (
-                          adminData.waitlistEntries.map((entry) => (
-                            <tr key={entry.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                              <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-100">{entry.email}</td>
-                              <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">{entry.source}</td>
-                              <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
-                                {new Date(entry.created_at).toLocaleString()}
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/70 dark:divide-white/5">
+                          {waitlistRows.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
+                                {q ? 'No waitlist entries match your search query.' : 'No waitlist signups yet.'}
                               </td>
                             </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                          ) : (
+                            waitlistRows.map((entry) => {
+                              const matchedUser = registeredMap.get(entry.email.toLowerCase());
+                              const isProAlready =
+                                entry.status === 'pro_granted' ||
+                                matchedUser?.role === 'pro' ||
+                                matchedUser?.role === 'admin';
+                              const isGranting = grantingWaitlistEmail === entry.email;
+
+                              return (
+                                <tr key={entry.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                                  <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-100">
+                                    {entry.email}
+                                  </td>
+                                  <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                    {entry.source}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {matchedUser ? (
+                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                        Registered ({(matchedUser.role || 'user').toUpperCase()})
+                                      </span>
+                                    ) : (
+                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                                        Pre-Signup
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    {isProAlready ? (
+                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                        Pro Granted
+                                      </span>
+                                    ) : (
+                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                                        Pending
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="py-3 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                    {new Date(entry.created_at).toLocaleString()}
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    {isProAlready ? (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                        <CheckCircle2 className="size-3.5" />
+                                        Active
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        disabled={isGranting}
+                                        onClick={() => handleGrantWaitlistPro(entry.email)}
+                                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                      >
+                                        {isGranting ? (
+                                          <RefreshCw className="size-3 animate-spin" />
+                                        ) : (
+                                          <Crown className="size-3" />
+                                        )}
+                                        <span>Grant Pro</span>
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
+
+              {/* TAB: AI TOKEN & QUOTA USAGE */}
+              {activeTab === 'ai_usage' && (() => {
+                const aiUsage = adminData.aiTokenUsage;
+                const totals = aiUsage?.totals || {
+                  totalRequests: 0,
+                  successRequests: 0,
+                  failedRequests: 0,
+                  rateLimitedRequests: 0,
+                  totalPromptTokens: 0,
+                  totalOutputTokens: 0,
+                  totalTokens: 0,
+                  last24hRequests: 0,
+                  last24hTokens: 0,
+                };
+                const q = searchQuery.trim().toLowerCase();
+                const filteredUsers = (aiUsage?.byUser || []).filter((u) =>
+                  !q || u.user_email.toLowerCase().includes(q) || u.lastModel.toLowerCase().includes(q) || u.lastAction.toLowerCase().includes(q)
+                );
+                const filteredLogs = (aiUsage?.recentLogs || []).filter((l) =>
+                  !q ||
+                  l.user_email.toLowerCase().includes(q) ||
+                  l.action_type.toLowerCase().includes(q) ||
+                  l.model_id.toLowerCase().includes(q) ||
+                  (l.error_message || '').toLowerCase().includes(q)
+                );
+
+                return (
+                  <div className="space-y-6 animate-in fade-in duration-200">
+                    {/* Quota & Polling Diagnostic Notice */}
+                    <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200">
+                      <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="font-bold">Gemini Quota &amp; API Key Usage Telemetry</p>
+                        <p className="leading-relaxed text-amber-800 dark:text-amber-300/90">
+                          Every live Gemini API call (both user AI tools and Admin Blog Studio) now records exact input/output tokens and status codes. Background Admin health checks are throttled to a 10-minute cache so auto-polling never wastes Google AI Studio daily request quota. Note: Sharing one <code className="font-mono">GEMINI_API_KEY</code> across external projects (e.g. WordPress) or hitting RPD limits will show up in Google AI Studio even when AnalyzeSERP traffic is low.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 4 KPI Summary Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono font-bold uppercase text-[11px]">Total Tokens Billed</span>
+                          <Cpu className="size-4 text-emerald-500" />
+                        </div>
+                        <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
+                          {totals.totalTokens.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                          In: {totals.totalPromptTokens.toLocaleString()} &bull; Out: {totals.totalOutputTokens.toLocaleString()}
+                        </div>
+                      </div>
+
+                      <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono font-bold uppercase text-[11px]">Last 24h Usage</span>
+                          <Zap className="size-4 text-amber-500" />
+                        </div>
+                        <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
+                          {totals.last24hTokens.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                          {totals.last24hRequests.toLocaleString()} API requests in 24h
+                        </div>
+                      </div>
+
+                      <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono font-bold uppercase text-[11px]">Tracked Calls</span>
+                          <Activity className="size-4 text-sky-500" />
+                        </div>
+                        <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
+                          {totals.totalRequests.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
+                          {totals.successRequests} OK &bull; {totals.failedRequests} Failed ({aiUsage?.historicalAiActionsCount || 0} historic)
+                        </div>
+                      </div>
+
+                      <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="font-mono font-bold uppercase text-[11px]">429 / Quota Blocks</span>
+                          <AlertCircle className={`size-4 ${totals.rateLimitedRequests > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
+                        </div>
+                        <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
+                          {totals.rateLimitedRequests.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                          {totals.rateLimitedRequests > 0 ? 'Google 429 quota hits observed' : 'Zero logged 429 errors'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Per-User Token Consumption Table */}
+                    <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                      <div className="p-4 sm:px-6 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                            Token Consumption by User / Internal Source
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Shows exact tokens consumed per signed-in email or admin tool
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-[11px] font-semibold uppercase text-slate-500">
+                              <th className="py-2.5 px-4">User Email / Source</th>
+                              <th className="py-2.5 px-4 text-right">Requests</th>
+                              <th className="py-2.5 px-4 text-right">Input Tokens</th>
+                              <th className="py-2.5 px-4 text-right">Output Tokens</th>
+                              <th className="py-2.5 px-4 text-right">Total Tokens</th>
+                              <th className="py-2.5 px-4 text-right">Daily Credits</th>
+                              <th className="py-2.5 px-4">Last Model / Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                            {filteredUsers.length === 0 ? (
+                              <tr>
+                                <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                                  No token usage logs recorded yet. Run any AI tool or Blog AI SEO suggestion to capture live Gemini token metrics.
+                                </td>
+                              </tr>
+                            ) : (
+                              filteredUsers.map((u) => (
+                                <tr key={u.user_email} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                                  <td className="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-100">
+                                    {u.user_email}
+                                  </td>
+                                  <td className="py-3 px-4 text-right font-mono">
+                                    {u.requests} <span className="text-[10px] text-slate-400">({u.successCount}/{u.errorCount} err)</span>
+                                  </td>
+                                  <td className="py-3 px-4 text-right font-mono">{u.promptTokens.toLocaleString()}</td>
+                                  <td className="py-3 px-4 text-right font-mono">{u.outputTokens.toLocaleString()}</td>
+                                  <td className="py-3 px-4 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                                    {u.totalTokens.toLocaleString()}
+                                  </td>
+                                  <td className="py-3 px-4 text-right font-mono">
+                                    {u.dailyLimit > 0 ? `${u.creditsUsedToday}/${u.dailyLimit}` : 'Admin / Sys'}
+                                  </td>
+                                  <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                    {u.lastModel} &bull; {u.lastAction}
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Action & Model Breakdown Grids */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 space-y-3">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                          Tokens by AI Feature
+                        </h4>
+                        <div className="space-y-2">
+                          {(aiUsage?.byAction || []).length === 0 ? (
+                            <p className="text-xs text-slate-500">No action logs yet.</p>
+                          ) : (
+                            aiUsage!.byAction.map((a) => (
+                              <div
+                                key={`${a.source}-${a.action_type}`}
+                                className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between text-xs"
+                              >
+                                <div>
+                                  <div className="font-mono font-bold text-slate-800 dark:text-slate-100">{a.action_type}</div>
+                                  <div className="text-[10px] text-slate-500">{a.source} &bull; {a.requests} calls</div>
+                                </div>
+                                <div className="text-right font-mono">
+                                  <div className="font-bold text-emerald-700 dark:text-emerald-400">{a.totalTokens.toLocaleString()} tok</div>
+                                  <div className="text-[10px] text-slate-500">{a.promptTokens} in / {a.outputTokens} out</div>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 space-y-3">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                          Requests &amp; Tokens by Gemini Model
+                        </h4>
+                        <div className="space-y-2">
+                          {(aiUsage?.byModel || []).length === 0 ? (
+                            <p className="text-xs text-slate-500">No model logs yet.</p>
+                          ) : (
+                            aiUsage!.byModel.map((m) => (
+                              <div
+                                key={m.model_id}
+                                className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between text-xs"
+                              >
+                                <div>
+                                  <div className="font-mono font-bold text-slate-800 dark:text-slate-100">{m.model_id}</div>
+                                  <div className="text-[10px] text-slate-500">{m.successCount} OK &bull; {m.errorCount} failed</div>
+                                </div>
+                                <div className="text-right font-mono">
+                                  <div className="font-bold text-slate-800 dark:text-slate-100">{m.totalTokens.toLocaleString()} tok</div>
+                                  <div className="text-[10px] text-slate-500">{m.requests} total requests</div>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Recent Raw Gemini API Call Ledger */}
+                    <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                      <div className="p-4 sm:px-6 border-b border-slate-200/80 dark:border-white/10">
+                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                          Recent Gemini API Calls &amp; Error Ledger (Latest 60)
+                        </h3>
+                      </div>
+                      <div className="overflow-x-auto max-h-96">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-[11px] font-semibold uppercase text-slate-500">
+                            <tr>
+                              <th className="py-2 px-4">Time</th>
+                              <th className="py-2 px-4">Caller</th>
+                              <th className="py-2 px-4">Action / Model</th>
+                              <th className="py-2 px-4 text-right">Tokens (In/Out)</th>
+                              <th className="py-2 px-4">Status</th>
+                              <th className="py-2 px-4 text-right">Latency</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                            {filteredLogs.length === 0 ? (
+                              <tr>
+                                <td colSpan={6} className="py-6 text-center text-slate-500">
+                                  No live Gemini API calls logged yet.
+                                </td>
+                              </tr>
+                            ) : (
+                              filteredLogs.map((log) => (
+                                <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                                  <td className="py-2 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                    {new Date(log.created_at).toLocaleString()}
+                                  </td>
+                                  <td className="py-2 px-4 font-mono text-[11px] text-slate-800 dark:text-slate-100">
+                                    {log.user_email}
+                                  </td>
+                                  <td className="py-2 px-4 font-mono text-[11px]">
+                                    <span className="font-bold text-slate-800 dark:text-slate-100">{log.action_type}</span>
+                                    <div className="text-[10px] text-slate-500">{log.model_id}</div>
+                                  </td>
+                                  <td className="py-2 px-4 text-right font-mono text-[11px]">
+                                    <span className="font-bold">{log.total_tokens.toLocaleString()}</span>
+                                    <span className="text-slate-400"> ({log.prompt_tokens}/{log.output_tokens})</span>
+                                  </td>
+                                  <td className="py-2 px-4 text-[11px]">
+                                    <span
+                                      className={`px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] ${
+                                        log.status === 'success'
+                                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                      }`}
+                                    >
+                                      {log.status}{log.error_code ? ` (${log.error_code})` : ''}
+                                    </span>
+                                    {log.error_message && (
+                                      <div className="text-[10px] text-rose-600 dark:text-rose-400 truncate max-w-[220px]" title={log.error_message}>
+                                        {log.error_message}
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td className="py-2 px-4 text-right font-mono text-[11px] text-slate-500">
+                                    {log.latency_ms}ms
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* TAB: ADMIN ACTION AUDIT LOG */}
+              {activeTab === 'audit_log' && (() => {
+                const logs = adminData.adminAuditLogs || [];
+                const q = searchQuery.trim().toLowerCase();
+                const uniqueActions = Array.from(new Set(logs.map((l) => l.action)));
+                const filteredAuditLogs = logs.filter((log) => {
+                  const matchesAction = auditLogActionFilter === 'ALL' || log.action === auditLogActionFilter;
+                  const matchesQuery =
+                    !q ||
+                    log.admin_email.toLowerCase().includes(q) ||
+                    log.action.toLowerCase().includes(q) ||
+                    log.target_type.toLowerCase().includes(q) ||
+                    log.target_id.toLowerCase().includes(q) ||
+                    log.details.toLowerCase().includes(q) ||
+                    (log.ip_address && log.ip_address.toLowerCase().includes(q));
+                  return matchesAction && matchesQuery;
+                });
+
+                return (
+                  <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
+                    <div className="p-4 sm:px-6 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <ShieldCheck className="size-4 text-emerald-500" />
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                            Administrative Mutation Audit Log ({filteredAuditLogs.length})
+                          </h3>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Every role change, quota adjustment, IP ban, kill-switch edit, waitlist Pro grant, blog publish, and triage action
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <select
+                          aria-label="Filter audit log by action"
+                          value={auditLogActionFilter}
+                          onChange={(e) => setAuditLogActionFilter(e.target.value)}
+                          className="px-2.5 py-1.5 rounded-lg glass-input text-xs font-mono focus:outline-none"
+                        >
+                          <option value="ALL">All Actions ({logs.length})</option>
+                          {uniqueActions.map((act) => (
+                            <option key={act} value={act}>
+                              {act}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={exportAuditLogsToCsv}
+                          disabled={logs.length === 0}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <Download className="size-3.5 text-slate-500" />
+                          <span>Export CSV</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto max-h-[600px]">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-[10px] font-mono uppercase text-slate-500">
+                          <tr>
+                            <th className="py-3 px-4">Time</th>
+                            <th className="py-3 px-4">Admin</th>
+                            <th className="py-3 px-4">Action</th>
+                            <th className="py-3 px-4">Target</th>
+                            <th className="py-3 px-4">Details</th>
+                            <th className="py-3 px-4">IP Address</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/70 dark:divide-white/5">
+                          {filteredAuditLogs.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
+                                No admin audit entries logged yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredAuditLogs.map((log) => {
+                              const isDestructive =
+                                log.action.includes('BAN') ||
+                                log.action.includes('DELETE') ||
+                                log.details.toLowerCase().includes('suspended');
+                              return (
+                                <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                    {new Date(log.created_at).toLocaleString()}
+                                  </td>
+                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-800 dark:text-slate-100">
+                                    {log.admin_email}
+                                  </td>
+                                  <td className="py-2.5 px-4">
+                                    <span
+                                      className={`px-2 py-0.5 rounded-md font-mono font-bold text-[10px] uppercase border ${
+                                        isDestructive
+                                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                                          : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                                      }`}
+                                    >
+                                      {log.action}
+                                    </span>
+                                  </td>
+                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                                    <span className="text-slate-400">{log.target_type}:</span> {log.target_id}
+                                  </td>
+                                  <td className="py-2.5 px-4 text-slate-800 dark:text-slate-200 max-w-md">
+                                    {log.details}
+                                  </td>
+                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                    {log.ip_address || '-'}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* TAB: BLOG STUDIO */}
               {activeTab === 'blog' && (
@@ -3872,6 +5161,355 @@ export default function AdminPage() {
                     </div>
                   </div>
 
+                  {/* === CARD 4: AI BUDGET CAPS & FEATURE KILL-SWITCHES === */}
+                  {(() => {
+                    const todayReqs = adminData?.dailyGlobalAiUsage?.todayRequests ?? 0;
+                    const todayToks = adminData?.dailyGlobalAiUsage?.todayTokens ?? 0;
+                    const reqCap = liveConfig.aiControls?.dailyGlobalRequestCap ?? 0;
+                    const tokCap = liveConfig.aiControls?.dailyGlobalTokenCap ?? 0;
+                    const reqPct = reqCap > 0 ? Math.min(100, Math.round((todayReqs / reqCap) * 100)) : 0;
+                    const tokPct = tokCap > 0 ? Math.min(100, Math.round((todayToks / tokCap) * 100)) : 0;
+
+                    const aiFeatureItems: { key: AiFeatureKey; label: string; desc: string }[] = [
+                      { key: 'metaRewrite', label: 'Meta CTR Rewrite', desc: 'Title & description suggestions' },
+                      { key: 'fixRecommendation', label: 'Developer Fix Code', desc: 'HTML/JSON-LD issue fixes' },
+                      { key: 'contentTools', label: 'Content & Readability', desc: 'Section writer, snippet bait, scratchpad' },
+                      { key: 'strategyRoadmaps', label: 'Strategy & Roadmaps', desc: 'Internal links, topical gap & sprints' },
+                      { key: 'indexingDiagnosis', label: 'GSC AI Index Fix', desc: 'Non-indexed URL root-cause advisor' },
+                      { key: 'blogAiSeo', label: 'Blog Studio AI SEO', desc: 'Admin meta & H2 outline generator' },
+                    ];
+
+                    return (
+                      <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
+                        <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <Cpu className="size-4 text-emerald-500" />
+                            <div>
+                              <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                                Global AI Budget Caps &amp; Kill-Switches
+                              </h4>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                Protect your Google AI Studio quota with global daily caps or pause individual AI generators instantly
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLiveConfig((prev) => ({
+                                ...prev,
+                                aiControls: {
+                                  ...prev.aiControls,
+                                  globalAiEnabled: !prev.aiControls.globalAiEnabled,
+                                },
+                              }))
+                            }
+                            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer transition-colors"
+                            aria-label="Toggle Global AI Engine"
+                          >
+                            <span className="text-slate-700 dark:text-slate-200">
+                              Master AI Engine: {liveConfig.aiControls.globalAiEnabled ? 'Active' : 'Paused'}
+                            </span>
+                            {liveConfig.aiControls.globalAiEnabled ? (
+                              <ToggleRight className="size-6 text-emerald-500" />
+                            ) : (
+                              <ToggleLeft className="size-6 text-rose-500" />
+                            )}
+                          </button>
+                        </div>
+
+                        <div className="p-5 space-y-5">
+                          {!liveConfig.aiControls.globalAiEnabled && (
+                            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-center gap-2.5 text-xs">
+                              <ShieldAlert className="size-4 shrink-0 text-rose-500" />
+                              <span>
+                                <strong>Master AI Kill-Switch is OFF.</strong> All user AI tools and Blog Studio AI requests are paused without affecting SEO URL audits.
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Global Daily Caps + Live Consumption Meter */}
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <label className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                  Daily Global Request Cap
+                                </label>
+                                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                                  Today: <strong>{todayReqs.toLocaleString()}</strong>
+                                  {reqCap > 0 ? ` / ${reqCap.toLocaleString()} (${reqPct}%)` : ' (Unlimited)'}
+                                </span>
+                              </div>
+                              {reqCap > 0 && (
+                                <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                                  <div
+                                    className={`h-full transition-all ${
+                                      reqPct >= 90 ? 'bg-rose-500' : reqPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'
+                                    }`}
+                                    style={{ width: `${reqPct}%` }}
+                                  />
+                                </div>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={10}
+                                  value={reqCap}
+                                  onChange={(e) =>
+                                    setLiveConfig((prev) => ({
+                                      ...prev,
+                                      aiControls: {
+                                        ...prev.aiControls,
+                                        dailyGlobalRequestCap: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                      },
+                                    }))
+                                  }
+                                  className="w-28 px-3 py-1.5 rounded-lg glass-input text-xs font-mono font-semibold focus:outline-none"
+                                />
+                                {[0, 100, 250, 500, 1000].map((preset) => (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() =>
+                                      setLiveConfig((prev) => ({
+                                        ...prev,
+                                        aiControls: { ...prev.aiControls, dailyGlobalRequestCap: preset },
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                                      reqCap === preset
+                                        ? 'bg-emerald-600 text-white border-emerald-600'
+                                        : 'bg-transparent text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5'
+                                    }`}
+                                  >
+                                    {preset === 0 ? 'Unlimited' : preset}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <label className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                  Daily Global Token Cap
+                                </label>
+                                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                                  Today: <strong>{todayToks.toLocaleString()}</strong>
+                                  {tokCap > 0 ? ` / ${tokCap.toLocaleString()} (${tokPct}%)` : ' (Unlimited)'}
+                                </span>
+                              </div>
+                              {tokCap > 0 && (
+                                <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                                  <div
+                                    className={`h-full transition-all ${
+                                      tokPct >= 90 ? 'bg-rose-500' : tokPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'
+                                    }`}
+                                    style={{ width: `${tokPct}%` }}
+                                  />
+                                </div>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={10000}
+                                  value={tokCap}
+                                  onChange={(e) =>
+                                    setLiveConfig((prev) => ({
+                                      ...prev,
+                                      aiControls: {
+                                        ...prev.aiControls,
+                                        dailyGlobalTokenCap: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                      },
+                                    }))
+                                  }
+                                  className="w-32 px-3 py-1.5 rounded-lg glass-input text-xs font-mono font-semibold focus:outline-none"
+                                />
+                                {[
+                                  { label: 'Unlimited', val: 0 },
+                                  { label: '100K', val: 100000 },
+                                  { label: '250K', val: 250000 },
+                                  { label: '500K', val: 500000 },
+                                  { label: '1M', val: 1000000 },
+                                ].map((preset) => (
+                                  <button
+                                    key={preset.val}
+                                    type="button"
+                                    onClick={() =>
+                                      setLiveConfig((prev) => ({
+                                        ...prev,
+                                        aiControls: { ...prev.aiControls, dailyGlobalTokenCap: preset.val },
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                                      tokCap === preset.val
+                                        ? 'bg-emerald-600 text-white border-emerald-600'
+                                        : 'bg-transparent text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5'
+                                    }`}
+                                  >
+                                    {preset.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Custom Pause / Cap Message */}
+                          <div>
+                            <label className="text-xs font-semibold text-slate-800 dark:text-slate-100 mb-1.5 block">
+                              Pause / Quota Exhausted Notice Shown to Users
+                            </label>
+                            <input
+                              type="text"
+                              value={liveConfig.aiControls.disabledMessage}
+                              onChange={(e) =>
+                                setLiveConfig((prev) => ({
+                                  ...prev,
+                                  aiControls: { ...prev.aiControls, disabledMessage: e.target.value },
+                                }))
+                              }
+                              placeholder="AI generation is temporarily paused by the administrator..."
+                              className="w-full px-3 py-2 rounded-xl glass-input text-xs font-medium focus:outline-none"
+                            />
+                          </div>
+
+                          {/* Per-Feature AI Kill-Switches */}
+                          <div className="space-y-2.5">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 block">
+                              Per-Feature AI Kill-Switches
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                              {aiFeatureItems.map((item) => {
+                                const enabled = liveConfig.aiControls.features[item.key];
+                                return (
+                                  <button
+                                    key={item.key}
+                                    type="button"
+                                    onClick={() =>
+                                      setLiveConfig((prev) => ({
+                                        ...prev,
+                                        aiControls: {
+                                          ...prev.aiControls,
+                                          features: {
+                                            ...prev.aiControls.features,
+                                            [item.key]: !enabled,
+                                          },
+                                        },
+                                      }))
+                                    }
+                                    className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                                      enabled
+                                        ? 'bg-emerald-500/[0.06] border-emerald-500/25 hover:bg-emerald-500/10'
+                                        : 'bg-slate-100/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/10 opacity-75'
+                                    }`}
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                        {item.label}
+                                      </div>
+                                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                        {item.desc}
+                                      </div>
+                                    </div>
+                                    {enabled ? (
+                                      <ToggleRight className="size-6 text-emerald-500 shrink-0" />
+                                    ) : (
+                                      <ToggleLeft className="size-6 text-slate-400 dark:text-slate-600 shrink-0" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* === CARD 5: PLATFORM MODULE FEATURE FLAGS === */}
+                  <div className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden shadow-sm">
+                    <div className="px-5 py-4 border-b border-slate-200/80 dark:border-white/10 flex items-center gap-2.5">
+                      <Layers className="size-4 text-emerald-500" />
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                          Module-Level Feature Flags
+                        </h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          Independently enable or pause major diagnostic modules without locking the whole website
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {(
+                        [
+                          {
+                            key: 'gscIntegration',
+                            label: 'Google Search Console',
+                            desc: 'OAuth metrics, sitemaps & coverage scans',
+                          },
+                          {
+                            key: 'siteCrawler',
+                            label: 'Deep Site Crawler',
+                            desc: 'Multi-page internal crawl engine (/api/crawl)',
+                          },
+                          {
+                            key: 'pageSpeedAudit',
+                            label: 'PageSpeed & Core Web Vitals',
+                            desc: 'Google Lighthouse API performance tests',
+                          },
+                          {
+                            key: 'pdfExport',
+                            label: 'White-Label PDF Export',
+                            desc: 'Agency branded PDF report generator',
+                          },
+                          {
+                            key: 'bulkCompetitorAudit',
+                            label: 'Multi-URL Competitor Audit',
+                            desc: 'Simultaneous 2-5 URL SERP comparisons',
+                          },
+                        ] as { key: keyof FeatureFlagsConfig; label: string; desc: string }[]
+                      ).map((mod) => {
+                        const enabled = liveConfig.featureFlags?.[mod.key] ?? true;
+                        return (
+                          <button
+                            key={mod.key}
+                            type="button"
+                            onClick={() =>
+                              setLiveConfig((prev) => ({
+                                ...prev,
+                                featureFlags: {
+                                  ...prev.featureFlags,
+                                  [mod.key]: !enabled,
+                                },
+                              }))
+                            }
+                            className={`p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                              enabled
+                                ? 'bg-slate-50/80 dark:bg-white/[0.02] border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40'
+                                : 'bg-rose-500/[0.06] border-rose-500/30'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                {mod.label}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                                {mod.desc}
+                              </div>
+                            </div>
+                            {enabled ? (
+                              <ToggleRight className="size-6 text-emerald-500 shrink-0" />
+                            ) : (
+                              <ToggleLeft className="size-6 text-rose-500 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* Save Button */}
                   <div className="flex items-center justify-end gap-3 pt-1">
                     <p className="text-xs text-slate-500 dark:text-slate-400">Changes apply instantly site-wide — no redeployment needed.</p>
@@ -3896,7 +5534,63 @@ export default function AdminPage() {
         )
       )}
 
-        {/* Custom Credit Allocation Modal */}
+        {/* Feedback / Contact Internal Note Modal */}
+        {noteModalFeedback && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+            <div
+              className="fixed inset-0"
+              onClick={() => triagingFeedbackId === null && setNoteModalFeedback(null)}
+            />
+            <div className="relative w-full max-w-md p-6 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 shadow-2xl space-y-4 z-10 bg-white dark:bg-slate-900">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    Internal Triage Note (#{noteModalFeedback.id})
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[300px]">
+                    {noteModalFeedback.email || noteModalFeedback.user_type}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNoteModalFeedback(null)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+              <textarea
+                rows={4}
+                value={feedbackNoteInput}
+                onChange={(e) => setFeedbackNoteInput(e.target.value)}
+                placeholder="Add internal resolution note (e.g., Replied via Gmail, Bug fixed in commit...)..."
+                className="w-full px-3 py-2 rounded-xl glass-input text-xs focus:outline-none"
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNoteModalFeedback(null)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={triagingFeedbackId !== null}
+                  onClick={async () => {
+                    await handleTriageFeedback(noteModalFeedback.id, { adminNote: feedbackNoteInput });
+                    setNoteModalFeedback(null);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+                >
+                  Save Note
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Custom Quota Allocation Modal (Daily AI + Daily Audit Limits) */}
         {creditModalUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
             <div
@@ -3911,7 +5605,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      Adjust Daily AI Credits
+                      Adjust Daily AI &amp; Audit Limits
                     </h3>
                     <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
                       {creditModalUser.email}
@@ -3928,39 +5622,33 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600 dark:text-slate-400 font-medium">Current Daily Limit:</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                    {creditModalUser.currentLimit} credits / day
-                  </span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                    New Daily AI Limit:
-                  </label>
+              <div className="space-y-4">
+                {/* Daily AI Limit */}
+                <div className="space-y-2 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="font-semibold text-slate-800 dark:text-slate-100">
+                      Daily AI Credits Limit
+                    </label>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Current: {creditModalUser.currentAiLimit}
+                    </span>
+                  </div>
                   <div className="relative">
                     <input
                       type="number"
                       min={0}
-                      max={10000}
+                      max={100000}
                       step={1}
                       value={customLimitInput}
-                      onChange={(e) => setCustomLimitInput(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm font-mono font-bold focus:outline-none"
+                      onChange={(e) => setCustomLimitInput(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="w-full px-3.5 py-2 rounded-xl glass-input text-sm font-mono font-bold focus:outline-none"
                     />
                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
-                      credits/day
+                      AI / day
                     </span>
                   </div>
-                </div>
-
-                {/* Quick Presets */}
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-[11px] font-mono text-slate-400 block">Quick Presets:</span>
                   <div className="flex flex-wrap gap-1.5">
-                    {[5, 10, 25, 50, 100, 250, 500].map((preset) => (
+                    {[5, 10, 25, 50, 100, 250].map((preset) => (
                       <button
                         key={preset}
                         type="button"
@@ -3968,6 +5656,48 @@ export default function AdminPage() {
                         className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer ${
                           customLimitInput === preset
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Daily Audit Limit */}
+                <div className="space-y-2 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="font-semibold text-slate-800 dark:text-slate-100">
+                      Daily URL Audit Limit
+                    </label>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Current: {creditModalUser.currentAuditLimit}
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100000}
+                      step={1}
+                      value={customAuditLimitInput}
+                      onChange={(e) => setCustomAuditLimitInput(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="w-full px-3.5 py-2 rounded-xl glass-input text-sm font-mono font-bold focus:outline-none"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
+                      audits / day
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[20, 50, 100, 200, 500, 1000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setCustomAuditLimitInput(preset)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer ${
+                          customAuditLimitInput === preset
+                            ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
                             : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
                         }`}
                       >
@@ -3993,7 +5723,12 @@ export default function AdminPage() {
                   onClick={async () => {
                     setIsSubmittingCreditModal(true);
                     try {
-                      await executeUserAction(creditModalUser.email, 'ADJUST_CREDITS', customLimitInput);
+                      if (customLimitInput !== creditModalUser.currentAiLimit) {
+                        await executeUserAction(creditModalUser.email, 'ADJUST_CREDITS', customLimitInput);
+                      }
+                      if (customAuditLimitInput !== creditModalUser.currentAuditLimit) {
+                        await executeUserAction(creditModalUser.email, 'ADJUST_AUDIT_CREDITS', customAuditLimitInput);
+                      }
                       setCreditModalUser(null);
                     } finally {
                       setIsSubmittingCreditModal(false);
@@ -4002,7 +5737,7 @@ export default function AdminPage() {
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmittingCreditModal && <RefreshCw className="size-3 animate-spin" />}
-                  <span>Save Limit</span>
+                  <span>Save Limits</span>
                 </button>
               </div>
             </div>

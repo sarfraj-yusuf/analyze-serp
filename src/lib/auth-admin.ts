@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import { getUserByEmail, adminUpdateUser, logSecurityIncident } from '@/lib/db';
+import { getUserByEmail, adminUpdateUser, logSecurityIncident, logAdminAction } from '@/lib/db';
 import { getTrustedClientIp } from '@/lib/client-ip';
 import crypto from 'crypto';
 
@@ -128,4 +128,26 @@ export async function verifyAdminSession(
     status: 200,
     adminEmail: userEmail,
   };
+}
+
+/**
+ * Helper to record an immutable admin audit trail log with trusted client IP.
+ */
+export function recordAdminAudit(
+  req: Request,
+  adminEmail: string | undefined,
+  action: string,
+  targetType: string,
+  targetId: string | number,
+  details: string
+): void {
+  const clientIp = getTrustedClientIp(req);
+  logAdminAction({
+    admin_email: adminEmail || 'admin',
+    action,
+    target_type: targetType,
+    target_id: String(targetId ?? ''),
+    details,
+    ip_address: clientIp,
+  }).catch(() => {});
 }

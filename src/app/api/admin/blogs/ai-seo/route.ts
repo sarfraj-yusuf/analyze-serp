@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminSession } from '@/lib/auth-admin';
-import { callGeminiApi } from '@/lib/gemini';
+import { callGeminiApi, runWithAiUsageContext } from '@/lib/gemini';
+import { checkAiExecutionAllowance } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const allowance = await checkAiExecutionAllowance('blogAiSeo');
+    if (!allowance.allowed) {
+      return NextResponse.json(
+        { error: allowance.reason || 'Blog AI SEO suggestions are currently paused by admin controls.' },
+        { status: allowance.status }
+      );
+    }
+
     const prompt = `You are a senior technical SEO strategist for AnalyzeSERP.
 Given the following blog post draft, return ONLY valid JSON (no markdown fences) with these keys:
 - "seo_title": string (50-60 characters, compelling, keyword-focused)
@@ -33,10 +42,18 @@ Title: ${title || 'Untitled'}
 Content Excerpt:
 ${contentMdx || '(No content yet — base suggestions on title)'}`;
 
-    const rawText = await callGeminiApi(prompt, {
-      jsonMode: true,
-      temperature: 0.4,
-    });
+    const rawText = await runWithAiUsageContext(
+      {
+        userEmail: authResult.adminEmail || 'admin-blog-studio',
+        source: 'admin-blog-ai',
+        actionType: 'blog-seo-suggest',
+      },
+      () =>
+        callGeminiApi(prompt, {
+          jsonMode: true,
+          temperature: 0.4,
+        })
+    );
 
     const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     const parsed = JSON.parse(cleaned);

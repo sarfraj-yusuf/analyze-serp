@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
-import { verifyAdminSession } from '@/lib/auth-admin';
+import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
 import { deleteDbBlogMedia, updateDbBlogMedia } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +36,15 @@ export async function PATCH(
       return NextResponse.json({ error: 'Media item not found.' }, { status: 404 });
     }
 
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'MEDIA_UPDATE',
+      'blog_media',
+      updated.filename || numericId,
+      `Updated image metadata #${numericId}`
+    );
+
     return NextResponse.json({ success: true, media: updated });
   } catch (error) {
     console.error('[Admin Media PATCH Error]:', error);
@@ -69,6 +78,15 @@ export async function DELETE(
     if (targetPath.startsWith(UPLOAD_DIR)) {
       await fs.unlink(targetPath).catch(() => {});
     }
+
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'MEDIA_DELETE',
+      'blog_media',
+      safeBase,
+      `Deleted media item #${numericId} (${safeBase})`
+    );
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
+import { getSiteConfigurations } from '@/lib/db';
 import { verifySameOrigin } from '@/lib/csrf';
 import { diagnosticRateLimiter } from '@/lib/rate-limiter';
 import {
@@ -20,6 +21,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: originCheck.reason || 'Forbidden: Cross-site request rejected.' },
         { status: 403 }
+      );
+    }
+
+    const siteConfig = await getSiteConfigurations();
+    if (!siteConfig.featureFlags.gscIntegration) {
+      return NextResponse.json(
+        {
+          error: 'Google Search Console integration is temporarily paused by an administrator.',
+          featureDisabled: true,
+        },
+        { status: 503 }
       );
     }
 

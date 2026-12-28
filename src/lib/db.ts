@@ -79,7 +79,21 @@ export interface LocalFeedbackItem {
   message: string;
   email: string | null;
   ip_address: string;
+  triage_status?: 'new' | 'reviewed' | 'resolved' | 'spam';
+  admin_note?: string | null;
+  triaged_at?: string | Date | null;
   created_at: string;
+}
+
+export interface DbAdminAuditLog {
+  id: number;
+  admin_email: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  details: string;
+  ip_address: string | null;
+  created_at: string | Date;
 }
 
 export interface LocalActivityLog {
@@ -133,6 +147,69 @@ export interface DbUserAiActivity {
   created_at: string | Date;
 }
 
+export interface DbAiTokenUsageLog {
+  id: number;
+  user_email: string;
+  source: string;
+  action_type: string;
+  model_id: string;
+  prompt_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  status: string;
+  error_code: number | null;
+  error_message: string | null;
+  latency_ms: number;
+  created_at: string | Date;
+}
+
+export interface AdminAiUserTokenSummary {
+  user_email: string;
+  requests: number;
+  successCount: number;
+  errorCount: number;
+  promptTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  creditsUsedToday: number;
+  dailyLimit: number;
+  lastModel: string;
+  lastAction: string;
+  lastUsedAt: string;
+}
+
+export interface AdminAiTokenUsageSummary {
+  totals: {
+    totalRequests: number;
+    successRequests: number;
+    failedRequests: number;
+    rateLimitedRequests: number;
+    totalPromptTokens: number;
+    totalOutputTokens: number;
+    totalTokens: number;
+    last24hRequests: number;
+    last24hTokens: number;
+  };
+  byUser: AdminAiUserTokenSummary[];
+  byAction: Array<{
+    action_type: string;
+    source: string;
+    requests: number;
+    promptTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  }>;
+  byModel: Array<{
+    model_id: string;
+    requests: number;
+    successCount: number;
+    errorCount: number;
+    totalTokens: number;
+  }>;
+  recentLogs: DbAiTokenUsageLog[];
+  historicalAiActionsCount: number;
+}
+
 export interface DbUserAuditSnapshot {
   id: number;
   user_email: string;
@@ -149,11 +226,13 @@ const memoryActivityStore: LocalActivityLog[] = [];
 const memoryUserStore = new Map<string, DbUser>();
 const memoryAuditHistory: DbUserAudit[] = [];
 const memoryAiHistory: DbUserAiActivity[] = [];
+const memoryAiTokenLogs: DbAiTokenUsageLog[] = [];
 const memorySnapshotHistory: DbUserAuditSnapshot[] = [];
 let localFeedbackIdCounter = 1;
 let localActivityIdCounter = 1;
 let localAuditIdCounter = 1;
 let localAiIdCounter = 1;
+let localTokenLogIdCounter = 1;
 let localSnapshotIdCounter = 1;
 
 /**
@@ -265,7 +344,45 @@ export async function initDatabaseTables(): Promise<void> {
           message TEXT NOT NULL,
           email VARCHAR(255) NULL,
           ip_address VARCHAR(45) NULL,
+          triage_status VARCHAR(24) NOT NULL DEFAULT 'new',
+          admin_note TEXT NULL,
+          triaged_at TIMESTAMP NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      try {
+        const [triageCols] = (await connection.query(`
+          SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_feedback'
+            AND COLUMN_NAME IN ('triage_status', 'admin_note', 'triaged_at')
+        `)) as any;
+        const existingFeedbackCols = new Set((Array.isArray(triageCols) ? triageCols : []).map((r: any) => String(r.COLUMN_NAME)));
+        if (!existingFeedbackCols.has('triage_status')) {
+          await connection.query(`ALTER TABLE user_feedback ADD COLUMN triage_status VARCHAR(24) NOT NULL DEFAULT 'new' AFTER ip_address`);
+        }
+        if (!existingFeedbackCols.has('admin_note')) {
+          await connection.query(`ALTER TABLE user_feedback ADD COLUMN admin_note TEXT NULL AFTER triage_status`);
+        }
+        if (!existingFeedbackCols.has('triaged_at')) {
+          await connection.query(`ALTER TABLE user_feedback ADD COLUMN triaged_at TIMESTAMP NULL AFTER admin_note`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] user_feedback triage check:', colErr);
+      }
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS admin_action_logs (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          admin_email VARCHAR(255) NOT NULL,
+          action VARCHAR(100) NOT NULL,
+          target_type VARCHAR(64) NOT NULL,
+          target_id VARCHAR(255) NOT NULL DEFAULT '',
+          details TEXT NOT NULL,
+          ip_address VARCHAR(64) NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_admin_log_created (created_at),
+          INDEX idx_admin_log_action (action)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
 
@@ -366,6 +483,27 @@ export async function initDatabaseTables(): Promise<void> {
       `);
 
       await connection.query(`
+        CREATE TABLE IF NOT EXISTS ai_token_usage_logs (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          user_email VARCHAR(255) NOT NULL,
+          source VARCHAR(64) NOT NULL,
+          action_type VARCHAR(64) NOT NULL,
+          model_id VARCHAR(100) NOT NULL,
+          prompt_tokens INT NOT NULL DEFAULT 0,
+          output_tokens INT NOT NULL DEFAULT 0,
+          total_tokens INT NOT NULL DEFAULT 0,
+          status VARCHAR(32) NOT NULL DEFAULT 'success',
+          error_code INT NULL,
+          error_message VARCHAR(500) NULL,
+          latency_ms INT NOT NULL DEFAULT 0,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_token_email (user_email),
+          INDEX idx_token_created (created_at),
+          INDEX idx_token_status (status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
         CREATE TABLE IF NOT EXISTS user_audit_snapshots (
           id INT AUTO_INCREMENT PRIMARY KEY,
           user_email VARCHAR(255) NOT NULL,
@@ -420,9 +558,22 @@ export async function initDatabaseTables(): Promise<void> {
           id INT AUTO_INCREMENT PRIMARY KEY,
           email VARCHAR(255) NOT NULL UNIQUE,
           source VARCHAR(50) NOT NULL DEFAULT 'unknown',
+          status VARCHAR(24) NOT NULL DEFAULT 'pending',
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+
+      try {
+        const [waitlistStatusCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'waitlist' AND COLUMN_NAME = 'status'
+        `)) as any;
+        if (waitlistStatusCol && waitlistStatusCol[0] && Number(waitlistStatusCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE waitlist ADD COLUMN status VARCHAR(24) NOT NULL DEFAULT 'pending' AFTER source`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] waitlist status check:', colErr);
+      }
 
       await connection.query(`
         CREATE TABLE IF NOT EXISTS blog_posts (
@@ -601,6 +752,9 @@ export async function saveUserFeedback(data: {
     message: data.message,
     email: data.email || null,
     ip_address: data.ip_address,
+    triage_status: 'new',
+    admin_note: null,
+    triaged_at: null,
     created_at: new Date().toISOString(),
   });
   return true;
@@ -655,10 +809,18 @@ export async function getAllFeedback(): Promise<LocalFeedbackItem[]> {
 
   if (db) {
     try {
+      await initDatabaseTables();
       const connection = await db.getConnection();
       try {
-        const [rows] = await connection.query(`SELECT * FROM user_feedback ORDER BY created_at DESC LIMIT 200`);
-        return rows as LocalFeedbackItem[];
+        const [rows] = (await connection.query(
+          `SELECT id, user_type, rating, category, message, email, ip_address, COALESCE(triage_status, 'new') AS triage_status, admin_note, triaged_at, created_at FROM user_feedback ORDER BY created_at DESC LIMIT 200`
+        )) as any;
+        return (Array.isArray(rows) ? rows : []).map((r: any) => ({
+          ...r,
+          triage_status: ['new', 'reviewed', 'resolved', 'spam'].includes(r.triage_status) ? r.triage_status : 'new',
+          admin_note: r.admin_note ?? null,
+          triaged_at: r.triaged_at ?? null,
+        })) as LocalFeedbackItem[];
       } finally {
         connection.release();
       }
@@ -668,6 +830,177 @@ export async function getAllFeedback(): Promise<LocalFeedbackItem[]> {
   }
 
   return memoryFeedbackStore;
+}
+
+/**
+ * Updates triage status and optional internal note on a feedback/contact item.
+ */
+export async function updateFeedbackTriage(
+  id: number,
+  updates: { triage_status?: 'new' | 'reviewed' | 'resolved' | 'spam'; admin_note?: string | null }
+): Promise<LocalFeedbackItem | null> {
+  const numericId = Math.floor(Number(id));
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+
+  const validStatuses = ['new', 'reviewed', 'resolved', 'spam'] as const;
+  const nextStatus = updates.triage_status && validStatuses.includes(updates.triage_status) ? updates.triage_status : undefined;
+  const nextNote = updates.admin_note !== undefined ? (updates.admin_note ? String(updates.admin_note).trim().slice(0, 1000) : null) : undefined;
+  const nowIso = new Date().toISOString();
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const setClauses: string[] = ['triaged_at = NOW()'];
+        const values: any[] = [];
+        if (nextStatus !== undefined) {
+          setClauses.push('triage_status = ?');
+          values.push(nextStatus);
+        }
+        if (nextNote !== undefined) {
+          setClauses.push('admin_note = ?');
+          values.push(nextNote);
+        }
+        values.push(numericId);
+        await connection.execute(
+          `UPDATE user_feedback SET ${setClauses.join(', ')} WHERE id = ?`,
+          values
+        );
+        const [rows] = (await connection.execute(
+          `SELECT id, user_type, rating, category, message, email, ip_address, COALESCE(triage_status, 'new') AS triage_status, admin_note, triaged_at, created_at FROM user_feedback WHERE id = ? LIMIT 1`,
+          [numericId]
+        )) as any;
+        return rows?.[0] || null;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to update feedback triage:', error);
+      return null;
+    }
+  }
+
+  const item = memoryFeedbackStore.find((f) => f.id === numericId);
+  if (!item) return null;
+  if (nextStatus !== undefined) item.triage_status = nextStatus;
+  if (nextNote !== undefined) item.admin_note = nextNote;
+  item.triaged_at = nowIso;
+  return item;
+}
+
+/**
+ * Deletes a feedback/contact inquiry entry (for spam/cleanup).
+ */
+export async function deleteFeedbackEntry(id: number): Promise<boolean> {
+  const numericId = Math.floor(Number(id));
+  if (!Number.isInteger(numericId) || numericId <= 0) return false;
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [res] = (await connection.execute(`DELETE FROM user_feedback WHERE id = ?`, [numericId])) as any;
+        return Number(res?.affectedRows || 0) > 0;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to delete feedback entry:', error);
+      return false;
+    }
+  }
+
+  const idx = memoryFeedbackStore.findIndex((f) => f.id === numericId);
+  if (idx === -1) return false;
+  memoryFeedbackStore.splice(idx, 1);
+  return true;
+}
+
+const memoryAdminActionLogs: DbAdminAuditLog[] = [];
+let localAdminActionLogCounter = 1;
+
+/**
+ * Records an immutable audit trail entry whenever an administrator performs a mutation.
+ */
+export async function logAdminAction(entry: {
+  admin_email: string;
+  action: string;
+  target_type: string;
+  target_id?: string;
+  details: string;
+  ip_address?: string | null;
+}): Promise<void> {
+  const safeEmail = (entry.admin_email || 'admin').slice(0, 255);
+  const safeAction = (entry.action || 'UNKNOWN').slice(0, 100);
+  const safeType = (entry.target_type || 'system').slice(0, 64);
+  const safeId = String(entry.target_id || '').slice(0, 255);
+  const safeDetails = String(entry.details || '').slice(0, 2000);
+  const safeIp = entry.ip_address ? String(entry.ip_address).slice(0, 64) : null;
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `INSERT INTO admin_action_logs (admin_email, action, target_type, target_id, details, ip_address)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [safeEmail, safeAction, safeType, safeId, safeDetails, safeIp]
+        );
+        return;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to write admin_action_logs:', error);
+    }
+  }
+
+  memoryAdminActionLogs.unshift({
+    id: localAdminActionLogCounter++,
+    admin_email: safeEmail,
+    action: safeAction,
+    target_type: safeType,
+    target_id: safeId,
+    details: safeDetails,
+    ip_address: safeIp,
+    created_at: new Date().toISOString(),
+  });
+  if (memoryAdminActionLogs.length > 500) {
+    memoryAdminActionLogs.length = 500;
+  }
+}
+
+/**
+ * Retrieves recent administrative audit logs for the Admin Console.
+ */
+export async function getAdminActionLogs(limit: number = 200): Promise<DbAdminAuditLog[]> {
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(Number(limit) || 200)));
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(
+          `SELECT id, admin_email, action, target_type, target_id, details, ip_address, created_at FROM admin_action_logs ORDER BY created_at DESC LIMIT ${safeLimit}`
+        )) as any;
+        return (Array.isArray(rows) ? rows : []) as DbAdminAuditLog[];
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch admin_action_logs:', error);
+    }
+  }
+
+  return memoryAdminActionLogs.slice(0, safeLimit);
 }
 
 /**
@@ -704,8 +1037,10 @@ export async function upsertUser(user: {
   provider: string;
   provider_id: string;
 }): Promise<DbUser> {
+  const normalizedEmail = user.email.trim().toLowerCase();
   const siteConfig = await getSiteConfigurations();
   const defaultDailyLimit = siteConfig?.credits?.freeUserDailyCredits || 5;
+  const proAiLimit = Math.max(50, siteConfig?.credits?.proUserDailyCredits || 50);
   const db = getPool();
 
   if (db) {
@@ -713,15 +1048,28 @@ export async function upsertUser(user: {
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
+        // Check if email was pre-approved for Pro via the admin Waitlist tab
+        const [wlRows] = (await connection.execute(
+          `SELECT status FROM waitlist WHERE LOWER(email) = ? LIMIT 1`,
+          [normalizedEmail]
+        )) as any;
+        const isPreApprovedPro = Boolean(wlRows?.[0]?.status === 'pro_granted');
+        const initialRole = isPreApprovedPro ? 'pro' : 'user';
+        const initialAiLimit = isPreApprovedPro ? proAiLimit : defaultDailyLimit;
+        const initialAuditLimit = isPreApprovedPro ? 200 : 20;
+
         await connection.execute(
-          `INSERT INTO users (id, name, email, image, provider, provider_id, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, last_credit_reset, last_audit_reset)
-           VALUES (?, ?, ?, ?, ?, ?, 0, ?, 0, 20, NOW(), NOW())
+          `INSERT INTO users (id, name, email, image, provider, provider_id, role, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, last_credit_reset, last_audit_reset)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 0, ?, NOW(), NOW())
            ON DUPLICATE KEY UPDATE
              name = COALESCE(VALUES(name), name),
              image = COALESCE(VALUES(image), image),
              provider = VALUES(provider),
-             provider_id = VALUES(provider_id)`,
-          [user.id, user.name || null, user.email, user.image || null, user.provider, user.provider_id, defaultDailyLimit]
+             provider_id = VALUES(provider_id),
+             role = IF(role = 'user' AND VALUES(role) = 'pro', 'pro', role),
+             daily_ai_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_ai_credits_limit, VALUES(daily_ai_credits_limit)), daily_ai_credits_limit),
+             daily_audit_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_audit_credits_limit, VALUES(daily_audit_credits_limit)), daily_audit_credits_limit)`,
+          [user.id, user.name || null, user.email, user.image || null, user.provider, user.provider_id, initialRole, initialAiLimit, initialAuditLimit]
         );
 
         const [rows] = await connection.execute(
@@ -741,12 +1089,20 @@ export async function upsertUser(user: {
   }
 
   // Memory fallback for local dev
+  const preApprovedPro = memoryWaitlistStore.some(
+    (item) => item.email.toLowerCase() === normalizedEmail && item.status === 'pro_granted'
+  );
   const existing = memoryUserStore.get(user.email);
   if (existing) {
     existing.name = user.name || existing.name;
     existing.image = user.image || existing.image;
     existing.provider = user.provider;
     existing.provider_id = user.provider_id;
+    if (preApprovedPro && existing.role === 'user') {
+      existing.role = 'pro';
+      existing.daily_ai_credits_limit = Math.max(proAiLimit, existing.daily_ai_credits_limit || proAiLimit);
+      existing.daily_audit_credits_limit = Math.max(200, existing.daily_audit_credits_limit || 200);
+    }
     return existing;
   }
 
@@ -758,11 +1114,11 @@ export async function upsertUser(user: {
     provider: user.provider,
     provider_id: user.provider_id,
     daily_ai_credits_used: 0,
-    daily_ai_credits_limit: defaultDailyLimit,
+    daily_ai_credits_limit: preApprovedPro ? proAiLimit : defaultDailyLimit,
     daily_audit_credits_used: 0,
-    daily_audit_credits_limit: 20,
+    daily_audit_credits_limit: preApprovedPro ? 200 : 20,
     last_audit_reset: new Date(),
-    role: 'user',
+    role: preApprovedPro ? 'pro' : 'user',
     status: 'active',
     last_credit_reset: new Date(),
     created_at: new Date(),
@@ -1543,6 +1899,287 @@ export async function getUserAiActivities(
 }
 
 /**
+ * Records a Gemini API request & token consumption record for Admin visibility & quota telemetry.
+ */
+export async function logAiTokenUsage(entry: {
+  user_email: string;
+  source: string;
+  action_type: string;
+  model_id: string;
+  prompt_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  status: string;
+  error_code?: number | null;
+  error_message?: string | null;
+  latency_ms: number;
+}): Promise<void> {
+  const safeEmail = (entry.user_email || 'system').slice(0, 255);
+  const safeSource = (entry.source || 'system').slice(0, 64);
+  const safeAction = (entry.action_type || 'unknown').slice(0, 64);
+  const safeModel = (entry.model_id || 'unknown').slice(0, 100);
+  const promptTokens = Math.max(0, Math.floor(Number(entry.prompt_tokens) || 0));
+  const outputTokens = Math.max(0, Math.floor(Number(entry.output_tokens) || 0));
+  const totalTokens = Math.max(promptTokens + outputTokens, Math.floor(Number(entry.total_tokens) || 0));
+  const safeStatus = (entry.status || 'success').slice(0, 32);
+  const errCode = entry.error_code != null ? Math.floor(Number(entry.error_code)) : null;
+  const errMsg = entry.error_message ? String(entry.error_message).slice(0, 500) : null;
+  const latencyMs = Math.max(0, Math.floor(Number(entry.latency_ms) || 0));
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `INSERT INTO ai_token_usage_logs (user_email, source, action_type, model_id, prompt_tokens, output_tokens, total_tokens, status, error_code, error_message, latency_ms)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [safeEmail, safeSource, safeAction, safeModel, promptTokens, outputTokens, totalTokens, safeStatus, errCode, errMsg, latencyMs]
+        );
+        dailyGlobalAiUsageCache = null;
+        return;
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB Error] Failed to write ai_token_usage_logs:', err);
+    }
+  }
+
+  memoryAiTokenLogs.unshift({
+    id: localTokenLogIdCounter++,
+    user_email: safeEmail,
+    source: safeSource,
+    action_type: safeAction,
+    model_id: safeModel,
+    prompt_tokens: promptTokens,
+    output_tokens: outputTokens,
+    total_tokens: totalTokens,
+    status: safeStatus,
+    error_code: errCode,
+    error_message: errMsg,
+    latency_ms: latencyMs,
+    created_at: new Date().toISOString(),
+  });
+  if (memoryAiTokenLogs.length > 500) {
+    memoryAiTokenLogs.length = 500;
+  }
+  dailyGlobalAiUsageCache = null;
+}
+
+export interface DailyGlobalAiUsageStats {
+  todayRequests: number;
+  todayTokens: number;
+}
+
+const DAILY_AI_USAGE_CACHE_TTL_MS = 10 * 1000;
+let dailyGlobalAiUsageCache: { stats: DailyGlobalAiUsageStats; fetchedAt: number } | null = null;
+
+/**
+ * Returns today's total Gemini API requests and tokens across the whole platform.
+ */
+export async function getDailyGlobalAiUsageToday(): Promise<DailyGlobalAiUsageStats> {
+  if (
+    dailyGlobalAiUsageCache &&
+    Date.now() - dailyGlobalAiUsageCache.fetchedAt < DAILY_AI_USAGE_CACHE_TTL_MS
+  ) {
+    return dailyGlobalAiUsageCache.stats;
+  }
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.execute(
+          `SELECT COUNT(*) AS requests, COALESCE(SUM(total_tokens), 0) AS totalTokens
+           FROM ai_token_usage_logs
+           WHERE created_at >= CURDATE()`
+        )) as any;
+        const stats: DailyGlobalAiUsageStats = {
+          todayRequests: Number(rows?.[0]?.requests || 0),
+          todayTokens: Number(rows?.[0]?.totalTokens || 0),
+        };
+        dailyGlobalAiUsageCache = { stats, fetchedAt: Date.now() };
+        return stats;
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB Error] Failed to fetch daily global AI usage:', err);
+    }
+  }
+
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+  const cutoffMs = todayMidnight.getTime();
+  let todayRequests = 0;
+  let todayTokens = 0;
+  for (const log of memoryAiTokenLogs) {
+    if (new Date(log.created_at).getTime() >= cutoffMs) {
+      todayRequests += 1;
+      todayTokens += Number(log.total_tokens) || 0;
+    }
+  }
+  const stats = { todayRequests, todayTokens };
+  dailyGlobalAiUsageCache = { stats, fetchedAt: Date.now() };
+  return stats;
+}
+
+/**
+ * Aggregates AI token usage across all users, admin studio tools, actions, and Gemini models.
+ */
+export async function getAdminAiTokenUsageSummary(): Promise<AdminAiTokenUsageSummary> {
+  let logs: DbAiTokenUsageLog[] = [];
+  let historicalAiActionsCount = memoryAiHistory.length;
+  const usersList = await getAllUsers();
+  const userCreditMap = new Map<string, { used: number; limit: number }>();
+  for (const u of usersList) {
+    userCreditMap.set(u.email.toLowerCase(), {
+      used: Number(u.daily_ai_credits_used) || 0,
+      limit: Number(u.daily_ai_credits_limit) || 5,
+    });
+  }
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.execute(
+          `SELECT * FROM ai_token_usage_logs ORDER BY created_at DESC LIMIT 500`
+        )) as any;
+        logs = (Array.isArray(rows) ? rows : []) as DbAiTokenUsageLog[];
+
+        const [histCnt] = (await connection.execute(
+          `SELECT COUNT(*) AS cnt FROM user_ai_history`
+        )) as any;
+        historicalAiActionsCount = Number(histCnt?.[0]?.cnt || 0);
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB Error] Failed to fetch admin AI token usage summary:', err);
+      logs = [...memoryAiTokenLogs];
+    }
+  } else {
+    logs = [...memoryAiTokenLogs];
+  }
+
+  const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  const totals = {
+    totalRequests: 0,
+    successRequests: 0,
+    failedRequests: 0,
+    rateLimitedRequests: 0,
+    totalPromptTokens: 0,
+    totalOutputTokens: 0,
+    totalTokens: 0,
+    last24hRequests: 0,
+    last24hTokens: 0,
+  };
+
+  const byUserMap = new Map<string, AdminAiUserTokenSummary>();
+  const byActionMap = new Map<string, { action_type: string; source: string; requests: number; promptTokens: number; outputTokens: number; totalTokens: number }>();
+  const byModelMap = new Map<string, { model_id: string; requests: number; successCount: number; errorCount: number; totalTokens: number }>();
+
+  for (const log of logs) {
+    const pTok = Number(log.prompt_tokens) || 0;
+    const oTok = Number(log.output_tokens) || 0;
+    const tTok = Number(log.total_tokens) || pTok + oTok;
+    const isSuccess = log.status === 'success';
+    const isRateLimited = log.status === 'rate_limited' || log.error_code === 429;
+    const createdMs = new Date(log.created_at).getTime();
+
+    totals.totalRequests += 1;
+    if (isSuccess) totals.successRequests += 1;
+    else totals.failedRequests += 1;
+    if (isRateLimited) totals.rateLimitedRequests += 1;
+    totals.totalPromptTokens += pTok;
+    totals.totalOutputTokens += oTok;
+    totals.totalTokens += tTok;
+    if (createdMs > oneDayAgo) {
+      totals.last24hRequests += 1;
+      totals.last24hTokens += tTok;
+    }
+
+    const emailKey = (log.user_email || 'system').toLowerCase();
+    const creditInfo = userCreditMap.get(emailKey);
+    const existingUser = byUserMap.get(emailKey);
+    if (!existingUser) {
+      byUserMap.set(emailKey, {
+        user_email: log.user_email || 'system',
+        requests: 1,
+        successCount: isSuccess ? 1 : 0,
+        errorCount: isSuccess ? 0 : 1,
+        promptTokens: pTok,
+        outputTokens: oTok,
+        totalTokens: tTok,
+        creditsUsedToday: creditInfo?.used ?? 0,
+        dailyLimit: creditInfo?.limit ?? 0,
+        lastModel: log.model_id,
+        lastAction: log.action_type,
+        lastUsedAt: new Date(log.created_at).toISOString(),
+      });
+    } else {
+      existingUser.requests += 1;
+      if (isSuccess) existingUser.successCount += 1;
+      else existingUser.errorCount += 1;
+      existingUser.promptTokens += pTok;
+      existingUser.outputTokens += oTok;
+      existingUser.totalTokens += tTok;
+    }
+
+    const actionKey = `${log.source}::${log.action_type}`;
+    const existingAction = byActionMap.get(actionKey);
+    if (!existingAction) {
+      byActionMap.set(actionKey, {
+        action_type: log.action_type,
+        source: log.source,
+        requests: 1,
+        promptTokens: pTok,
+        outputTokens: oTok,
+        totalTokens: tTok,
+      });
+    } else {
+      existingAction.requests += 1;
+      existingAction.promptTokens += pTok;
+      existingAction.outputTokens += oTok;
+      existingAction.totalTokens += tTok;
+    }
+
+    const modelKey = log.model_id || 'unknown';
+    const existingModel = byModelMap.get(modelKey);
+    if (!existingModel) {
+      byModelMap.set(modelKey, {
+        model_id: modelKey,
+        requests: 1,
+        successCount: isSuccess ? 1 : 0,
+        errorCount: isSuccess ? 0 : 1,
+        totalTokens: tTok,
+      });
+    } else {
+      existingModel.requests += 1;
+      if (isSuccess) existingModel.successCount += 1;
+      else existingModel.errorCount += 1;
+      existingModel.totalTokens += tTok;
+    }
+  }
+
+  return {
+    totals,
+    byUser: Array.from(byUserMap.values()).sort((a, b) => b.totalTokens - a.totalTokens || b.requests - a.requests),
+    byAction: Array.from(byActionMap.values()).sort((a, b) => b.totalTokens - a.totalTokens || b.requests - a.requests),
+    byModel: Array.from(byModelMap.values()).sort((a, b) => b.requests - a.requests),
+    recentLogs: logs.slice(0, 60),
+    historicalAiActionsCount,
+  };
+}
+
+/**
  * Aggregates dashboard statistics for a user
  */
 export async function getUserDashboardStats(email: string): Promise<{
@@ -2006,6 +2643,37 @@ export interface SystemHealthData {
   };
   bannedIpsCount: number;
   incidents24hCount: number;
+  healthCheckedAt?: string;
+  healthCacheHit?: boolean;
+}
+
+export interface ApiErrorSpikeStats {
+  last1hTotal: number;
+  last1hErrors: number;
+  last1hRateLimited: number;
+  last1hServiceErrors: number;
+  last1hNotFoundErrors: number;
+  errorRate1hPct: number;
+  spikeDetected: boolean;
+  latestError: {
+    action_type: string;
+    model_id: string;
+    error_code: number | null;
+    error_message: string | null;
+    created_at: string;
+  } | null;
+}
+
+export interface AdminGscOverview {
+  oauthConfigured: boolean;
+  featureEnabled: boolean;
+  connectedUsersCount: number;
+  activeTokensCount: number;
+  recentConnections: {
+    user_email: string;
+    updated_at: string;
+    tokenActive: boolean;
+  }[];
 }
 
 const memoryIncidentLogs: DbSecurityIncident[] = [];
@@ -2217,12 +2885,15 @@ export async function getSecurityIncidents(limit: number = 50): Promise<DbSecuri
   return memoryIncidentLogs.slice(0, safeLimit);
 }
 
-// In-memory 45s health cache to avoid spamming external Google APIs on repeated admin tab clicks
-let cachedLiveHealth: {
-  timestamp: number;
-  gemini: { live: boolean; pingMs: number };
-  pagespeed: { live: boolean; pingMs: number };
-} | null = null;
+// Global 10-minute health cache to prevent admin auto-polling from burning Gemini RPD/RPM quota
+const globalForHealth = globalThis as unknown as {
+  analyzeSerpCachedHealth?: {
+    timestamp: number;
+    gemini: { live: boolean; pingMs: number };
+    pagespeed: { live: boolean; pingMs: number };
+  };
+};
+const HEALTH_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 async function checkLiveGeminiHealth(apiKey: string): Promise<{ live: boolean; pingMs: number }> {
   try {
@@ -2264,7 +2935,10 @@ async function checkLivePageSpeedHealth(apiKey: string): Promise<{ live: boolean
   }
 }
 
-export async function getSystemHealthTelemetry(): Promise<SystemHealthData> {
+export async function getSystemHealthTelemetry(options?: {
+  forceRefresh?: boolean;
+}): Promise<SystemHealthData> {
+  const forceRefresh = Boolean(options?.forceRefresh);
   let dbConnected = false;
   let dbPingMs = 0;
 
@@ -2304,10 +2978,15 @@ export async function getSystemHealthTelemetry(): Promise<SystemHealthData> {
   const now = Date.now();
   let geminiHealth = { live: false, pingMs: -1 };
   let pagespeedHealth = { live: false, pingMs: -1 };
+  let probeTimestamp = now;
+  let healthCacheHit = false;
 
-  if (cachedLiveHealth && now - cachedLiveHealth.timestamp < 45000) {
-    geminiHealth = cachedLiveHealth.gemini;
-    pagespeedHealth = cachedLiveHealth.pagespeed;
+  const cachedHealth = globalForHealth.analyzeSerpCachedHealth;
+  if (!forceRefresh && cachedHealth && now - cachedHealth.timestamp < HEALTH_CACHE_TTL_MS) {
+    geminiHealth = cachedHealth.gemini;
+    pagespeedHealth = cachedHealth.pagespeed;
+    probeTimestamp = cachedHealth.timestamp;
+    healthCacheHit = true;
   } else {
     const checks: [Promise<{ live: boolean; pingMs: number }>, Promise<{ live: boolean; pingMs: number }>] = [
       geminiKey ? checkLiveGeminiHealth(geminiKey) : Promise.resolve({ live: false, pingMs: -1 }),
@@ -2319,7 +2998,7 @@ export async function getSystemHealthTelemetry(): Promise<SystemHealthData> {
     geminiHealth = geminiRes.status === 'fulfilled' ? geminiRes.value : { live: false, pingMs: -1 };
     pagespeedHealth = pagespeedRes.status === 'fulfilled' ? pagespeedRes.value : { live: false, pingMs: -1 };
 
-    cachedLiveHealth = {
+    globalForHealth.analyzeSerpCachedHealth = {
       timestamp: now,
       gemini: geminiHealth,
       pagespeed: pagespeedHealth,
@@ -2356,6 +3035,137 @@ export async function getSystemHealthTelemetry(): Promise<SystemHealthData> {
     services,
     bannedIpsCount: bannedIps.length,
     incidents24hCount,
+    healthCheckedAt: new Date(probeTimestamp).toISOString(),
+    healthCacheHit,
+  };
+}
+
+/**
+ * Computes Gemini API error spike metrics over the trailing 1-hour window.
+ */
+export async function getApiErrorSpikeStats(): Promise<ApiErrorSpikeStats> {
+  const oneHourAgoMs = Date.now() - 60 * 60 * 1000;
+  let recentLogs: DbAiTokenUsageLog[] = [];
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.execute(
+          `SELECT * FROM ai_token_usage_logs WHERE created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR) ORDER BY created_at DESC LIMIT 300`
+        )) as any;
+        recentLogs = (Array.isArray(rows) ? rows : []) as DbAiTokenUsageLog[];
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB Error] Failed to query API error spike stats:', err);
+      recentLogs = memoryAiTokenLogs.filter((l) => new Date(l.created_at).getTime() >= oneHourAgoMs);
+    }
+  } else {
+    recentLogs = memoryAiTokenLogs.filter((l) => new Date(l.created_at).getTime() >= oneHourAgoMs);
+  }
+
+  let last1hTotal = 0;
+  let last1hErrors = 0;
+  let last1hRateLimited = 0;
+  let last1hServiceErrors = 0;
+  let last1hNotFoundErrors = 0;
+  let latestError: ApiErrorSpikeStats['latestError'] = null;
+
+  for (const log of recentLogs) {
+    last1hTotal += 1;
+    if (log.status !== 'success') {
+      last1hErrors += 1;
+      const code = log.error_code != null ? Number(log.error_code) : null;
+      if (log.status === 'rate_limited' || code === 429) {
+        last1hRateLimited += 1;
+      } else if (code === 404) {
+        last1hNotFoundErrors += 1;
+      } else if (code !== null && code >= 500) {
+        last1hServiceErrors += 1;
+      }
+      if (!latestError) {
+        latestError = {
+          action_type: log.action_type,
+          model_id: log.model_id,
+          error_code: code,
+          error_message: log.error_message || null,
+          created_at: new Date(log.created_at).toISOString(),
+        };
+      }
+    }
+  }
+
+  const errorRate1hPct = last1hTotal > 0 ? Math.round((last1hErrors / last1hTotal) * 100) : 0;
+  const spikeDetected =
+    last1hRateLimited >= 2 ||
+    last1hErrors >= 3 ||
+    (last1hTotal >= 5 && errorRate1hPct >= 25);
+
+  return {
+    last1hTotal,
+    last1hErrors,
+    last1hRateLimited,
+    last1hServiceErrors,
+    last1hNotFoundErrors,
+    errorRate1hPct,
+    spikeDetected,
+    latestError,
+  };
+}
+
+/**
+ * Summarizes Google Search Console OAuth readiness and connected user properties for Admin Overview.
+ */
+export async function getAdminGscOverview(featureEnabled: boolean = true): Promise<AdminGscOverview> {
+  const oauthConfigured = Boolean(
+    (process.env.AUTH_GOOGLE_ID || process.env.GOOGLE_CLIENT_ID) &&
+    (process.env.AUTH_GOOGLE_SECRET || process.env.GOOGLE_CLIENT_SECRET)
+  );
+  const nowMs = Date.now();
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [countRows] = (await connection.execute(
+          `SELECT COUNT(*) AS total, SUM(CASE WHEN expires_at > ? THEN 1 ELSE 0 END) AS activeCnt FROM user_gsc_tokens`,
+          [nowMs]
+        )) as any;
+        const [recentRows] = (await connection.execute(
+          `SELECT user_email, expires_at, updated_at FROM user_gsc_tokens ORDER BY updated_at DESC LIMIT 8`
+        )) as any;
+
+        return {
+          oauthConfigured,
+          featureEnabled,
+          connectedUsersCount: Number(countRows?.[0]?.total || 0),
+          activeTokensCount: Number(countRows?.[0]?.activeCnt || 0),
+          recentConnections: (Array.isArray(recentRows) ? recentRows : []).map((r: any) => ({
+            user_email: String(r.user_email),
+            updated_at: new Date(r.updated_at).toISOString(),
+            tokenActive: Number(r.expires_at || 0) > nowMs,
+          })),
+        };
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB Error] Failed to fetch GSC overview:', err);
+    }
+  }
+
+  return {
+    oauthConfigured,
+    featureEnabled,
+    connectedUsersCount: 0,
+    activeTokensCount: 0,
+    recentConnections: [],
   };
 }
 
@@ -2382,13 +3192,48 @@ export interface CreditLimitsConfig {
   proUserDailyCredits: number;
 }
 
+export type AiFeatureKey =
+  | 'metaRewrite'
+  | 'fixRecommendation'
+  | 'contentTools'
+  | 'strategyRoadmaps'
+  | 'indexingDiagnosis'
+  | 'blogAiSeo';
+
+export interface AiFeatureSwitches {
+  metaRewrite: boolean;
+  fixRecommendation: boolean;
+  contentTools: boolean;
+  strategyRoadmaps: boolean;
+  indexingDiagnosis: boolean;
+  blogAiSeo: boolean;
+}
+
+export interface AiControlsConfig {
+  globalAiEnabled: boolean;
+  dailyGlobalRequestCap: number;
+  dailyGlobalTokenCap: number;
+  disabledMessage: string;
+  features: AiFeatureSwitches;
+}
+
+export interface FeatureFlagsConfig {
+  gscIntegration: boolean;
+  siteCrawler: boolean;
+  pageSpeedAudit: boolean;
+  pdfExport: boolean;
+  bulkCompetitorAudit: boolean;
+}
+
 export interface SiteConfigurations {
   maintenance: MaintenanceConfig;
   announcement: AnnouncementBannerConfig;
   credits: CreditLimitsConfig;
+  aiControls: AiControlsConfig;
+  featureFlags: FeatureFlagsConfig;
 }
 
-const DEFAULT_SITE_CONFIG: SiteConfigurations = {
+export const DEFAULT_SITE_CONFIG: SiteConfigurations = {
   maintenance: {
     enabled: false,
     title: 'Scheduled Platform Maintenance',
@@ -2409,11 +3254,45 @@ const DEFAULT_SITE_CONFIG: SiteConfigurations = {
     freeUserDailyCredits: 5,
     proUserDailyCredits: 50,
   },
+  aiControls: {
+    globalAiEnabled: true,
+    dailyGlobalRequestCap: 0,
+    dailyGlobalTokenCap: 0,
+    disabledMessage: 'AI generation is temporarily paused by the administrator to preserve platform quota. Non-AI SEO audits remain active.',
+    features: {
+      metaRewrite: true,
+      fixRecommendation: true,
+      contentTools: true,
+      strategyRoadmaps: true,
+      indexingDiagnosis: true,
+      blogAiSeo: true,
+    },
+  },
+  featureFlags: {
+    gscIntegration: true,
+    siteCrawler: true,
+    pageSpeedAudit: true,
+    pdfExport: true,
+    bulkCompetitorAudit: true,
+  },
 };
+
+function cloneDefaultSiteConfig(): SiteConfigurations {
+  return {
+    maintenance: { ...DEFAULT_SITE_CONFIG.maintenance },
+    announcement: { ...DEFAULT_SITE_CONFIG.announcement },
+    credits: { ...DEFAULT_SITE_CONFIG.credits },
+    aiControls: {
+      ...DEFAULT_SITE_CONFIG.aiControls,
+      features: { ...DEFAULT_SITE_CONFIG.aiControls.features },
+    },
+    featureFlags: { ...DEFAULT_SITE_CONFIG.featureFlags },
+  };
+}
 
 // Short 60s TTL cache so config updates sync cleanly across multi-worker instances
 const SITE_CONFIG_CACHE_TTL_MS = 60 * 1000;
-let cachedSiteConfig: SiteConfigurations = { ...DEFAULT_SITE_CONFIG };
+let cachedSiteConfig: SiteConfigurations = cloneDefaultSiteConfig();
 let siteConfigFetchedAt = 0;
 
 export async function getSiteConfigurations(): Promise<SiteConfigurations> {
@@ -2431,21 +3310,29 @@ export async function getSiteConfigurations(): Promise<SiteConfigurations> {
           `SELECT config_key, config_value FROM site_configurations`
         )) as any;
 
-        const loadedConfig: SiteConfigurations = {
-          maintenance: { ...DEFAULT_SITE_CONFIG.maintenance },
-          announcement: { ...DEFAULT_SITE_CONFIG.announcement },
-          credits: { ...DEFAULT_SITE_CONFIG.credits },
-        };
+        const loadedConfig = cloneDefaultSiteConfig();
 
         if (rows && rows.length > 0) {
           rows.forEach((row: any) => {
             try {
+              const parsed = JSON.parse(row.config_value);
               if (row.config_key === 'maintenance') {
-                loadedConfig.maintenance = { ...DEFAULT_SITE_CONFIG.maintenance, ...JSON.parse(row.config_value) };
+                loadedConfig.maintenance = { ...loadedConfig.maintenance, ...parsed };
               } else if (row.config_key === 'announcement') {
-                loadedConfig.announcement = { ...DEFAULT_SITE_CONFIG.announcement, ...JSON.parse(row.config_value) };
+                loadedConfig.announcement = { ...loadedConfig.announcement, ...parsed };
               } else if (row.config_key === 'credits') {
-                loadedConfig.credits = { ...DEFAULT_SITE_CONFIG.credits, ...JSON.parse(row.config_value) };
+                loadedConfig.credits = { ...loadedConfig.credits, ...parsed };
+              } else if (row.config_key === 'aiControls') {
+                loadedConfig.aiControls = {
+                  ...loadedConfig.aiControls,
+                  ...parsed,
+                  features: {
+                    ...loadedConfig.aiControls.features,
+                    ...(parsed?.features || {}),
+                  },
+                };
+              } else if (row.config_key === 'featureFlags') {
+                loadedConfig.featureFlags = { ...loadedConfig.featureFlags, ...parsed };
               }
             } catch (err) {
               console.error(`[DB Error] Failed to parse site_configurations key ${row.config_key}:`, err);
@@ -2474,10 +3361,41 @@ export async function updateSiteConfigurations(
 ): Promise<SiteConfigurations> {
   const current = await getSiteConfigurations();
 
+  const mergedAiControls: AiControlsConfig = updates.aiControls
+    ? {
+        ...current.aiControls,
+        ...updates.aiControls,
+        dailyGlobalRequestCap: Math.max(
+          0,
+          Math.floor(Number(updates.aiControls.dailyGlobalRequestCap ?? current.aiControls.dailyGlobalRequestCap) || 0)
+        ),
+        dailyGlobalTokenCap: Math.max(
+          0,
+          Math.floor(Number(updates.aiControls.dailyGlobalTokenCap ?? current.aiControls.dailyGlobalTokenCap) || 0)
+        ),
+        disabledMessage: String(
+          updates.aiControls.disabledMessage ?? current.aiControls.disabledMessage
+        ).slice(0, 400),
+        features: {
+          ...current.aiControls.features,
+          ...(updates.aiControls.features || {}),
+        },
+      }
+    : current.aiControls;
+
+  const mergedFeatureFlags: FeatureFlagsConfig = updates.featureFlags
+    ? {
+        ...current.featureFlags,
+        ...updates.featureFlags,
+      }
+    : current.featureFlags;
+
   const newConfig: SiteConfigurations = {
     maintenance: updates.maintenance ? { ...current.maintenance, ...updates.maintenance } : current.maintenance,
     announcement: updates.announcement ? { ...current.announcement, ...updates.announcement } : current.announcement,
     credits: updates.credits ? { ...current.credits, ...updates.credits } : current.credits,
+    aiControls: mergedAiControls,
+    featureFlags: mergedFeatureFlags,
   };
 
   cachedSiteConfig = newConfig;
@@ -2504,6 +3422,16 @@ export async function updateSiteConfigurations(
             `INSERT INTO site_configurations (config_key, config_value) VALUES ('credits', ?)
              ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)`,
             [JSON.stringify(newConfig.credits)]
+          ),
+          connection.execute(
+            `INSERT INTO site_configurations (config_key, config_value) VALUES ('aiControls', ?)
+             ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)`,
+            [JSON.stringify(newConfig.aiControls)]
+          ),
+          connection.execute(
+            `INSERT INTO site_configurations (config_key, config_value) VALUES ('featureFlags', ?)
+             ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)`,
+            [JSON.stringify(newConfig.featureFlags)]
           ),
         ];
 
@@ -2536,10 +3464,76 @@ export async function updateSiteConfigurations(
   return cachedSiteConfig;
 }
 
+export interface AiAllowanceCheckResult {
+  allowed: boolean;
+  status: number;
+  code?: 'AI_GLOBALLY_DISABLED' | 'AI_FEATURE_DISABLED' | 'AI_GLOBAL_REQUEST_CAP' | 'AI_GLOBAL_TOKEN_CAP';
+  reason?: string;
+  usage: DailyGlobalAiUsageStats;
+}
+
+/**
+ * Evaluates platform-wide AI kill-switches, per-feature toggles, and daily global request/token caps.
+ */
+export async function checkAiExecutionAllowance(featureKey: AiFeatureKey): Promise<AiAllowanceCheckResult> {
+  const [config, usage] = await Promise.all([
+    getSiteConfigurations(),
+    getDailyGlobalAiUsageToday(),
+  ]);
+
+  const { aiControls } = config;
+  const fallbackNotice =
+    aiControls.disabledMessage?.trim() ||
+    'AI generation is temporarily paused by the administrator.';
+
+  if (!aiControls.globalAiEnabled) {
+    return {
+      allowed: false,
+      status: 503,
+      code: 'AI_GLOBALLY_DISABLED',
+      reason: fallbackNotice,
+      usage,
+    };
+  }
+
+  if (aiControls.features[featureKey] === false) {
+    return {
+      allowed: false,
+      status: 503,
+      code: 'AI_FEATURE_DISABLED',
+      reason: `This AI feature (${featureKey}) is temporarily paused by an administrator.`,
+      usage,
+    };
+  }
+
+  if (aiControls.dailyGlobalRequestCap > 0 && usage.todayRequests >= aiControls.dailyGlobalRequestCap) {
+    return {
+      allowed: false,
+      status: 429,
+      code: 'AI_GLOBAL_REQUEST_CAP',
+      reason: `${fallbackNotice} (Daily global AI request cap reached: ${usage.todayRequests}/${aiControls.dailyGlobalRequestCap}).`,
+      usage,
+    };
+  }
+
+  if (aiControls.dailyGlobalTokenCap > 0 && usage.todayTokens >= aiControls.dailyGlobalTokenCap) {
+    return {
+      allowed: false,
+      status: 429,
+      code: 'AI_GLOBAL_TOKEN_CAP',
+      reason: `${fallbackNotice} (Daily global AI token cap reached: ${usage.todayTokens.toLocaleString()}/${aiControls.dailyGlobalTokenCap.toLocaleString()}).`,
+      usage,
+    };
+  }
+
+  return { allowed: true, status: 200, usage };
+}
+
 export interface WaitlistEntry {
   id: number;
   email: string;
   source: string;
+  status: 'pending' | 'pro_granted';
   created_at: string | Date;
 }
 
@@ -2563,7 +3557,7 @@ export async function addToWaitlist(
       const connection = await db.getConnection();
       try {
         const [result] = await connection.execute(
-          `INSERT IGNORE INTO waitlist (email, source) VALUES (?, ?)`,
+          `INSERT IGNORE INTO waitlist (email, source, status) VALUES (?, ?, 'pending')`,
           [normalizedEmail, normalizedSource]
         );
         const affectedRows = (result as { affectedRows?: number }).affectedRows ?? 0;
@@ -2586,13 +3580,14 @@ export async function addToWaitlist(
     id: localWaitlistIdCounter++,
     email: normalizedEmail,
     source: normalizedSource,
+    status: 'pending',
     created_at: new Date().toISOString(),
   });
   return { success: true, alreadyJoined: false };
 }
 
 /**
- * Fetches waitlist entries (read-only) for the Admin Panel
+ * Fetches waitlist entries for the Admin Panel
  */
 export async function getWaitlistEntries(): Promise<WaitlistEntry[]> {
   const db = getPool();
@@ -2602,10 +3597,16 @@ export async function getWaitlistEntries(): Promise<WaitlistEntry[]> {
       await initDatabaseTables();
       const connection = await db.getConnection();
       try {
-        const [rows] = await connection.query(
-          `SELECT id, email, source, created_at FROM waitlist ORDER BY created_at DESC LIMIT 500`
-        );
-        return rows as WaitlistEntry[];
+        const [rows] = (await connection.query(
+          `SELECT id, email, source, COALESCE(status, 'pending') AS status, created_at FROM waitlist ORDER BY created_at DESC LIMIT 500`
+        )) as any;
+        return (Array.isArray(rows) ? rows : []).map((r: any) => ({
+          id: Number(r.id),
+          email: String(r.email),
+          source: String(r.source || 'unknown'),
+          status: r.status === 'pro_granted' ? 'pro_granted' : 'pending',
+          created_at: r.created_at,
+        }));
       } finally {
         connection.release();
       }
@@ -2615,6 +3616,72 @@ export async function getWaitlistEntries(): Promise<WaitlistEntry[]> {
   }
 
   return memoryWaitlistStore;
+}
+
+/**
+ * Grants Pro access to a waitlist email:
+ * - Marks the waitlist entry as 'pro_granted' (so future signups auto-receive Pro)
+ * - Immediately upgrades any already-registered user matching that email
+ */
+export async function grantProToWaitlistEmail(rawEmail: string): Promise<{
+  success: boolean;
+  upgradedExistingUser: boolean;
+  user: DbUser | null;
+}> {
+  const normalizedEmail = rawEmail.trim().toLowerCase();
+  const siteConfig = await getSiteConfigurations();
+  const proAiLimit = Math.max(50, siteConfig?.credits?.proUserDailyCredits || 50);
+  const proAuditLimit = 200;
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `INSERT INTO waitlist (email, source, status)
+           VALUES (?, 'admin-grant', 'pro_granted')
+           ON DUPLICATE KEY UPDATE status = 'pro_granted'`,
+          [normalizedEmail]
+        );
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to mark waitlist email pro_granted:', error);
+      return { success: false, upgradedExistingUser: false, user: null };
+    }
+  } else {
+    const existingEntry = memoryWaitlistStore.find((w) => w.email.toLowerCase() === normalizedEmail);
+    if (existingEntry) {
+      existingEntry.status = 'pro_granted';
+    } else {
+      memoryWaitlistStore.unshift({
+        id: localWaitlistIdCounter++,
+        email: normalizedEmail,
+        source: 'admin-grant',
+        status: 'pro_granted',
+        created_at: new Date().toISOString(),
+      });
+    }
+  }
+
+  const existingUser = await getUserByEmail(normalizedEmail);
+  if (existingUser) {
+    const nextAiLimit = Math.max(proAiLimit, existingUser.daily_ai_credits_limit || proAiLimit);
+    const nextAuditLimit = Math.max(proAuditLimit, existingUser.daily_audit_credits_limit || proAuditLimit);
+    const nextRole = existingUser.role === 'admin' ? 'admin' : 'pro';
+    await adminUpdateUser(existingUser.email, {
+      role: nextRole,
+      daily_ai_credits_limit: nextAiLimit,
+      daily_audit_credits_limit: nextAuditLimit,
+    });
+    const updatedUser = await getUserByEmail(existingUser.email);
+    return { success: true, upgradedExistingUser: true, user: updatedUser };
+  }
+
+  return { success: true, upgradedExistingUser: false, user: null };
 }
 
 // ---------------------------------------------------------------------------

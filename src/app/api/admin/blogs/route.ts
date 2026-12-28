@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { verifyAdminSession } from '@/lib/auth-admin';
+import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
 import { createDbBlogPost, getDbBlogPostBySlug, getDbBlogPosts } from '@/lib/db';
 import { normalizeBlogTags, slugifyBlogTitle } from '@/lib/blog-utils';
 import { getFileSystemBlogPostsForAdmin } from '@/lib/blog';
@@ -98,6 +98,15 @@ export async function POST(req: Request) {
       revalidatePath(`/blog/${created.slug}`);
       revalidatePath('/sitemap.xml');
     }
+
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'BLOG_CREATE',
+      'blog_post',
+      created.slug,
+      `Created ${created.status} post "${created.title}"`
+    );
 
     return NextResponse.json({ success: true, post: created }, { status: 201 });
   } catch (error) {

@@ -4,6 +4,53 @@
  * Zero extra dependencies, fully typed, supports structured JSON responses.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+export interface AiUsageContext {
+  userEmail: string;
+  source: string;
+  actionType: string;
+}
+
+const aiUsageStorage = new AsyncLocalStorage<AiUsageContext>();
+
+/**
+ * Binds caller identity and AI feature context across async Gemini calls for exact token attribution.
+ */
+export function runWithAiUsageContext<T>(ctx: AiUsageContext, fn: () => Promise<T>): Promise<T> {
+  return aiUsageStorage.run(ctx, fn);
+}
+
+function recordTokenUsageFireAndForget(payload: {
+  modelId: string;
+  promptTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  status: string;
+  errorCode?: number | null;
+  errorMessage?: string | null;
+  latencyMs: number;
+}) {
+  const ctx = aiUsageStorage.getStore();
+  import('./db')
+    .then(({ logAiTokenUsage }) =>
+      logAiTokenUsage({
+        user_email: ctx?.userEmail || 'system',
+        source: ctx?.source || 'internal',
+        action_type: ctx?.actionType || 'gemini-call',
+        model_id: payload.modelId,
+        prompt_tokens: payload.promptTokens,
+        output_tokens: payload.outputTokens,
+        total_tokens: payload.totalTokens,
+        status: payload.status,
+        error_code: payload.errorCode ?? null,
+        error_message: payload.errorMessage ?? null,
+        latency_ms: payload.latencyMs,
+      })
+    )
+    .catch(() => {});
+}
+
 export interface GeminiResponse {
   candidates?: Array<{
     content?: {
@@ -14,6 +61,12 @@ export interface GeminiResponse {
     };
     finishReason?: string;
   }>;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+    totalTokenCount?: number;
+  };
   error?: {
     code: number;
     message: string;
@@ -88,7 +141,7 @@ const STATIC_FALLBACK_MODELS = [
   'gemini-flash-latest',
 ];
 
-const MODEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const MODEL_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const MAX_FALLBACK_ATTEMPTS = 4;
 
 interface CachedModelList {
@@ -97,8 +150,13 @@ interface CachedModelList {
   apiKeyFingerprint: string;
 }
 
-let cachedDiscoveredModels: CachedModelList | null = null;
-let inFlightDiscoveryPromise: Promise<string[]> | null = null;
+const globalForGeminiCache = globalThis as unknown as {
+  analyzeSerpDiscoveredModels?: CachedModelList | null;
+  analyzeSerpDiscoveryPromise?: Promise<string[]> | null;
+};
+
+let cachedDiscoveredModels: CachedModelList | null = globalForGeminiCache.analyzeSerpDiscoveredModels || null;
+let inFlightDiscoveryPromise: Promise<string[]> | null = globalForGeminiCache.analyzeSerpDiscoveryPromise || null;
 const deadModelsMap = new Map<string, number>(); // model -> expiresAt
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -289,6 +347,7 @@ export async function resolveGeminiCandidateModels(apiKey: string): Promise<stri
             fetchedAt: Date.now(),
             apiKeyFingerprint: fingerprint,
           };
+          globalForGeminiCache.analyzeSerpDiscoveredModels = cachedDiscoveredModels;
           return ranked;
         }
         return [...STATIC_FALLBACK_MODELS];
@@ -296,8 +355,10 @@ export async function resolveGeminiCandidateModels(apiKey: string): Promise<stri
         return [...STATIC_FALLBACK_MODELS];
       } finally {
         inFlightDiscoveryPromise = null;
+        globalForGeminiCache.analyzeSerpDiscoveryPromise = null;
       }
     })();
+    globalForGeminiCache.analyzeSerpDiscoveryPromise = inFlightDiscoveryPromise;
   }
 
   const discovered = await inFlightDiscoveryPromise;
@@ -412,6 +473,7 @@ export async function callGeminiApi(
     nextAttempt < Math.min(candidateModels.length, MAX_FALLBACK_ATTEMPTS);
 
   let res: Response;
+  const callStart = Date.now();
   try {
     res = await fetch(url, {
       method: 'POST',
@@ -422,6 +484,17 @@ export async function callGeminiApi(
       signal: AbortSignal.timeout(18000),
     });
   } catch (netErr) {
+    const netLatency = Date.now() - callStart;
+    const netMsg = netErr instanceof Error ? netErr.message : 'Unknown network failure';
+    recordTokenUsageFireAndForget({
+      modelId: model,
+      promptTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      status: 'error',
+      errorMessage: netMsg,
+      latencyMs: netLatency,
+    });
     if (hasNextCandidate) {
       const nextModel = candidateModels[nextAttempt];
       console.warn(`[Gemini Network/Timeout Retry] Transient failure on ${model} (attempt ${attemptIndex + 1}). Switching to ${nextModel}...`);
@@ -433,10 +506,11 @@ export async function callGeminiApi(
         candidateModels,
       });
     }
-    throw new Error(`Network error contacting Gemini API: ${netErr instanceof Error ? netErr.message : 'Unknown network failure'}`);
+    throw new Error(`Network error contacting Gemini API: ${netMsg}`);
   }
 
   if (!res.ok) {
+    const errLatency = Date.now() - callStart;
     const errorBody = await res.text().catch(() => '');
     let parsedMessage = `Gemini API returned HTTP ${res.status}`;
     let isQuotaError = false;
@@ -452,6 +526,17 @@ export async function callGeminiApi(
     } catch {
       if (errorBody) parsedMessage += `: ${errorBody.slice(0, 200)}`;
     }
+
+    recordTokenUsageFireAndForget({
+      modelId: model,
+      promptTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+      status: res.status === 429 ? 'rate_limited' : 'error',
+      errorCode: res.status,
+      errorMessage: parsedMessage,
+      latencyMs: errLatency,
+    });
 
     // 1. Model Not Found / Deprecated (404) -> Evict dead model and immediately switch to next discovered candidate
     if (res.status === 404) {
@@ -506,6 +591,22 @@ export async function callGeminiApi(
   }
 
   const data: GeminiResponse = await res.json();
+  const successLatency = Date.now() - callStart;
+  const promptTokens = Number(data.usageMetadata?.promptTokenCount) || 0;
+  const candidateOutTokens = Number(data.usageMetadata?.candidatesTokenCount) || 0;
+  const thoughtOutTokens = Number(data.usageMetadata?.thoughtsTokenCount) || 0;
+  const outputTokens = candidateOutTokens + thoughtOutTokens;
+  const totalTokens = Number(data.usageMetadata?.totalTokenCount) || promptTokens + outputTokens;
+
+  recordTokenUsageFireAndForget({
+    modelId: model,
+    promptTokens,
+    outputTokens,
+    totalTokens,
+    status: 'success',
+    latencyMs: successLatency,
+  });
+
   const parts = data.candidates?.[0]?.content?.parts || [];
   const rawText = parts.map((p) => p.text || '').filter(Boolean).join('\n').trim();
 

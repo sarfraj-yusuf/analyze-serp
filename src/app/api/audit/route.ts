@@ -15,6 +15,7 @@ import {
   getUserByEmail,
   getPersistentCachedUrlAudit,
   setPersistentCachedUrlAudit,
+  getSiteConfigurations,
 } from '@/lib/db';
 import {
   reserveUserAuditQuota,
@@ -90,6 +91,20 @@ export async function POST(req: NextRequest) {
         { error: 'Please provide at least one valid URL string.' },
         { status: 400 }
       );
+    }
+
+    if (rawLimited.length > 1) {
+      const siteConfig = await getSiteConfigurations();
+      if (!siteConfig.featureFlags.bulkCompetitorAudit) {
+        return NextResponse.json(
+          {
+            error:
+              'Multi-URL competitor audit mode is temporarily paused by an administrator. Single-URL audits remain available.',
+            featureDisabled: true,
+          },
+          { status: 503 }
+        );
+      }
     }
 
     for (const u of rawLimited) {
