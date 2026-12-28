@@ -14,6 +14,7 @@ export const CookieConsentBanner: React.FC = () => {
       // Delay display slightly for smooth page load UX
       const timer = setTimeout(() => {
         setIsVisible(true);
+        window.dispatchEvent(new CustomEvent('analyzeserp:cookie-banner', { detail: { visible: true } }));
       }, 1000);
       return () => clearTimeout(timer);
     }
@@ -22,11 +23,13 @@ export const CookieConsentBanner: React.FC = () => {
   const handleAccept = () => {
     localStorage.setItem('analyzeserp_consent_accepted', 'true');
     setIsVisible(false);
+    window.dispatchEvent(new CustomEvent('analyzeserp:cookie-banner', { detail: { visible: false } }));
   };
 
   const handleDismissTemporary = () => {
     // Only hide for current session without saving consent to localStorage
     setIsVisible(false);
+    window.dispatchEvent(new CustomEvent('analyzeserp:cookie-banner', { detail: { visible: false } }));
   };
 
   if (!isVisible) return null;
@@ -50,7 +53,7 @@ export const CookieConsentBanner: React.FC = () => {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={handleAccept}
-            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[11px] transition-colors cursor-pointer"
           >
             Accept
           </button>

@@ -287,8 +287,8 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
               onClick={() => setStrategy('mobile')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 strategy === 'mobile'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-emerald-500 text-slate-950 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
               }`}
             >
               <Smartphone className="w-3.5 h-3.5" />
@@ -299,8 +299,8 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
               onClick={() => setStrategy('desktop')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 strategy === 'desktop'
-                  ? 'bg-cyan-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-cyan-500 text-slate-950 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
               }`}
             >
               <Monitor className="w-3.5 h-3.5" />

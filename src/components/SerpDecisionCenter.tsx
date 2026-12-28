@@ -54,31 +54,31 @@ export const SerpDecisionCenter: React.FC<SerpDecisionCenterProps> = ({
           </span>
           <button
             onClick={() => handleScrollToSection('decision-hero-section')}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
+            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
           >
             Verdict
           </button>
           <button
             onClick={() => handleScrollToSection('consensus-blueprint-section')}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
+            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
           >
             Blueprint
           </button>
           <button
             onClick={() => handleScrollToSection('action-plan-section')}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
+            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
           >
             Roadmap
           </button>
           <button
             onClick={() => handleScrollToSection('strengths-section')}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
+            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
           >
             Strengths
           </button>
           <button
             onClick={() => handleScrollToSection('technical-hygiene-section')}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
+            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 text-[11px] sm:text-xs font-medium transition-all cursor-pointer"
           >
             Technical
           </button>

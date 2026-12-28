@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
@@ -49,6 +49,7 @@ import {
   Download,
   Loader2,
   AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 
 interface DashboardSnapshotItem {
@@ -68,6 +69,13 @@ interface DashboardHistoryData {
     image?: string | null;
   };
   credits: UserCreditsInfo;
+  auditQuota?: {
+    remainingCredits: number;
+    limit: number;
+    usedCredits: number;
+    resetInHours: number;
+    isUnlimited?: boolean;
+  };
   audits: DbUserAudit[];
   snapshots?: DashboardSnapshotItem[];
   aiActivities: DbUserAiActivity[];
@@ -83,6 +91,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [data, setData] = useState<DashboardHistoryData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'audits' | 'snapshots' | 'ai' | 'gsc' | 'tools'>('audits');
 
   useEffect(() => {
@@ -136,23 +145,41 @@ export default function DashboardPage() {
     });
   };
 
+  const loadDashboardHistory = useCallback(() => {
+    setLoading(true);
+    setFetchError(null);
+    fetch('/api/user/history')
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (json.isSuspended) {
+            setIsSuspended(true);
+            return;
+          }
+          throw new Error(json.error || `Failed to load dashboard history (HTTP ${res.status}).`);
+        }
+        if (json.success) {
+          setData(json);
+        } else if (json.isSuspended) {
+          setIsSuspended(true);
+        } else {
+          throw new Error(json.error || 'Unable to load workspace history.');
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load dashboard data:', err);
+        setFetchError(err?.message || 'Unable to load your workspace data. Please try again.');
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
   useEffect(() => {
     if (status === 'authenticated') {
-      fetch('/api/user/history')
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success) {
-            setData(json);
-          } else if (json.isSuspended) {
-            setIsSuspended(true);
-          }
-        })
-        .catch((err) => console.error('Failed to load dashboard data:', err))
-        .finally(() => setLoading(false));
+      loadDashboardHistory();
     } else if (status === 'unauthenticated') {
       setLoading(false);
     }
-  }, [status]);
+  }, [status, loadDashboardHistory]);
 
   const handleCopyUrl = (url: string, id: number) => {
     navigator.clipboard.writeText(url);
@@ -402,7 +429,7 @@ export default function DashboardPage() {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Member Workspace</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
                 Sign In to Access Your Dashboard
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
@@ -478,7 +505,7 @@ export default function DashboardPage() {
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>Account Suspended</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
                 Access Temporarily Restricted
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
@@ -527,7 +554,7 @@ export default function DashboardPage() {
               <span>/</span>
               <span className="text-slate-800 dark:text-slate-200 font-semibold">User Dashboard</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
               <LayoutDashboard className="w-6 h-6 text-emerald-500" />
               <span>Personal SEO Workspace</span>
             </h1>
@@ -556,7 +583,27 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Enhancement 1: Instant URL Audit Bar (Directly inside Dashboard) */}
+        {/* Instant URL Audit Bar (Directly inside Dashboard) */}
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-700 dark:text-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+              <span className="font-medium">{fetchError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={loadDashboardHistory}
+              className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-semibold text-xs inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+
         <div className="glass-panel p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-white/10 shadow-sm bg-white/70 dark:bg-slate-900/60 backdrop-blur-md">
           <form onSubmit={handleQuickAudit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="relative flex-1">
@@ -570,7 +617,7 @@ export default function DashboardPage() {
                 placeholder="Enter website URL to audit (e.g. yoursite.com)..."
                 value={quickUrl}
                 onChange={(e) => setQuickUrl(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               />
             </div>
 
@@ -585,7 +632,7 @@ export default function DashboardPage() {
                 placeholder="Target keyword (optional)..."
                 value={quickKeyword}
                 onChange={(e) => setQuickKeyword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               />
             </div>
 
@@ -637,7 +684,7 @@ export default function DashboardPage() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                    <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 truncate">
                       {session?.user?.name || 'SEO Specialist'}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate font-mono">
@@ -645,7 +692,7 @@ export default function DashboardPage() {
                     </p>
                     <div className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>Free Member · 5 Daily Credits</span>
+                      <span>Free Member · {effectiveLimit} Daily AI Credits</span>
                     </div>
                   </div>
                 </div>
@@ -667,7 +714,7 @@ export default function DashboardPage() {
                       <Zap className="w-3 h-3 fill-amber-500" />
                       <span>Daily AI Quota Balance</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2">
                       <span className="font-mono tabular-nums">{effectiveRemaining}</span>
                       <span className="text-slate-600 dark:text-slate-400 text-base font-normal">/ {effectiveLimit} Credits Remaining Today</span>
                     </h3>
@@ -724,7 +771,7 @@ export default function DashboardPage() {
                   <span>Total Audits</span>
                   <Activity className="w-4 h-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-mono tabular-nums">
+                <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.totalAudits}
                 </p>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Pages analyzed</span>
@@ -735,7 +782,7 @@ export default function DashboardPage() {
                   <span>AI Actions Run</span>
                   <Sparkles className="w-4 h-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-mono tabular-nums">
+                <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.totalAiGenerations}
                 </p>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Rewrites &amp; code fixes</span>
@@ -746,7 +793,7 @@ export default function DashboardPage() {
                   <span>Average Health</span>
                   <Target className="w-4 h-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-mono tabular-nums">
+                <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.avgScore > 0 ? `${stats.avgScore}/100` : 'N/A'}
                 </p>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Canonical SEO Score</span>
@@ -754,13 +801,19 @@ export default function DashboardPage() {
 
               <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-                  <span>Quota Reset</span>
+                  <span>Daily Audits Left</span>
                   <Clock className="w-4 h-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-mono">
-                  24h
+                <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
+                  {data?.auditQuota
+                    ? data.auditQuota.isUnlimited
+                      ? 'Unlimited'
+                      : `${data.auditQuota.remainingCredits}/${data.auditQuota.limit}`
+                    : '20/20'}
                 </p>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Auto credit refill</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {data?.auditQuota ? `Resets in ~${data.auditQuota.resetInHours}h` : 'Auto daily refill'}
+                </span>
               </div>
             </div>
 
@@ -770,7 +823,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-500" />
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="font-bold text-slate-800 dark:text-slate-100">
                       Portfolio Technical Health Distribution ({totalScored} Scored Audits)
                     </span>
                   </div>
@@ -811,25 +864,31 @@ export default function DashboardPage() {
                 {/* Multi-segmented Visual Health Bar */}
                 <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
                   {optimalPct > 0 && (
-                    <div
+                    <button
+                      type="button"
                       style={{ width: `${optimalPct}%` }}
                       className="h-full bg-emerald-500 hover:bg-emerald-400 transition-all cursor-pointer"
+                      aria-label={`Filter optimal audits: ${optimalCount} URLs (${optimalPct}%)`}
                       title={`Optimal (80-100): ${optimalCount} URLs (${optimalPct}%)`}
                       onClick={() => setScoreFilter(scoreFilter === 'HIGH' ? 'ALL' : 'HIGH')}
                     />
                   )}
                   {warningPct > 0 && (
-                    <div
+                    <button
+                      type="button"
                       style={{ width: `${warningPct}%` }}
                       className="h-full bg-amber-500 hover:bg-amber-400 transition-all cursor-pointer"
+                      aria-label={`Filter needs work audits: ${warningCount} URLs (${warningPct}%)`}
                       title={`Needs Work (60-79): ${warningCount} URLs (${warningPct}%)`}
                       onClick={() => setScoreFilter(scoreFilter === 'MEDIUM' ? 'ALL' : 'MEDIUM')}
                     />
                   )}
                   {criticalPct > 0 && (
-                    <div
+                    <button
+                      type="button"
                       style={{ width: `${criticalPct}%` }}
                       className="h-full bg-rose-500 hover:bg-rose-400 transition-all cursor-pointer"
+                      aria-label={`Filter critical audits: ${criticalCount} URLs (${criticalPct}%)`}
                       title={`Critical (<60): ${criticalCount} URLs (${criticalPct}%)`}
                       onClick={() => setScoreFilter(scoreFilter === 'LOW' ? 'ALL' : 'LOW')}
                     />
@@ -860,7 +919,7 @@ export default function DashboardPage() {
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === 'audits'
                         ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     <Globe className="w-3.5 h-3.5 text-emerald-500" />
@@ -878,7 +937,7 @@ export default function DashboardPage() {
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === 'snapshots'
                         ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     <History className="w-3.5 h-3.5 text-teal-500" />
@@ -896,7 +955,7 @@ export default function DashboardPage() {
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === 'ai'
                         ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -914,7 +973,7 @@ export default function DashboardPage() {
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === 'gsc'
                         ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
@@ -932,7 +991,7 @@ export default function DashboardPage() {
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === 'tools'
                         ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white font-bold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5 text-sky-500" />
@@ -1065,7 +1124,7 @@ export default function DashboardPage() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                              <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
                                 Pinned Client Workspaces ({pinnedAuditsList.length})
                               </span>
                             </div>
@@ -1154,7 +1213,7 @@ export default function DashboardPage() {
                                   href={item.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors truncate flex items-center gap-1.5"
+                                  className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors truncate flex items-center gap-1.5"
                                 >
                                   <span>{item.url}</span>
                                   <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
@@ -1498,7 +1557,7 @@ export default function DashboardPage() {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors truncate flex items-center gap-1.5"
+              className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors truncate flex items-center gap-1.5"
             >
               <span>{item.url}</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />

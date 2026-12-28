@@ -277,7 +277,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
           <button
             type="button"
             onClick={() => setIsPdfModalOpen(true)}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-100 dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-slate-200 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export PDF</span>
@@ -289,7 +289,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
       <div
         role="tablist"
         aria-label="Page Details Sections"
-        className="p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] grid grid-cols-2 md:grid-cols-4 gap-1"
+        className="p-1 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-1"
       >
         {/* Pillar 1 */}
         <button
@@ -298,7 +298,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
           onClick={() => setActivePillar('overview')}
           className={`py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activePillar === 'overview'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+              ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium hover:bg-white/50 dark:hover:bg-white/[0.02]'
           }`}
         >
@@ -313,7 +313,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
           onClick={() => setActivePillar('technical')}
           className={`py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activePillar === 'technical'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+              ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium hover:bg-white/50 dark:hover:bg-white/[0.02]'
           }`}
         >
@@ -328,7 +328,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
           onClick={() => setActivePillar('content')}
           className={`py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activePillar === 'content'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+              ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium hover:bg-white/50 dark:hover:bg-white/[0.02]'
           }`}
         >
@@ -343,7 +343,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
           onClick={() => setActivePillar('links')}
           className={`py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activePillar === 'links'
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+              ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium hover:bg-white/50 dark:hover:bg-white/[0.02]'
           }`}
         >
@@ -463,13 +463,13 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
         {activePillar === 'technical' && (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Sub-navigation Pills */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-white/[0.05] overflow-x-auto scrollbar-none w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto scrollbar-none w-fit max-w-full">
               <button
                 type="button"
                 onClick={() => setTechSubTab('hygiene')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
                   techSubTab === 'hygiene'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -480,9 +480,9 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
               <button
                 type="button"
                 onClick={() => setTechSubTab('vitals')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
                   techSubTab === 'vitals'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -513,13 +513,13 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
         {activePillar === 'content' && (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Sub-navigation Pills */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-white/[0.05] overflow-x-auto scrollbar-none w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto scrollbar-none w-fit max-w-full">
               <button
                 type="button"
                 onClick={() => setContentSubTab('headings')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   contentSubTab === 'headings'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -532,7 +532,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 onClick={() => setContentSubTab('intent')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   contentSubTab === 'intent'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -545,7 +545,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 onClick={() => setContentSubTab('readability')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   contentSubTab === 'readability'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -558,7 +558,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 onClick={() => setContentSubTab('keywords')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   contentSubTab === 'keywords'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -600,13 +600,13 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
         {activePillar === 'links' && (
           <div className="space-y-4 animate-in fade-in duration-200">
             {/* Sub-navigation Pills */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/50 dark:border-white/[0.05] overflow-x-auto scrollbar-none w-fit">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto scrollbar-none w-fit max-w-full">
               <button
                 type="button"
                 onClick={() => setLinksSubTab('serp')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   linksSubTab === 'serp'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -619,7 +619,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 onClick={() => setLinksSubTab('images')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   linksSubTab === 'images'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >
@@ -632,7 +632,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 onClick={() => setLinksSubTab('links')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
                   linksSubTab === 'links'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
+                    ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs border border-slate-200/50 dark:border-white/[0.06]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/40 dark:hover:bg-white/[0.02]'
                 }`}
               >

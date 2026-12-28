@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           </Link>
           <Link
             href="/terms"
-            className="px-4 py-2 rounded-xl text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-slate-100 font-semibold transition-colors"
           >
             Terms of Service
           </Link>

@@ -61,7 +61,7 @@ export const KeywordTable: React.FC<KeywordTableProps> = ({ keywords }) => {
             onClick={() => setActiveGram('three')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               activeGram === 'three'
-                ? 'bg-indigo-500 text-white font-bold shadow-md shadow-indigo-500/20'
+                ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm shadow-emerald-500/20'
                 : 'bg-white dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-gray-300 border border-slate-200 dark:border-white/10'
             }`}
           >

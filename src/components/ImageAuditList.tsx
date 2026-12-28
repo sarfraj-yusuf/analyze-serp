@@ -13,7 +13,7 @@ export const ImageAuditList: React.FC<ImageAuditListProps> = ({ imageAudit }) =>
     <div className="space-y-4">
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-3 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex items-center gap-3">
           <div className="p-2.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
             <Image className="w-5 h-5" />
           </div>
@@ -23,7 +23,7 @@ export const ImageAuditList: React.FC<ImageAuditListProps> = ({ imageAudit }) =>
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-3 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex items-center gap-3">
           <div className={`p-2.5 rounded-lg ${missingAltCount > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'}`}>
             {missingAltCount > 0 ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
           </div>
@@ -33,7 +33,7 @@ export const ImageAuditList: React.FC<ImageAuditListProps> = ({ imageAudit }) =>
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 flex items-center gap-3 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex items-center gap-3">
           <div className="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
             <Sparkles className="w-5 h-5" />
           </div>
@@ -45,10 +45,10 @@ export const ImageAuditList: React.FC<ImageAuditListProps> = ({ imageAudit }) =>
       </div>
 
       {/* Detailed Image List */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/80 max-h-72 overflow-y-auto shadow-inner">
+      <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900/40 max-h-72 overflow-y-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-gray-400 font-semibold uppercase tracking-wider">
+            <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider">
               <th scope="col" className="py-3 px-4">Image Source</th>
               <th scope="col" className="py-3 px-4">Alt Attribute</th>
               <th scope="col" className="py-3 px-4 text-center">Format</th>

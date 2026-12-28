@@ -254,12 +254,12 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             <button
               type="button"
               onClick={() => setIsTopicalBlueprintOpen(true)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-2xs transition-all active:scale-98 cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center gap-1.5 shadow-2xs transition-all active:scale-98 cursor-pointer"
               aria-label="Generate AI Topical Gap Blueprint"
             >
               <Sparkles className="size-3.5" />
               <span>Topical Gap Blueprint</span>
-              <span className="text-[10px] font-mono px-1 py-0.5 rounded bg-emerald-700/80 text-emerald-100">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/15 text-slate-950 font-bold">
                 1 Credit
               </span>
             </button>
@@ -535,7 +535,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               onClick={() => setActiveGram('all')}
               className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                 activeGram === 'all'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-semibold'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
                   : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20'
               }`}
             >
@@ -545,7 +545,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               onClick={() => setActiveGram('1-gram')}
               className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                 activeGram === '1-gram'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-semibold'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
                   : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20'
               }`}
             >
@@ -555,7 +555,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               onClick={() => setActiveGram('2-gram')}
               className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                 activeGram === '2-gram'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-semibold'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
                   : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20'
               }`}
             >
@@ -565,7 +565,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               onClick={() => setActiveGram('3-gram')}
               className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
                 activeGram === '3-gram'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-semibold'
+                  ? 'bg-emerald-500 text-slate-950 font-semibold'
                   : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20'
               }`}
             >
@@ -637,7 +637,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                       <span
                         className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
                           isTarget
-                            ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1'
+                            ? 'bg-emerald-500 text-slate-950 flex items-center gap-1'
                             : 'text-slate-600 dark:text-slate-400 bg-slate-200/70 dark:bg-white/10'
                         }`}
                       >

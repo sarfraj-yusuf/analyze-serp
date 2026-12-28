@@ -242,7 +242,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
     const doNext = (report.evidenceActions || []).filter((a) => a.quadrant === 'DO_NEXT');
     const strengths = report.dontTouchStrengths || [];
 
-    let md = `# 🎯 SERP Competitive Audit & Action Brief\n`;
+    let md = `# SERP Competitive Audit & Action Brief\n`;
     md += `**Target URL**: ${effectiveTargetUrl}\n`;
     md += `**SERP Parity Score**: ${report.alignmentScore}% (${report.verdictHeadline})\n`;
     md += `**Benchmarked Competitors**: ${validResults.length > 1 ? validResults.length - 1 : 0} ranking pages\n`;
@@ -250,10 +250,10 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
 
     md += `## Executive Verdict\n> ${report.verdictSubtext}\n\n`;
 
-    md += `## 🚀 Prioritized Implementation Roadmap\n\n`;
+    md += `## Prioritized Implementation Roadmap\n\n`;
 
     if (doFirst.length > 0) {
-      md += `### 🔴 Chapter 2.1: DO FIRST (High Impact Quick Wins)\n`;
+      md += `### [HIGH] Chapter 2.1: DO FIRST (High Impact Quick Wins)\n`;
       doFirst.forEach((a) => {
         md += `- [ ] **${a.title}** (${a.category} · Effort: ${a.effort})\n`;
         md += `  - **Action**: ${a.action}\n`;
@@ -263,7 +263,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
     }
 
     if (planThis.length > 0) {
-      md += `### 🟡 Chapter 2.2: PLAN THIS (Strategic Milestones)\n`;
+      md += `### [MEDIUM] Chapter 2.2: PLAN THIS (Strategic Milestones)\n`;
       planThis.forEach((a) => {
         md += `- [ ] **${a.title}** (${a.category} · Effort: ${a.effort})\n`;
         md += `  - **Action**: ${a.action}\n`;
@@ -273,7 +273,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
     }
 
     if (doNext.length > 0) {
-      md += `### 🟢 Chapter 2.3: DO NEXT (Operational Improvements)\n`;
+      md += `### [LOW] Chapter 2.3: DO NEXT (Operational Improvements)\n`;
       doNext.forEach((a) => {
         md += `- [ ] **${a.title}** (${a.category} · Effort: ${a.effort})\n`;
         md += `  - **Action**: ${a.action}\n`;
@@ -283,7 +283,7 @@ export const ExportDropdown: React.FC<ExportDropdownProps> = ({
     }
 
     if (strengths.length > 0) {
-      md += `## 🛡️ Competitive Safeguards (Do Not Change These)\n`;
+      md += `## Competitive Safeguards (Do Not Change These)\n`;
       strengths.forEach((s) => {
         md += `- **${s.title}**: ${s.reason}\n`;
       });

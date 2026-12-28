@@ -49,7 +49,7 @@ export function SerpComparisonToggle() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               mode === 'unoptimized'
                 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -61,7 +61,7 @@ export function SerpComparisonToggle() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               mode === 'optimized'
                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
             }`}
           >
             <Zap className="w-3.5 h-3.5 text-emerald-500" />
@@ -319,7 +319,7 @@ export function SerpComparisonToggle() {
           <button
             type="button"
             onClick={scrollToInput}
-            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shadow-emerald-600/20 active:scale-95 cursor-pointer"
+            className="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shadow-emerald-500/20 active:scale-95 cursor-pointer"
           >
             <span>Test Your URLs in the Auditor Above</span>
             <ArrowUp className="w-3.5 h-3.5" />

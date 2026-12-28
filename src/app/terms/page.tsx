@@ -23,7 +23,7 @@ export default function TermsPage() {
         <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 w-fit mx-auto text-xs">
           <Link
             href="/privacy"
-            className="px-4 py-2 rounded-xl text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors"
+            className="px-4 py-2 rounded-xl text-slate-600 dark:text-gray-300 hover:text-slate-800 dark:hover:text-slate-100 font-semibold transition-colors"
           >
             Privacy Policy
           </Link>

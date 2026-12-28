@@ -13,7 +13,7 @@ export const HeadingTree: React.FC<HeadingTreeProps> = ({ headings }) => {
 
   if (!headings || headings.length === 0) {
     return (
-      <div className="p-6 text-center text-xs text-slate-500 dark:text-gray-400 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-white/10">
+      <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-white/[0.02] rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
         No H1-H6 headings detected on this web page.
       </div>
     );
@@ -26,7 +26,7 @@ export const HeadingTree: React.FC<HeadingTreeProps> = ({ headings }) => {
   return (
     <div className="space-y-4">
       {/* Header Summary */}
-      <div className="flex items-center justify-between bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+      <div className="flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <ListOrdered className="w-5 h-5" />
@@ -64,7 +64,7 @@ export const HeadingTree: React.FC<HeadingTreeProps> = ({ headings }) => {
 
       {/* Tree Content */}
       {isExpanded && (
-        <div className="space-y-1.5 p-4 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 max-h-96 overflow-y-auto font-mono text-xs shadow-inner">
+        <div className="space-y-1.5 p-4 rounded-xl bg-slate-50/60 dark:bg-slate-900/40 border border-slate-200/80 dark:border-white/[0.08] max-h-96 overflow-y-auto font-mono text-xs">
           {headings.map((item, index) => {
             const indentClass =
               item.level === 'h1'

@@ -314,7 +314,7 @@ export default function ChangelogPage() {
                 {/* Header Metadata */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-3">
-                    <span className="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white">
+                    <span className="text-lg sm:text-xl font-mono font-black text-slate-800 dark:text-slate-100">
                       {release.version}
                     </span>
                     {release.badge && (

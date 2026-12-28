@@ -8,10 +8,13 @@ interface UseFocusTrapOptions {
   autoFocus?: boolean;
 }
 
+// Tracks stacked open modals in LIFO order so pressing Escape closes only the topmost dialog.
+const activeModalStack: symbol[] = [];
+
 /**
  * Accessible Focus Trap Hook for WCAG 2.2 AA Compliance
  * - Traps Tab & Shift+Tab within modal container
- * - Dismisses dialog on Escape key
+ * - Dismisses only the topmost active dialog on Escape key
  * - Restores focus to the trigger element upon modal close
  */
 export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
@@ -25,13 +28,20 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
   useEffect(() => {
     if (!isOpen) return;
 
+    const trapToken = Symbol('focus-trap');
+    activeModalStack.push(trapToken);
+
     // Save previously focused element to restore upon close
     if (typeof document !== 'undefined') {
       previousActiveElement.current = document.activeElement as HTMLElement;
     }
 
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) {
+      const idx = activeModalStack.lastIndexOf(trapToken);
+      if (idx !== -1) activeModalStack.splice(idx, 1);
+      return;
+    }
 
     const focusableSelector =
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])';
@@ -51,6 +61,9 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (activeModalStack[activeModalStack.length - 1] !== trapToken) {
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -90,6 +103,9 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>({
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      const idx = activeModalStack.lastIndexOf(trapToken);
+      if (idx !== -1) activeModalStack.splice(idx, 1);
+
       // Restore focus to original trigger element
       if (previousActiveElement.current && typeof previousActiveElement.current.focus === 'function') {
         previousActiveElement.current.focus();

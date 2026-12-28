@@ -121,7 +121,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
               type="button"
               onClick={handleCopyTopOutline}
               aria-label="Copy Top Competitor Outline"
-              className="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/[0.06] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] border border-slate-200/60 dark:border-white/[0.06] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
             >
               {isCopied ? (
                 <>
@@ -142,9 +142,10 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
       {/* 3 Telemetry Summary Columns - Clean Borderless Stat Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-white/5">
         {/* Metric 1: High Impact */}
-        <div
+        <button
+          type="button"
           onClick={onScrollToActionPlan}
-          className="py-2 sm:py-0 sm:px-4 first:pl-0 last:pr-0 cursor-pointer group"
+          className="py-2 sm:py-0 sm:px-4 first:pl-0 last:pr-0 cursor-pointer group text-left w-full"
         >
           <div className="flex items-center gap-2 mb-1">
             <span className="size-2 rounded-full bg-rose-500 shrink-0" />
@@ -153,7 +154,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            <span className="font-mono text-2xl font-bold text-slate-800 dark:text-slate-100 tabular-nums">
               {highImpactCount}
             </span>
             <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">High Impact</span>
@@ -161,12 +162,13 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
             Easy changes that can improve rankings fast.
           </p>
-        </div>
+        </button>
 
         {/* Metric 2: Improvements */}
-        <div
+        <button
+          type="button"
           onClick={onScrollToActionPlan}
-          className="py-2 sm:py-0 sm:px-4 cursor-pointer group"
+          className="py-2 sm:py-0 sm:px-4 cursor-pointer group text-left w-full"
         >
           <div className="flex items-center gap-2 mb-1">
             <span className="size-2 rounded-full bg-amber-500 shrink-0" />
@@ -175,7 +177,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            <span className="font-mono text-2xl font-bold text-slate-800 dark:text-slate-100 tabular-nums">
               {improvementsCount}
             </span>
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Worth Planning</span>
@@ -183,17 +185,18 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
             Updates to headings, content depth, and page structure.
           </p>
-        </div>
+        </button>
 
         {/* Metric 3: Strengths */}
-        <div
+        <button
+          type="button"
           onClick={() => {
             const el = document.getElementById('foundations-safeguards-section') || document.getElementById('strengths-section');
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
           }}
-          className="py-2 sm:py-0 sm:px-4 last:pr-0 cursor-pointer group"
+          className="py-2 sm:py-0 sm:px-4 last:pr-0 cursor-pointer group text-left w-full"
         >
           <div className="flex items-center gap-2 mb-1">
             <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
@@ -202,7 +205,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            <span className="font-mono text-2xl font-bold text-slate-800 dark:text-slate-100 tabular-nums">
               {strengthsCount}
             </span>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Strengths</span>
@@ -210,7 +213,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
             Areas where your page already matches or beats competitors.
           </p>
-        </div>
+        </button>
       </div>
 
       {/* Target Keyword Coverage Strip */}

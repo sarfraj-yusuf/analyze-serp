@@ -301,7 +301,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               <AlertTriangle className="size-4" />
             </div>
             <div>
-              <span className="font-bold text-slate-900 dark:text-white">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
                 {failedResults.length === 1 ? '1 Competitor URL Unreachable' : `${failedResults.length} Competitor URLs Unreachable`}:
               </span>{' '}
               <span className="text-slate-700 dark:text-slate-300">
@@ -473,7 +473,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 ) : null}
               </div>
 
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
                 <a
                   href={effectiveTargetUrl}
                   target="_blank"
@@ -674,7 +674,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         role="tablist"
         aria-label="Competitor audit workspace sections"
         onKeyDown={handleTabsKeyDown}
-        className="sticky top-16 z-30 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] backdrop-blur-xl flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs"
+        className="sticky top-[var(--navbar-height,4rem)] z-30 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] backdrop-blur-xl flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs"
       >
         {/* Tab 1: Overview */}
         <Tooltip content="Summary & What to Fix" side="bottom">
@@ -688,7 +688,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             onClick={() => handleTabSwitch('overview')}
             className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               activeTab === 'overview'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
             }`}
           >
@@ -710,7 +710,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               onClick={() => handleTabSwitch('keywords')}
               className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 activeTab === 'keywords'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                  ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
               }`}
             >
@@ -733,7 +733,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               onClick={() => handleTabSwitch('matrix')}
               className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 activeTab === 'matrix'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                  ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
               }`}
             >
@@ -756,7 +756,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             onClick={() => handleTabSwitch('inspector')}
             className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               activeTab === 'inspector'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
             }`}
           >
@@ -777,7 +777,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             onClick={() => handleTabSwitch('brief')}
             className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               activeTab === 'brief'
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
             }`}
           >
@@ -880,7 +880,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => handleTabSwitch('keywords')}
-                  className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer active:scale-98 transition-all"
+                  className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer active:scale-98 transition-all"
                 >
                   <span>View Missing Keywords</span>
                   <ArrowRight className="size-3.5" />
@@ -1001,7 +1001,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                             : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs font-bold'
                           : isFailed
                           ? 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 border border-rose-200 dark:border-rose-900/50'
-                          : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10'
+                          : 'text-slate-700 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10'
                       }`}
                     >
                       {isFailed ? (

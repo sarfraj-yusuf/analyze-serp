@@ -73,7 +73,7 @@ function getDomain(urlStr: string): string {
  * Generates Markdown table string for Titles & Meta Descriptions
  */
 export function generateTitlesAndDescriptionsMarkdown(audits: SinglePageAudit[]): string {
-  let md = `### 📌 Competitor Titles & Meta Descriptions Comparison\n\n`;
+  let md = `### Competitor Titles & Meta Descriptions Comparison\n\n`;
   md += `| Target Domain | Page Title | Title Length | Meta Description | Description Length |\n`;
   md += `| :--- | :--- | :--- | :--- | :--- |\n`;
 
@@ -117,11 +117,11 @@ export function exportHeadingsCsv(audits: SinglePageAudit[]) {
  * Generates Markdown table string for Headings Hierarchy
  */
 export function generateHeadingsMarkdown(audits: SinglePageAudit[]): string {
-  let md = `### 📑 Competitor Headings Hierarchy Comparison\n\n`;
+  let md = `### Competitor Headings Hierarchy Comparison\n\n`;
 
   audits.forEach((audit) => {
     const domain = getDomain(audit.url);
-    md += `#### 🌐 [${domain}](${audit.url})\n`;
+    md += `#### [${domain}](${audit.url})\n`;
     if (audit.headings && audit.headings.length > 0) {
       audit.headings.forEach((h) => {
         const levelNum = parseInt(h.level.replace('h', ''), 10) || 1;
@@ -188,11 +188,11 @@ export function exportKeywordsCsv(audits: SinglePageAudit[]) {
  * Generates Markdown table string for Keywords & N-Gram Density
  */
 export function generateKeywordsMarkdown(audits: SinglePageAudit[]): string {
-  let md = `### 🔑 Competitor Keywords & N-Gram Density Comparison\n\n`;
+  let md = `### Competitor Keywords & N-Gram Density Comparison\n\n`;
 
   audits.forEach((audit) => {
     const domain = getDomain(audit.url);
-    md += `#### 🌐 Domain: [${domain}](${audit.url})\n`;
+    md += `#### Domain: [${domain}](${audit.url})\n`;
     md += `| Keyword / Phrase | Type | Frequency | Density |\n`;
     md += `| :--- | :--- | :--- | :--- |\n`;
 
@@ -235,7 +235,7 @@ export function exportTechnicalSpeedCsv(audits: SinglePageAudit[]) {
  * Generates Markdown for Technical & Speed Signals
  */
 export function generateTechnicalSpeedMarkdown(audits: SinglePageAudit[]): string {
-  let md = `### ⚡ Competitor Technical & Speed Comparison\n\n`;
+  let md = `### Competitor Technical & Speed Comparison\n\n`;
   md += `| Target Domain | Tech Score | Load Time | HTML Size | Canonical Tag | SSL Status |\n`;
   md += `| :--- | :--- | :--- | :--- | :--- | :--- |\n`;
 
@@ -245,7 +245,7 @@ export function generateTechnicalSpeedMarkdown(audits: SinglePageAudit[]): strin
     const time = audit.technicalAudit?.ttfbMs || 0;
     const size = (audit.technicalAudit?.htmlSizeKb || 0).toFixed(1) + ' KB';
     const canonical = audit.meta?.canonicalUrl ? `[${getDomain(audit.meta.canonicalUrl)}](${audit.meta.canonicalUrl})` : 'N/A';
-    const ssl = audit.technicalAudit?.hasHttps ? 'HTTPS 🟢' : 'HTTP 🔴';
+    const ssl = audit.technicalAudit?.hasHttps ? 'HTTPS [OK]' : 'HTTP [WARN]';
 
     md += `| [${domain}](${audit.url}) | ${score}% | ${time}ms | ${size} | ${canonical} | ${ssl} |\n`;
   });

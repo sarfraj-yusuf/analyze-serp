@@ -309,7 +309,7 @@ export default function ContentScratchpadPage() {
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all hover:-translate-y-0.5"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-sm shadow-emerald-500/20 transition-all hover:-translate-y-0.5 cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" />
               <span>Launch Full-Screen Studio</span>
@@ -610,7 +610,7 @@ export default function ContentScratchpadPage() {
                     />
                     <button
                       type="submit"
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors cursor-pointer shrink-0 font-semibold"
                     >
                       Add
                     </button>

@@ -32,6 +32,7 @@ import { triggerToolExecutionFeedback } from '@/lib/feedback-trigger';
 export default function RedirectChainCheckerPage() {
   const [isProModalOpen, setIsProModalOpen] = useState(false);
   const [urlInput, setUrlInput] = useState('');
+  const [bareProtocol, setBareProtocol] = useState<'http' | 'https'>('http');
   const [isLoading, setIsLoading] = useState(false);
   const [report, setReport] = useState<RedirectChainReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,12 +88,13 @@ export default function RedirectChainCheckerPage() {
     },
   ];
 
-  const runTrace = async (rawTarget: string) => {
+  const runTrace = async (rawTarget: string, schemeOverride?: 'http' | 'https') => {
     let targetUrl = rawTarget.trim();
     if (!targetUrl) return;
 
+    const chosenScheme = schemeOverride ?? bareProtocol;
     if (!/^https?:\/\//i.test(targetUrl)) {
-      targetUrl = `https://${targetUrl}`;
+      targetUrl = `${chosenScheme}://${targetUrl.replace(/^\/+/, '')}`;
       setUrlInput(targetUrl);
     }
 
@@ -103,7 +105,7 @@ export default function RedirectChainCheckerPage() {
       const res = await fetch('/api/redirect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: targetUrl }),
+        body: JSON.stringify({ url: targetUrl, defaultProtocol: chosenScheme }),
       });
 
       if (!res.ok) {
@@ -175,7 +177,7 @@ export default function RedirectChainCheckerPage() {
                 <input
                   type="text"
                   required
-                  placeholder="example.com or https://example.com/old-page"
+                  placeholder="example.com (tests http -> https) or https://example.com/old-page"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none font-mono transition-all"
@@ -201,13 +203,36 @@ export default function RedirectChainCheckerPage() {
               </button>
             </form>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
-              <div className="flex items-center gap-1.5 font-mono">
-                <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Zero data logging · Transient HTTP trace</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium text-slate-600 dark:text-slate-300">Bare domain scheme:</span>
+                <div className="inline-flex rounded-lg bg-slate-100 dark:bg-white/[0.05] p-0.5 border border-slate-200/80 dark:border-white/[0.08]">
+                  <button
+                    type="button"
+                    onClick={() => setBareProtocol('http')}
+                    className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                      bareProtocol === 'http'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'
+                    }`}
+                  >
+                    http:// (HTTP-&gt;HTTPS)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBareProtocol('https')}
+                    className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                      bareProtocol === 'https'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'
+                    }`}
+                  >
+                    https://
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">Follows 301, 302, 307, 308 headers</span>
+              <div className="flex items-center justify-between sm:justify-end gap-3">
+                <span className="font-mono text-[10px] text-slate-400 hidden md:inline">Follows 301, 302, 307, 308 headers</span>
                 <button
                   type="button"
                   onClick={handleTrySample}

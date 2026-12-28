@@ -472,7 +472,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Contrast Ratio
               </div>
-              <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 dark:text-white leading-tight">
+              <div className="text-3xl font-bold font-mono tabular-nums text-slate-800 dark:text-slate-100 leading-tight">
                 {liveRatio} : 1
               </div>
             </div>
@@ -538,8 +538,8 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                   onClick={() => setTextScale(scale.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     textScale === scale.id
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                   }`}
                 >
                   {scale.label}
@@ -552,7 +552,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                 <button
                   type="button"
                   onClick={applySuggestedColors}
-                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Auto-Fix Contrast</span>

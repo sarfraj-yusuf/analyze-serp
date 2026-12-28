@@ -352,7 +352,12 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
   }
 
   const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div
         ref={modalRef}
         role="dialog"
@@ -390,8 +395,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 onClick={() => setMode('FAQ')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
                   mode === 'FAQ'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                 }`}
               >
                 FAQPage
@@ -401,8 +406,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 onClick={() => setMode('ARTICLE')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
                   mode === 'ARTICLE'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                 }`}
               >
                 Article / Blog
@@ -412,8 +417,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 onClick={() => setMode('COMBINED')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
                   mode === 'COMBINED'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                 }`}
               >
                 Combined (@graph)
@@ -438,7 +443,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
             onClick={() => setMode('FAQ')}
             className={`flex-1 py-1 rounded text-center font-medium ${
               mode === 'FAQ'
-                ? 'bg-indigo-600 text-white font-semibold'
+                ? 'bg-emerald-500 text-slate-950 font-semibold'
                 : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800'
             }`}
           >
@@ -449,7 +454,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
             onClick={() => setMode('ARTICLE')}
             className={`flex-1 py-1 rounded text-center font-medium ${
               mode === 'ARTICLE'
-                ? 'bg-indigo-600 text-white font-semibold'
+                ? 'bg-emerald-500 text-slate-950 font-semibold'
                 : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800'
             }`}
           >
@@ -460,7 +465,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
             onClick={() => setMode('COMBINED')}
             className={`flex-1 py-1 rounded text-center font-medium ${
               mode === 'COMBINED'
-                ? 'bg-indigo-600 text-white font-semibold'
+                ? 'bg-emerald-500 text-slate-950 font-semibold'
                 : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800'
             }`}
           >
@@ -490,7 +495,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleAddFaq('', '')}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 flex items-center gap-1 transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Question</span>
@@ -811,8 +816,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   onClick={() => setActiveTab('SERP_PREVIEW')}
                   className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'SERP_PREVIEW'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -824,8 +829,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   onClick={() => setActiveTab('CODE_HTML')}
                   className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'CODE_HTML'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                   }`}
                 >
                   <Code2 className="w-3.5 h-3.5" />
@@ -837,8 +842,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   onClick={() => setActiveTab('CODE_RAW')}
                   className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'CODE_RAW'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -850,8 +855,8 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   onClick={() => setActiveTab('VALIDATOR')}
                   className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'VALIDATOR'
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                   }`}
                 >
                   {activeValidation.isValid ? (
@@ -973,7 +978,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                     </span>
                   </div>
 
-                  <pre className="p-3 rounded-xl bg-slate-900 dark:bg-black text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[380px] border border-slate-800 select-all">
+                  <pre className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[380px] border border-slate-800 select-all">
                     <code>{getOutputText(activeTab)}</code>
                   </pre>
                 </div>
@@ -1003,7 +1008,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                     </div>
 
                     <div className="text-right">
-                      <div className="text-lg font-mono font-black text-slate-900 dark:text-white">
+                      <div className="text-lg font-mono font-black text-slate-800 dark:text-slate-100">
                         {activeValidation.score}/100
                       </div>
                       <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
@@ -1056,7 +1061,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
                 >
                   {copied ? (
                     <>

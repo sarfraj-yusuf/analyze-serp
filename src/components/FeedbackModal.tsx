@@ -107,6 +107,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
       role="dialog"
       aria-modal="true"
       aria-labelledby="feedback-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
       {/* Outer Card with Rounded Corners and Subtle Elevation */}
@@ -118,7 +121,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
         <button
           onClick={onClose}
           aria-label="Close feedback dialog"
-          className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer border border-slate-200/80 dark:border-white/[0.08]"
+          className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.12] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition-all cursor-pointer border border-slate-200/80 dark:border-white/[0.08]"
         >
           <X className="w-4 h-4" />
         </button>

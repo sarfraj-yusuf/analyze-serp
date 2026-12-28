@@ -478,7 +478,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   >
                     <div className="flex items-center gap-1.5 mb-1">
                       {isTarget ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1 shrink-0">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1 shrink-0">
                           <Target className="w-2.5 h-2.5" />
                           <span>Target (You)</span>
                         </span>

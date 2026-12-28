@@ -49,18 +49,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       let callbackUrl = typeof window !== 'undefined' ? window.location.href : '/';
       const hasAuditResults =
-        typeof document !== 'undefined' && !!document.getElementById('audit-results-container');
+        typeof document !== 'undefined' && !!document.getElementById('workspace-tabs-bar');
       const hasSavedAudit =
         typeof window !== 'undefined' &&
         !!localStorage.getItem('analyzeserp_active_audit_session');
 
-      if ((hasAuditResults || hasSavedAudit) && !callbackUrl.includes('#audit-results-container')) {
+      if ((hasAuditResults || hasSavedAudit) && !callbackUrl.includes('#workspace-tabs-bar')) {
         try {
           const urlObj = new URL(callbackUrl, window.location.origin);
-          urlObj.hash = 'audit-results-container';
+          urlObj.hash = 'workspace-tabs-bar';
           callbackUrl = urlObj.toString();
         } catch {
-          callbackUrl = `${callbackUrl}#audit-results-container`;
+          callbackUrl = `${callbackUrl}#workspace-tabs-bar`;
         }
       }
 
@@ -103,7 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           <div className="space-y-1">
-            <h3 id="auth-modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h3 id="auth-modal-title" className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
               Sign in to AnalyzeSERP
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">

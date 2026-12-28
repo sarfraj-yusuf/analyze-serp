@@ -136,7 +136,7 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
           className={`px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
             filter === 'all'
               ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900 shadow-sm'
-              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
           }`}
         >
           All Issues ({opportunities.length})
@@ -158,8 +158,8 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
           onClick={() => setFilter('images')}
           className={`px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
             filter === 'images'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-emerald-500 text-slate-950 font-semibold shadow-sm'
+              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
           }`}
         >
           Images &amp; Media ({imagesCount})
@@ -170,7 +170,7 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
           className={`px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
             filter === 'js-css'
               ? 'bg-cyan-600 text-white shadow-sm'
-              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
           }`}
         >
           JavaScript &amp; CSS ({jsCssCount})
@@ -181,7 +181,7 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
           className={`px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 cursor-pointer ${
             filter === 'server'
               ? 'bg-purple-600 text-white shadow-sm'
-              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
           }`}
         >
           Server &amp; Caching
@@ -355,8 +355,8 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                               onClick={() => setPlatformForAudit(op.id, g.platform)}
                               className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                                 currentPlatform === g.platform
-                                  ? 'bg-emerald-600 text-white shadow-xs'
-                                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                  ? 'bg-emerald-500 text-slate-950 shadow-xs'
+                                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                               }`}
                             >
                               {g.platformLabel}

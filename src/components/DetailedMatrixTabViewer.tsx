@@ -310,7 +310,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                       {isTarget ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
                           <Target className="w-2.5 h-2.5" />
                           <span>Target (You)</span>
                         </span>
@@ -398,7 +398,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                       {isTarget ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
                           <Target className="w-2.5 h-2.5" />
                           <span>Target (You)</span>
                         </span>
@@ -462,7 +462,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
                         <Target className="w-2.5 h-2.5" />
                         <span>Target (You)</span>
                       </span>
@@ -535,7 +535,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
                         <Target className="w-2.5 h-2.5" />
                         <span>Target (You)</span>
                       </span>
@@ -606,7 +606,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
                         <Target className="w-2.5 h-2.5" />
                         <span>Target (You)</span>
                       </span>

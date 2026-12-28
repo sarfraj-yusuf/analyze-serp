@@ -483,18 +483,18 @@ function AuditWorkspaceClient() {
 
         {/* Saved Snapshot Historical Notice Banner */}
         {viewingSnapshotInfo && (
-          <div className="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-900 dark:text-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs animate-in fade-in duration-200">
+          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-slate-800 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs animate-in fade-in duration-200">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="size-2 rounded-full bg-indigo-500 shrink-0" />
+              <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
               <div className="min-w-0">
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   Viewing Historical Snapshot:
                 </span>{' '}
-                <span className="font-mono text-indigo-700 dark:text-indigo-300">
+                <span className="font-mono text-emerald-700 dark:text-emerald-300">
                   {viewingSnapshotInfo.label} ({viewingSnapshotInfo.date})
                 </span>
                 <span className="hidden md:inline ml-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  • Instant Restoration • 0 Quota Used
+                  &bull; Instant Restoration &bull; 0 Quota Used
                 </span>
               </div>
             </div>
@@ -503,7 +503,7 @@ function AuditWorkspaceClient() {
               <button
                 type="button"
                 onClick={() => runAudit(urls, targetKeyword)}
-                className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-98"
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-98"
               >
                 <RotateCcw className="size-3" />
                 <span>Re-audit Live Webpage</span>
@@ -633,7 +633,7 @@ function AuditWorkspaceClient() {
                 <button
                   type="submit"
                   disabled={isAuditing}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-sm shadow-emerald-600/20 active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-2 transition-all shadow-sm shadow-emerald-500/20 active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   {isAuditing ? (
                     <>
@@ -655,9 +655,9 @@ function AuditWorkspaceClient() {
         {/* Global Audit Error Alert Banner when results exist */}
         {errorMsg && !isEditDockOpen && auditResponse && auditResponse.results.length > 0 && (
           <div role="alert" aria-live="polite" className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-700 dark:text-red-400 flex items-center justify-between gap-3 animate-in fade-in duration-150">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <AlertCircle className="size-4 shrink-0 text-red-500" />
-              <span className="font-medium truncate">{errorMsg}</span>
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertCircle className="size-4 shrink-0 text-red-500 mt-0.5" />
+              <span className="font-medium break-words leading-relaxed">{errorMsg}</span>
             </div>
             <button
               type="button"
@@ -706,7 +706,7 @@ function AuditWorkspaceClient() {
               <button
                 type="button"
                 onClick={() => setIsEditDockOpen(true)}
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-600/20 active:scale-95 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-500/20 active:scale-95 cursor-pointer"
               >
                 <FileEdit className="size-3.5" />
                 <span>Edit URLs</span>
@@ -865,7 +865,7 @@ function AuditWorkspaceClient() {
                     <button
                       type="submit"
                       disabled={isAuditing}
-                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-600/20 active:scale-95 cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-emerald-500/20 active:scale-95 cursor-pointer disabled:opacity-50"
                     >
                       <Search className="size-3.5" />
                       <span>Run Audit</span>

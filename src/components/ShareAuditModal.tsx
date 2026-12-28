@@ -171,7 +171,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer shrink-0"
             aria-label="Close share dialog"
           >
             <X className="size-4" />
@@ -201,8 +201,8 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
               aria-label="Copy direct audit URL to clipboard"
               className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
                 copiedLink
-                  ? 'bg-emerald-600 text-white font-bold shadow-xs'
-                  : 'bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold active:scale-95 shadow-xs'
+                  ? 'bg-emerald-500 text-slate-950 font-bold shadow-xs'
+                  : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold active:scale-95 shadow-xs'
               }`}
             >
               {copiedLink ? (

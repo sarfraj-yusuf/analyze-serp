@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
     }
 
-    const { url } = body as { url?: string };
+    const { url, defaultProtocol } = body as { url?: string; defaultProtocol?: string };
 
     if (!url || typeof url !== 'string' || !url.trim() || url.trim().length > 2000) {
       return NextResponse.json(
@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const normalized = normalizeUrlInput(url);
+    const defaultScheme: 'http' | 'https' = defaultProtocol === 'https' ? 'https' : 'http';
+    const normalized = normalizeUrlInput(url, defaultScheme);
     try {
       await validateUrlSafety(normalized);
     } catch (secErr: any) {
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const report = await traceRedirectChain(normalized);
+    const report = await traceRedirectChain(normalized, defaultScheme);
 
     return NextResponse.json({
       success: true,

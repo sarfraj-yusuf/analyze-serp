@@ -170,7 +170,7 @@ export const AiSectionWriterModal: React.FC<AiSectionWriterModalProps> = ({
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 self-start sm:self-auto shrink-0">
                 <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span>
-                  {remainingCredits !== null ? remainingCredits : session.user?.credits?.remainingCredits ?? 5} / 5 Credits
+                  {remainingCredits !== null ? remainingCredits : session.user?.credits?.remainingCredits ?? 5} / {session.user?.credits?.limit ?? 5} Credits
                 </span>
               </div>
             )}

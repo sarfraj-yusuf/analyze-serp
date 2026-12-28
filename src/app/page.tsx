@@ -471,15 +471,15 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Cooldown Timer Card if 5/5 audits used */}
+        {/* Cooldown Timer Card if guest batch quota used */}
         {isCooldownActive && cooldownSeconds > 0 && (
           <div className="glass-panel p-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-3 text-center animate-in fade-in max-w-2xl mx-auto shadow-sm">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
               <Clock className="w-4 h-4 text-amber-500 animate-spin" />
-              <span>Quota Cooldown: 5/5 Audits Used</span>
+              <span>Guest Quota Cooldown Active</span>
             </div>
             <p role="status" className="text-xl font-bold text-slate-800 dark:text-slate-100">
-              Next 5 Free Audits Unlock In:{' '}
+              Next Audit Window Unlocks In:{' '}
               <span className="font-mono text-2xl text-amber-500 underline ml-2">
                 {cooldownSeconds}s
               </span>
@@ -494,7 +494,7 @@ export default function Home() {
         )}
 
         {/* Audit Input Form Box */}
-        <div className="max-w-[760px] mx-auto w-full">
+        <div id="hero-audit-dock" className="max-w-[760px] mx-auto w-full scroll-mt-24">
           <div className="glass-panel hero-input-dock p-5 sm:p-7 rounded-2xl border border-slate-200/90 dark:border-white/10 space-y-5 shadow-xs">
             {/* Dock Top Utility Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
@@ -690,7 +690,7 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 sm:py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-500 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all duration-200 shadow-md shadow-emerald-600/25 hover:shadow-lg hover:shadow-emerald-500/35 ring-1 ring-white/20 active:scale-[0.99] cursor-pointer disabled:opacity-50 group"
+                  className="w-full py-3.5 sm:py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all duration-200 shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-[0.99] cursor-pointer disabled:opacity-50 group"
                 >
                   {isSubmitting ? (
                     <>
@@ -817,7 +817,7 @@ export default function Home() {
             <SerpComparisonToggle />
 
             {/* 3. 4-Pillar Competitor Intelligence Bento Grid (with Magnetic Spotlight) */}
-            <section className="space-y-6">
+            <section id="features" className="space-y-6 scroll-mt-24">
               <div className="space-y-2 text-center max-w-2xl mx-auto">
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                   The 4 Pillars of Live Competitor Analysis
@@ -1060,7 +1060,7 @@ export default function Home() {
                 </div>
                 <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 bg-slate-100 dark:bg-white/[0.03] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.06]">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>10 Dedicated Utilities</span>
+                  <span>{STANDALONE_TOOLS.length} Dedicated Utilities</span>
                 </div>
               </div>
 

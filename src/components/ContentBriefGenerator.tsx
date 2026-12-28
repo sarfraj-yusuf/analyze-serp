@@ -252,7 +252,7 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
 
 ---
 
-## 🎯 Keyword Placement & On-Page Checklist
+## Keyword Placement & On-Page Checklist
 - [ ] **Title Tag**: Include "${activeTargetKeyword}" near the beginning (under 60 characters).
 - [ ] **H1 Heading**: Include "${activeTargetKeyword}" naturally in the primary main heading.
 - [ ] **First 100 Words**: Introduce "${activeTargetKeyword}" within the opening paragraph.
@@ -261,7 +261,7 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
 
 ---
 
-## 🔑 Missing Keyword & Entity Opportunities (SERP Evidence)
+## Missing Keyword & Entity Opportunities (SERP Evidence)
 ${
   topGaps.length > 0
     ? topGaps.map((g) => `- **${g}** *(Used repeatedly across ranking competitors)*`).join('\n')
@@ -270,7 +270,7 @@ ${
 
 ---
 
-## 📑 Synthesized Competitor Heading Architecture
+## Synthesized Competitor Heading Architecture
 ${aggregatedHeadings
   .map(
     (h) =>
@@ -280,7 +280,7 @@ ${aggregatedHeadings
 
 ---
 
-## ⚙️ Recommended Technical & Schema Enhancements
+## Recommended Technical & Schema Enhancements
 - [ ] **FAQ Section**: Add an FAQ H2 section answering key user search queries.
 - [ ] **JSON-LD Schema**: Add Article or semantic FAQPage structured data for entity understanding and search clarity.
 
@@ -406,11 +406,11 @@ ${aggregatedHeadings
                 setAiModalTopic(activeTargetKeyword);
                 setIsAiWriterOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-98"
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-98"
             >
               <Sparkles className="size-3.5" />
               <span>AI Section Drafter</span>
-              <span className="text-[10px] font-mono bg-emerald-700/60 px-1 py-0.5 rounded text-emerald-100">1 Credit</span>
+              <span className="text-[10px] font-mono bg-emerald-950/15 px-1.5 py-0.5 rounded text-slate-950 font-bold">1 Credit</span>
             </button>
           </div>
 
@@ -756,9 +756,9 @@ ${aggregatedHeadings
               <button
                 type="button"
                 onClick={() => setIsSchemaModalOpen(true)}
-                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <FileCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <FileCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>FAQ Schema</span>
               </button>
             </Tooltip>
@@ -846,7 +846,7 @@ ${aggregatedHeadings
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
           <div>
             <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
-              <FileCode className="w-4 h-4 text-indigo-500" />
+              <FileCode className="w-4 h-4 text-emerald-500" />
               <span>Recommended Technical &amp; Schema Enhancements</span>
             </h5>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -857,7 +857,7 @@ ${aggregatedHeadings
           <button
             type="button"
             onClick={() => setIsSchemaModalOpen(true)}
-            className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer self-start sm:self-auto shadow-xs active:scale-95"
+            className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer self-start sm:self-auto shadow-xs active:scale-95"
           >
             <FileCode className="w-3.5 h-3.5" />
             <span>Build JSON-LD Schema</span>
@@ -868,10 +868,10 @@ ${aggregatedHeadings
           <div className="p-3.5 rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-50/60 dark:bg-white/[0.02] space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
+                <CheckSquare className="w-3.5 h-3.5 text-emerald-500" />
                 <span>FAQPage Structured Data</span>
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
                 Semantic Entities
               </span>
             </div>

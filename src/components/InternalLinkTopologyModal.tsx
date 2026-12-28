@@ -568,8 +568,8 @@ export function InternalLinkTopologyModal({
                     onClick={() => setAnchorFilter('partial-match')}
                     className={`px-2.5 py-1 rounded-full font-medium transition-colors shrink-0 cursor-pointer ${
                       anchorFilter === 'partial-match'
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                        ? 'bg-emerald-500 text-slate-950 font-semibold'
+                        : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20'
                     }`}
                   >
                     Partial Match ({topology.anchorBreakdown.partialCount})
@@ -610,8 +610,8 @@ export function InternalLinkTopologyModal({
                     onClick={() => setAnchorFilter('naked-url')}
                     className={`px-2.5 py-1 rounded-full font-medium transition-colors shrink-0 cursor-pointer ${
                       anchorFilter === 'naked-url'
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+                        ? 'bg-amber-500 text-slate-950 font-semibold'
+                        : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20'
                     }`}
                   >
                     Naked URL ({topology.anchorBreakdown.nakedCount})
@@ -942,12 +942,12 @@ export function InternalLinkTopologyModal({
             {/* AI Topic Cluster & Link Architect Drawer */}
             <div className="p-4 sm:p-5 space-y-3 flex-1 flex flex-col">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                   AI Topic Cluster Architect
                 </span>
-                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">
-                  Gemini 3.6 Flash
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">
+                  Gemini AI
                 </span>
               </div>
 
@@ -958,7 +958,7 @@ export function InternalLinkTopologyModal({
               <button
                 onClick={handleGenerateAiCluster}
                 disabled={isAiLoading}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {isAiLoading ? (
                   <>

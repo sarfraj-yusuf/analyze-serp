@@ -243,7 +243,7 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
           onClick={onClose}
           disabled={isGenerating}
           aria-label="Close white label export dialog"
-          className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-500 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-white/10 disabled:opacity-50"
+          className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-500 dark:text-gray-300 hover:text-slate-800 dark:hover:text-slate-100 transition-colors cursor-pointer border border-slate-200 dark:border-white/10 disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>
@@ -486,7 +486,7 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
             <button
               type="submit"
               disabled={isGenerating}
-              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-60"
+              className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-60"
             >
               {isGenerating ? (
                 <>

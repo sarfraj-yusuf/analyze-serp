@@ -375,20 +375,20 @@ export function compareAudits(
     : 'Previous Baseline';
   const currentDateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-  let md = `# 📊 SEO Optimization Audit Progress Report (Before vs After)\n`;
+  let md = `# SEO Optimization Audit Progress Report (Before vs After)\n`;
   md += `**Target URL**: ${current.url}\n`;
   if (targetKeyword) md += `**Target Keyword**: "${targetKeyword}"\n`;
-  md += `**Comparison Window**: ${baselineDateStr} ➔ ${currentDateStr}\n`;
-  md += `**Overall Score Trajectory**: **${baselineScore}/100** ➔ **${currentScore}/100** (${scoreDelta >= 0 ? `+${scoreDelta}` : `${scoreDelta}`} points)\n\n`;
+  md += `**Comparison Window**: ${baselineDateStr} -> ${currentDateStr}\n`;
+  md += `**Overall Score Trajectory**: **${baselineScore}/100** -> **${currentScore}/100** (${scoreDelta >= 0 ? `+${scoreDelta}` : `${scoreDelta}`} points)\n\n`;
 
-  md += `## 🎯 Executive Summary\n`;
+  md += `## Executive Summary\n`;
   md += `- **Resolved Issues (Fixed)**: ${fixedIssues.length}\n`;
   md += `- **New Regressions**: ${regressedIssues.length}\n`;
   md += `- **Pre-existing Items**: ${unchangedIssues.length}\n`;
   md += `- **Word Count Movement**: ${wordCountDelta >= 0 ? `+${wordCountDelta.toLocaleString()} words (+${wordCountPercent}%)` : `${wordCountDelta.toLocaleString()} words (${wordCountPercent}%)`}\n\n`;
 
   if (fixedIssues.length > 0) {
-    md += `### ✅ Resolved Optimizations (Fixed)\n`;
+    md += `### [FIXED] Resolved Optimizations\n`;
     fixedIssues.forEach((f) => {
       md += `- **${f.title}** (${f.category})\n`;
       md += `  - *Before*: ${f.beforeDetail}\n`;
@@ -398,7 +398,7 @@ export function compareAudits(
   }
 
   if (regressedIssues.length > 0) {
-    md += `### ⚠️ Regressions to Address\n`;
+    md += `### [REGRESSION] Issues to Address\n`;
     regressedIssues.forEach((r) => {
       md += `- **${r.title}** (${r.category})\n`;
       md += `  - *Before*: ${r.beforeDetail}\n`;
@@ -407,7 +407,7 @@ export function compareAudits(
     md += `\n`;
   }
 
-  md += `### 📋 Metric Comparison Ledger\n`;
+  md += `### Metric Comparison Ledger\n`;
   md += `| SEO Metric | Before (Baseline) | After (Current) | Delta |\n`;
   md += `| :--- | :--- | :--- | :--- |\n`;
   fieldDiffs.forEach((fd) => {

@@ -1102,7 +1102,7 @@ export default function AdminPage() {
                             } rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                               isActive
                                 ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20'
-                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
+                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5'
                             }`}
                           >
                             <div className={`flex items-center gap-2.5 ${isSidebarCollapsed ? 'md:justify-center md:gap-0' : ''} min-w-0`}>
@@ -1563,7 +1563,7 @@ export default function AdminPage() {
                           <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                             <span className="font-semibold truncate max-w-[200px] sm:max-w-xs">{item.tool}</span>
                             <div className="flex items-center gap-2 font-mono text-[11px]">
-                              <span className="font-bold text-slate-900 dark:text-white">{item.count} runs</span>
+                              <span className="font-bold text-slate-800 dark:text-slate-100">{item.count} runs</span>
                               <span className="text-slate-400 w-10 text-right">({item.percentage}%)</span>
                             </div>
                           </div>
@@ -1721,7 +1721,7 @@ export default function AdminPage() {
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize transition-all cursor-pointer ${
                             userRoleFilter === filterKey
                               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                              : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                           }`}
                         >
                           {filterKey}
@@ -2095,7 +2095,7 @@ export default function AdminPage() {
                                 </a>
                               </div>
                               <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
-                                <span className="font-bold text-slate-900 dark:text-white">{item.count} audits</span>
+                                <span className="font-bold text-slate-800 dark:text-slate-100">{item.count} audits</span>
                                 <span className="text-slate-400 w-10 text-right">({item.percentage}%)</span>
                               </div>
                             </div>
@@ -2143,7 +2143,7 @@ export default function AdminPage() {
                                 </span>
                               </div>
                               <div className="font-mono text-[11px] flex items-center gap-1.5">
-                                <span className="font-bold text-slate-900 dark:text-white">{bracket.count}</span>
+                                <span className="font-bold text-slate-800 dark:text-slate-100">{bracket.count}</span>
                                 <span className="text-slate-400">({bracket.percentage}%)</span>
                               </div>
                             </div>
@@ -2933,7 +2933,7 @@ export default function AdminPage() {
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize transition-all cursor-pointer ${
                               selectedSeverityFilter === sev
                                 ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                             }`}
                           >
                             {sev}

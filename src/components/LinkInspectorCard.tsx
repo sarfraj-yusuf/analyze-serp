@@ -108,7 +108,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
     <div className="space-y-6">
       {/* Visual Segmented Link Ratio Bar (Internal + External = 100%) */}
       {totalLinks > 0 && (
-        <div className="p-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2">
+        <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-bold text-slate-800 dark:text-gray-200 flex items-center gap-1.5">
               <Link2 className="w-4 h-4 text-emerald-500" />
@@ -192,7 +192,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
 
       {/* Metric Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400">Total Links</div>
           <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1 tabular-nums">{totalLinks}</div>
           <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
@@ -200,7 +200,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1">
             <ShoppingBag className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>Affiliate Links</span>
@@ -211,7 +211,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400">Keyword-Rich Anchors</div>
           <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
             {anchorBreakdown.keywordRichCount}
@@ -221,7 +221,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400">Generic Anchors</div>
           <div className="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1 tabular-nums">
             {anchorBreakdown.genericCount}
@@ -254,13 +254,13 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
       )}
 
       {/* Filter Tabs & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
           <button
             onClick={() => setActiveFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
               activeFilter === 'all'
-                ? 'bg-emerald-500 text-black font-bold shadow-md shadow-emerald-500/20'
+                ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm shadow-emerald-500/20'
                 : 'bg-white dark:bg-white/5 text-slate-700 dark:text-gray-300'
             }`}
           >
@@ -319,7 +319,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
             onClick={() => setActiveFilter('generic')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
               activeFilter === 'generic'
-                ? 'bg-indigo-500 text-white font-bold shadow-md shadow-indigo-500/20'
+                ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm shadow-emerald-500/20'
                 : 'bg-white dark:bg-white/5 text-slate-700 dark:text-gray-300'
             }`}
           >
@@ -332,7 +332,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
             type="button"
             onClick={handleCheckBrokenLinks}
             disabled={isCheckingStatus || links.length === 0}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             {isCheckingStatus ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
             <span>{isCheckingStatus ? 'Checking HTTP Status...' : 'Verify Broken Links (Live)'}</span>
@@ -355,7 +355,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
       )}
 
       {linkCheckSummary && (
-        <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs flex flex-wrap items-center gap-3">
+        <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.08] text-xs flex flex-wrap items-center gap-3">
           <span className="font-semibold text-slate-800 dark:text-slate-100">
             Live HTTP Check ({linkCheckSummary.checked} URLs):
           </span>
@@ -372,10 +372,10 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
       )}
 
       {/* Enhanced Links Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/80 max-h-80 overflow-y-auto shadow-inner">
+      <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900/40 max-h-80 overflow-y-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-gray-400 font-semibold uppercase tracking-wider sticky top-0 backdrop-blur-md z-10">
+            <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider sticky top-0 backdrop-blur-md z-10">
               <th className="py-3 px-4">Link URL</th>
               <th className="py-3 px-4">Anchor Text</th>
               <th className="py-3 px-4 text-center">Anchor Type</th>

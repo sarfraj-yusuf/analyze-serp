@@ -221,7 +221,7 @@ export default function InternalLinkMapperPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col selection:bg-emerald-500/20 selection:text-emerald-800 dark:selection:text-emerald-300">
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
       <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-7xl 2xl:max-w-[1536px] mx-auto w-full space-y-12">
@@ -243,11 +243,11 @@ export default function InternalLinkMapperPage() {
 
         {/* Hero Section */}
         <section className="text-center space-y-4 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <Network className="w-3.5 h-3.5" />
-            <span>PageRank Flow &amp; Topic Cluster Intelligence • 100% Free</span>
+            <span>PageRank Flow &amp; Topic Cluster Intelligence &bull; 100% Free</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight text-balance">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-800 dark:text-slate-100 tracking-tight text-balance">
             Free Internal Link Checker &amp; Anchor Text Mapper
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed text-balance">
@@ -257,7 +257,7 @@ export default function InternalLinkMapperPage() {
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all hover:-translate-y-0.5"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-sm shadow-emerald-500/20 transition-all hover:-translate-y-0.5 cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" />
               <span>Launch Full-Screen Topology Studio</span>
@@ -284,14 +284,14 @@ export default function InternalLinkMapperPage() {
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="Enter any webpage URL to map live internal links (e.g. https://yourdomain.com/blog-post)"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-mono focus:outline-none focus:border-emerald-500"
                 />
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="submit"
                   disabled={isLoading || !urlInput.trim()}
-                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {isLoading ? (
                     <>
@@ -328,30 +328,30 @@ export default function InternalLinkMapperPage() {
           {/* Top Workbench Header */}
           <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <Network className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                 {isLiveScan ? `Live Map: ${targetUrl}` : 'Sample Topology Workbench'}
               </span>
             </div>
 
             <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-lg text-xs">
               <span className="text-slate-500 flex items-center gap-1 font-medium">
-                <Key className="w-3 h-3 text-indigo-500" /> Focus Keyword:
+                <Key className="w-3 h-3 text-emerald-500" /> Focus Keyword:
               </span>
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none w-36 sm:w-48"
+                className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none w-36 sm:w-48"
               />
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>Full Screen</span>
@@ -533,7 +533,7 @@ export default function InternalLinkMapperPage() {
                       </button>
                       <button
                         onClick={() => setAnchorFilter('naked-url')}
-                        className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'naked-url' ? 'bg-amber-600 text-white' : 'bg-amber-500/10 text-amber-600'}`}
+                        className={`px-2 py-0.5 rounded-full cursor-pointer font-medium ${anchorFilter === 'naked-url' ? 'bg-amber-500 text-slate-950 font-semibold' : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'}`}
                       >
                         Naked ({topology.anchorBreakdown.nakedCount})
                       </button>
@@ -543,7 +543,7 @@ export default function InternalLinkMapperPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Filter anchor or URL..."
-                      className="px-2.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 outline-none focus:border-indigo-500 w-44"
+                      className="px-2.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 outline-none focus:border-emerald-500 w-44"
                     />
                   </div>
 

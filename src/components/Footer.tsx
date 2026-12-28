@@ -154,14 +154,16 @@ export const Footer: React.FC = () => {
                   White-Label PDF Reports
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/pricing"
-                  className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold transition-colors inline-block py-0.5"
-                >
-                  Pricing &amp; Plans
-                </Link>
-              </li>
+              {showPricing && (
+                <li>
+                  <Link
+                    href="/pricing"
+                    className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold transition-colors inline-block py-0.5"
+                  >
+                    Pricing &amp; Plans
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   href="/changelog"
@@ -234,7 +236,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Sub-Footer Legal & Compliance Baseline */}
-        <div className="pt-8 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 dark:text-gray-500">
+        <div className="pt-8 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-600 dark:text-slate-400">
           <div>
             &copy; {currentYear} <strong>AnalyzeSERP.com</strong>. All rights reserved.
           </div>
@@ -242,14 +244,14 @@ export const Footer: React.FC = () => {
           <div className="flex items-center flex-wrap justify-center gap-4 text-[11px]">
             <Link
               href="/privacy"
-              className="text-slate-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+              className="text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               Privacy Policy
             </Link>
             <span className="text-slate-300 dark:text-white/10">&bull;</span>
             <Link
               href="/terms"
-              className="text-slate-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+              className="text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               Terms of Service
             </Link>
@@ -257,13 +259,13 @@ export const Footer: React.FC = () => {
             <Link
               href="/rss.xml"
               target="_blank"
-              className="text-slate-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+              className="text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               RSS XML
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-400 dark:text-gray-500 text-[10.5px]">
+          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 text-[10.5px]">
             <span>Deterministic, high-speed competitor SEO suite</span>
           </div>
         </div>

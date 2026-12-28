@@ -123,7 +123,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
     category: '5. Capacity, Seats & Governance',
     icon: <Users className="w-4 h-4 text-emerald-500" />,
     features: [
-      { name: 'Daily Audit Capacity', starter: '5 URLs / day', proBeta: 'Unlimited (in Beta)', agency: 'Unlimited Priority', highlight: true },
+      { name: 'Daily Audit Capacity', starter: '20 URLs / day (Signed In)', proBeta: 'Unlimited (in Beta)', agency: 'Unlimited Priority', highlight: true },
       { name: 'Team Member Seats', starter: '1 Seat', proBeta: '1 Seat', agency: '10 Seats' },
       { name: 'Privacy Commitment (No Ad Trackers or Resale)', starter: true, proBeta: true, agency: true },
       { name: 'Support Tier', starter: 'Community Docs', proBeta: 'Priority Beta Channel', agency: 'Dedicated Account Lead' },

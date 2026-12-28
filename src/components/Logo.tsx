@@ -174,7 +174,7 @@ export const Logo: React.FC<LogoProps> = ({
       <div className="flex flex-col justify-center">
         <div className={`font-black tracking-tight leading-none flex items-center ${textSize}`}>
           {/* Analyze: Dark in light mode, crisp white in dark mode */}
-          <span className="text-slate-900 dark:text-white transition-colors">
+          <span className="text-slate-800 dark:text-slate-100 transition-colors">
             Analyze
           </span>
           {/* SERP: High-voltage emerald green */}

@@ -1121,7 +1121,7 @@ export function ContentScratchpadModal({
                       </span>
                       <button
                         onClick={() => insertAtCursor(`\n\n${aiResult.suggestedContent}\n\n`)}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-colors shadow-sm cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Insert into Draft</span>

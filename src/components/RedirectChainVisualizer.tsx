@@ -116,7 +116,13 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
                 {report.statusVerdict === 'WARNING' && (
                   <>
                     <AlertTriangle className="w-3 h-3" />
-                    <span>Multi-Hop / 302 Temporary Warning</span>
+                    <span>
+                      {!report.finalDestinationUrl.toLowerCase().startsWith('https://') &&
+                      !report.hasTemporaryRedirectLeak &&
+                      report.totalHops <= 2
+                        ? 'Insecure HTTP Warning (No HTTPS Redirect)'
+                        : 'Multi-Hop / 302 Temporary Warning'}
+                    </span>
                   </>
                 )}
                 {report.statusVerdict === 'CRITICAL_LOOP' && (

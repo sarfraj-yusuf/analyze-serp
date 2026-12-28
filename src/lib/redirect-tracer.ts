@@ -29,12 +29,16 @@ export interface RedirectChainReportData {
 }
 
 /**
- * Normalizes URL string cleanly
+ * Normalizes URL string cleanly, preserving explicit http:// or https://
+ * and defaulting bare domains to defaultScheme ('http' by default to catch HTTP -> HTTPS redirects).
  */
-export function normalizeUrlInput(rawUrl: string): string {
+export function normalizeUrlInput(
+  rawUrl: string,
+  defaultScheme: 'http' | 'https' = 'http'
+): string {
   let url = rawUrl.trim();
   if (!/^https?:\/\//i.test(url)) {
-    url = `https://${url}`;
+    url = `${defaultScheme}://${url.replace(/^\/+/, '')}`;
   }
   return url;
 }
@@ -42,8 +46,11 @@ export function normalizeUrlInput(rawUrl: string): string {
 /**
  * Traces HTTP redirect chain recursively step-by-step
  */
-export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainReportData> {
-  const initialUrl = normalizeUrlInput(rawUrl);
+export async function traceRedirectChain(
+  rawUrl: string,
+  defaultScheme: 'http' | 'https' = 'http'
+): Promise<RedirectChainReportData> {
+  const initialUrl = normalizeUrlInput(rawUrl, defaultScheme);
   // Enforce SSRF validation on the initial entry URL
   await validateUrlSafety(initialUrl);
 
@@ -196,6 +203,9 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
   const validRedirectCount = hops.filter((h) => h.statusCode >= 300 && h.statusCode < 400).length;
   const totalHops = validRedirectCount;
   const isDirectRoute = hops.length === 1 && lastHop.statusCode >= 200 && lastHop.statusCode < 300;
+  const resolvesOverInsecureHttp =
+    Boolean(lastHop && lastHop.statusCode >= 200 && lastHop.statusCode < 300) &&
+    !finalDestinationUrl.toLowerCase().startsWith('https://');
 
   // Determine overall status verdict and health score
   let statusVerdict: 'EXCELLENT' | 'WARNING' | 'CRITICAL_LOOP' | 'BROKEN_CHAIN' = 'EXCELLENT';
@@ -210,6 +220,9 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
   } else if (totalHops > 2 || hasTemporaryRedirectLeak) {
     statusVerdict = 'WARNING';
     overallScore = Math.max(40, 100 - totalHops * 20 - (hasTemporaryRedirectLeak ? 15 : 0));
+  } else if (resolvesOverInsecureHttp) {
+    statusVerdict = 'WARNING';
+    overallScore = 70;
   } else if (totalHops > 0) {
     overallScore = 90 - totalHops * 10;
   }
@@ -232,6 +245,12 @@ export async function traceRedirectChain(rawUrl: string): Promise<RedirectChainR
   } else if (lastHop && lastHop.statusCode >= 400) {
     recommendations.push(
       `CRITICAL: Final destination URL returned HTTP ${lastHop.statusCode}. Update the redirect target to an active 200 OK page.`
+    );
+  }
+
+  if (resolvesOverInsecureHttp) {
+    recommendations.push(
+      'CRITICAL SEO WARNING: Page resolved over unencrypted HTTP without redirecting to HTTPS. Add a 301 Permanent Redirect from http:// to https:// to protect rankings and user trust.'
     );
   }
 

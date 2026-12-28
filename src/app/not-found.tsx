@@ -92,7 +92,7 @@ export default function NotFound() {
               <span className="text-emerald-600 dark:text-emerald-400">Page Not Found</span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
               Lost in the SERPs?
             </h1>
 
@@ -155,7 +155,7 @@ export default function NotFound() {
                         {tool.badge}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       {tool.title}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">

@@ -64,7 +64,7 @@ export const ToolCTAWidget: React.FC<ToolCTAWidgetProps> = ({ toolType = 'compet
 
         <Link
           href={config.href}
-          className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0 cursor-pointer active:scale-[0.98]"
+          className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0 cursor-pointer active:scale-[0.98]"
         >
           <span>{config.btnText}</span>
           <ArrowRight className="w-4 h-4" />

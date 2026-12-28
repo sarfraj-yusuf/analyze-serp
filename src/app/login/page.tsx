@@ -120,7 +120,7 @@ export default function LoginPage() {
               <span>Sub-500ms Deterministic Crawler</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight [letter-spacing:-0.03em] [text-wrap:balance]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 leading-tight [letter-spacing:-0.03em] [text-wrap:balance]">
               Enterprise Competitor SEO Intelligence — Powered by{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 dark:from-emerald-400 dark:via-emerald-300 dark:to-cyan-400">
                 Mathematical Facts.
@@ -157,7 +157,7 @@ export default function LoginPage() {
                   <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Target URL</span>
                   <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Score 94</span>
                 </div>
-                <p className="text-xs font-mono font-bold text-slate-900 dark:text-white truncate">yoursite.com/seo-guide</p>
+                <p className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate">yoursite.com/seo-guide</p>
                 <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
                   <span>2,480 words</span>
                   <span>&bull;</span>
@@ -170,7 +170,7 @@ export default function LoginPage() {
                   <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Competitor</span>
                   <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">Score 78</span>
                 </div>
-                <p className="text-xs font-mono font-bold text-slate-900 dark:text-white truncate">rivalrank.io/seo-guide</p>
+                <p className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate">rivalrank.io/seo-guide</p>
                 <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
                   <span>1,820 words</span>
                   <span>&bull;</span>
@@ -183,15 +183,15 @@ export default function LoginPage() {
             <div className="grid grid-cols-3 gap-2 text-center pt-0.5">
               <div className="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-500/5 border border-emerald-200/60 dark:border-emerald-500/20">
                 <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Keyword Overlap</div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white font-mono mt-0.5">86.4% Matched</div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">86.4% Matched</div>
               </div>
               <div className="p-2 rounded-lg bg-cyan-50/70 dark:bg-cyan-500/5 border border-cyan-200/60 dark:border-cyan-500/20">
                 <div className="text-[10px] text-cyan-700 dark:text-cyan-400 font-medium">Snippet Target</div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white font-mono mt-0.5">Pos 0 Ready</div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">Pos 0 Ready</div>
               </div>
               <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/5 border border-indigo-200/60 dark:border-indigo-500/20">
                 <div className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium">Speed Ratio</div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white font-mono mt-0.5">+4.2x Faster</div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">+4.2x Faster</div>
               </div>
             </div>
           </div>
@@ -439,7 +439,7 @@ export default function LoginPage() {
                       <Loader2 className="w-4 h-4 animate-spin text-emerald-500" />
                     ) : (
                       <svg
-                        className="w-4 h-4 shrink-0 fill-current text-slate-900 dark:text-white"
+                        className="w-4 h-4 shrink-0 fill-current text-slate-800 dark:text-slate-100"
                         viewBox="0 0 24 24"
                       >
                         <path
@@ -465,7 +465,7 @@ export default function LoginPage() {
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2">
                   <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>Immediate access to all 21 diagnostic tools &amp; snapshots</span>
+                    <span>Immediate access to 10+ standalone tools, SERP audit &amp; snapshots</span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                     <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />

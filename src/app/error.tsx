@@ -47,7 +47,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
               {error.digest && <span>• ID: {error.digest.slice(0, 8)}</span>}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100">
               Something went wrong
             </h1>
 

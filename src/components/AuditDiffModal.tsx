@@ -212,7 +212,12 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div
         ref={modalRef}
         role="dialog"
@@ -449,8 +454,8 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                     onClick={() => setActiveTab('ALL')}
                     className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       activeTab === 'ALL'
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     All Changes ({diffReport.fixedIssues.length + diffReport.regressedIssues.length})
@@ -487,8 +492,8 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                     onClick={() => setActiveTab('METRICS')}
                     className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       activeTab === 'METRICS'
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
                     }`}
                   >
                     Field Breakdown
@@ -651,7 +656,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                               {fd.beforeValue}
                             </span>
                             <span className="text-slate-400">&rarr;</span>
-                            <span className="font-bold text-slate-900 dark:text-white">
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
                               {fd.afterValue}
                             </span>
 

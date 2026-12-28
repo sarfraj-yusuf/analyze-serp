@@ -71,7 +71,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
   return (
     <div className="space-y-6">
       {/* Overview Score Banner */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+      <div className="p-6 sm:p-8 rounded-2xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className={`w-20 h-20 rounded-2xl border-2 flex flex-col items-center justify-center shrink-0 shadow-md ${easeColor}`}>
             <span className="text-2xl font-bold">{fleschReadingEase}</span>
@@ -118,18 +118,18 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
           <button
             type="button"
             onClick={() => setIsSimplifyModalOpen(true)}
-            className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-2xs self-start sm:self-auto active:scale-98"
+            className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-2xs self-start sm:self-auto active:scale-98"
           >
             <Sparkles className="size-3.5" />
             <span>AI Plain-English Rewriter</span>
-            <span className="text-[10px] font-mono bg-amber-700/60 px-1 py-0.5 rounded text-amber-100">1 Credit</span>
+            <span className="text-[10px] font-mono bg-amber-950/15 px-1.5 py-0.5 rounded text-slate-950 font-bold">1 Credit</span>
           </button>
         </div>
       )}
 
       {/* Detail Metrics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <AlignLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Sentence Length</span>
@@ -139,7 +139,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <Hash className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
             <span>Syllables per Word</span>
@@ -149,7 +149,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <Percent className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>Complex Words</span>
@@ -159,7 +159,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
           </div>
         </div>
 
-        <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <MicOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             <span>Passive Voice</span>
@@ -169,7 +169,7 @@ export const ReadabilityCard: React.FC<ReadabilityCardProps> = ({
           </div>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 bg-slate-100 dark:bg-white/5 p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="col-span-2 sm:col-span-1 bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400 flex items-center gap-1.5 mb-1">
             <MessageSquare className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
             <span>Total Sentences</span>

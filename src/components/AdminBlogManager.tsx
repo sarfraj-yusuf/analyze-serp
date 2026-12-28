@@ -77,7 +77,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
       parts.push(
-        <strong key={`b-${keyIdx++}`} className="font-bold text-slate-900 dark:text-white">
+        <strong key={`b-${keyIdx++}`} className="font-bold text-slate-800 dark:text-slate-100">
           {renderInlineMarkdown(token.slice(2, -2))}
         </strong>
       );
@@ -937,7 +937,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 <button
                   type="button"
                   onClick={restoreAutosaveDraft}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer"
                 >
                   Restore Draft
                 </button>
@@ -1205,7 +1205,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     onClick={() => setEditorMode(m)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-bold capitalize cursor-pointer ${
                       editorMode === m
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >

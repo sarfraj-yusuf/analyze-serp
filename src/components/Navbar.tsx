@@ -188,6 +188,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
   const toolsMenuRef = useRef<HTMLDivElement>(null);
   const resourcesMenuRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const stickyWrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = stickyWrapperRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty('--navbar-height', `${el.offsetHeight}px`);
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Sync theme with localStorage & HTML root
   useEffect(() => {
@@ -257,7 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
   );
 
   return (
-    <div className="sticky top-0 z-50">
+    <div ref={stickyWrapperRef} className="sticky top-0 z-50">
       {/* WCAG 2.4.1 Bypass Blocks: Skip to Main Content Link */}
       <a
         href="#main-content"
@@ -607,9 +620,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
             ) : (
               <Link
                 href="/login"
-                className="hidden md:flex h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold items-center gap-2 transition-all cursor-pointer shadow-xs shadow-emerald-600/20 active:scale-95 shrink-0"
+                className="hidden md:flex h-[38px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold items-center gap-2 transition-all cursor-pointer shadow-xs shadow-emerald-500/20 active:scale-95 shrink-0"
               >
-                <User className="w-4 h-4 text-white" />
+                <User className="w-4 h-4 text-slate-950" />
                 <span>Sign In</span>
               </Link>
             )}
@@ -684,9 +697,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                   <Link
                     href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
                   >
-                    <User className="w-4 h-4 text-white" />
+                    <User className="w-4 h-4 text-slate-950" />
                     <span>Sign In to Unlock AI (Free)</span>
                   </Link>
                 )}
@@ -696,7 +709,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
               <div className="space-y-3">
                 {TOOL_CATEGORIES.map((category) => (
                   <div key={category.title} className="space-y-1">
-                    <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       {category.title}
                     </p>
                     {category.tools.map((tool) => {
