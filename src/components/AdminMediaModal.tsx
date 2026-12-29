@@ -13,8 +13,16 @@ import {
   AlertCircle,
   Copy,
   FileImage,
+  AlertTriangle,
+  Sparkles,
+  FileText,
 } from 'lucide-react';
 import type { DbBlogMedia } from '@/lib/db';
+import type { MediaPostUsage } from '@/lib/blog-utils';
+
+interface MediaLibraryItem extends DbBlogMedia {
+  usedIn?: MediaPostUsage[];
+}
 
 interface AdminMediaModalProps {
   isOpen: boolean;
@@ -22,6 +30,82 @@ interface AdminMediaModalProps {
   mode: 'cover' | 'inline' | 'manage';
   onClose: () => void;
   onSelectMedia?: (media: DbBlogMedia) => void;
+}
+
+async function readImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
+  return new Promise((resolve) => {
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const dims = { width: img.naturalWidth || 0, height: img.naturalHeight || 0 };
+      URL.revokeObjectURL(objUrl);
+      resolve(dims.width > 0 && dims.height > 0 ? dims : null);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      resolve(null);
+    };
+    img.src = objUrl;
+  });
+}
+
+async function optimizeImageToWebP(file: File, maxDimension: number = 1600): Promise<File> {
+  // Preserve animated GIFs or already small WebPs if <= maxDimension
+  if (file.type === 'image/gif') return file;
+
+  return new Promise((resolve) => {
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const origW = img.naturalWidth || 0;
+      const origH = img.naturalHeight || 0;
+      if (origW <= 0 || origH <= 0) {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+        return;
+      }
+
+      const scale = Math.min(1, maxDimension / Math.max(origW, origH));
+      const targetW = Math.max(1, Math.round(origW * scale));
+      const targetH = Math.max(1, Math.round(origH * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      URL.revokeObjectURL(objUrl);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          // Only keep WebP if smaller or if resize occurred / PNG-JPG conversion requested
+          if (blob.size >= file.size && file.type === 'image/webp' && scale === 1) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'blog-image';
+          resolve(new File([blob], `${baseName}.webp`, { type: 'image/webp' }));
+        },
+        'image/webp',
+        0.86
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      resolve(file);
+    };
+    img.src = objUrl;
+  });
 }
 
 function formatBytes(bytes: number): string {
@@ -45,16 +129,20 @@ export function AdminMediaModal({
   onClose,
   onSelectMedia,
 }: AdminMediaModalProps) {
-  const [items, setItems] = useState<DbBlogMedia[]>([]);
+  const [items, setItems] = useState<MediaLibraryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [usageFilter, setUsageFilter] = useState<'all' | 'in_use' | 'unused'>('all');
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   // Upload state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
+  const [uploadDims, setUploadDims] = useState<{ width: number; height: number } | null>(null);
+  const [optimizeWebP, setOptimizeWebP] = useState(true);
   const [uploadAlt, setUploadAlt] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
   const [uploadDescription, setUploadDescription] = useState('');
@@ -68,6 +156,8 @@ export function AdminMediaModal({
   const [savingMeta, setSavingMeta] = useState(false);
   const [metaSaved, setMetaSaved] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const selectedItem = items.find((m) => m.id === selectedId) || null;
 
@@ -80,9 +170,10 @@ export function AdminMediaModal({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch media');
-      const normalized = (data.media || []).map((m: DbBlogMedia) => ({
+      const normalized: MediaLibraryItem[] = (data.media || []).map((m: MediaLibraryItem) => ({
         ...m,
         url: resolveMediaUrl(m.url),
+        usedIn: Array.isArray(m.usedIn) ? m.usedIn : [],
       }));
       setItems(normalized);
       if (normalized.length > 0 && !selectedId) {
@@ -107,6 +198,7 @@ export function AdminMediaModal({
       setEditCaption(selectedItem.caption || '');
       setEditDescription(selectedItem.description || '');
       setMetaSaved(false);
+      setConfirmDeleteId(null);
     }
   }, [selectedId, items]);
 
@@ -122,13 +214,16 @@ export function AdminMediaModal({
 
   if (!isOpen) return null;
 
-  const handleFileChosen = (file: File | null) => {
+  const handleFileChosen = async (file: File | null) => {
     if (!file) return;
     setUploadFile(file);
+    setUploadNotice(null);
     if (!uploadAlt.trim()) {
       const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
       setUploadAlt(cleanName);
     }
+    const dims = await readImageDimensions(file);
+    setUploadDims(dims);
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -140,9 +235,13 @@ export function AdminMediaModal({
 
     setUploading(true);
     setError(null);
+    setUploadNotice(null);
     try {
+      const origSize = uploadFile.size;
+      const finalFile = optimizeWebP ? await optimizeImageToWebP(uploadFile, 1600) : uploadFile;
+
       const formData = new FormData();
-      formData.append('file', uploadFile);
+      formData.append('file', finalFile);
       formData.append('alt_text', uploadAlt);
       formData.append('caption', uploadCaption);
       formData.append('description', uploadDescription);
@@ -155,10 +254,23 @@ export function AdminMediaModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed.');
 
-      const created: DbBlogMedia = data.media;
+      const created: MediaLibraryItem = {
+        ...data.media,
+        url: resolveMediaUrl(data.media.url),
+        usedIn: [],
+      };
       setItems((prev) => [created, ...prev]);
       setSelectedId(created.id);
+      if (finalFile.size < origSize) {
+        const pct = Math.round(((origSize - finalFile.size) / origSize) * 100);
+        setUploadNotice(
+          `Optimized to WebP (${formatBytes(origSize)} -> ${formatBytes(finalFile.size)}, saved ${pct}%).`
+        );
+      } else {
+        setUploadNotice(`Uploaded "${created.filename}" (${formatBytes(created.size_bytes)}).`);
+      }
       setUploadFile(null);
+      setUploadDims(null);
       setUploadAlt('');
       setUploadCaption('');
       setUploadDescription('');
@@ -201,7 +313,7 @@ export function AdminMediaModal({
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this image permanently from the media library?')) return;
+    setDeletingId(id);
     setError(null);
     try {
       const res = await fetch(`/api/admin/media/${id}`, {
@@ -213,12 +325,19 @@ export function AdminMediaModal({
 
       setItems((prev) => prev.filter((m) => m.id !== id));
       if (selectedId === id) setSelectedId(null);
+      setConfirmDeleteId(null);
     } catch (err: any) {
       setError(err.message || 'Could not delete image.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
   const filteredItems = items.filter((m) => {
+    const usedCount = m.usedIn?.length || 0;
+    if (usageFilter === 'in_use' && usedCount === 0) return false;
+    if (usageFilter === 'unused' && usedCount > 0) return false;
+
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -228,6 +347,19 @@ export function AdminMediaModal({
       m.description.toLowerCase().includes(q)
     );
   });
+
+  const aspectRatioWarning = (() => {
+    if (!uploadDims) return null;
+    const { width, height } = uploadDims;
+    const ratio = width / Math.max(1, height);
+    if (width < 800) {
+      return `Low resolution (${width}x${height}px) — 1200x630px+ recommended for sharp cover & OG previews.`;
+    }
+    if (mode === 'cover' && (ratio < 1.45 || ratio > 2.25)) {
+      return `Cover/OG aspect ratio is ${ratio.toFixed(2)}:1 (${width}x${height}px). Wide 1.91:1 (e.g. 1200x630) fits cards best.`;
+    }
+    return null;
+  })();
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-xs">
@@ -261,6 +393,13 @@ export function AdminMediaModal({
           <div className="mx-5 mt-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2 shrink-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
+          </div>
+        )}
+
+        {uploadNotice && (
+          <div className="mx-5 mt-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2 shrink-0">
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>{uploadNotice}</span>
           </div>
         )}
 
@@ -303,8 +442,8 @@ export function AdminMediaModal({
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {uploadFile
-                      ? `${formatBytes(uploadFile.size)} • Ready to upload`
-                      : 'PNG, JPG, WebP, GIF, AVIF up to 5 MB'}
+                      ? `${formatBytes(uploadFile.size)}${uploadDims ? ` • ${uploadDims.width}×${uploadDims.height}px` : ''} • Ready to upload`
+                      : 'PNG, JPG, WebP, GIF, AVIF up to 5 MB (1200×630 recommended for OG)'}
                   </div>
                 </div>
 
@@ -342,6 +481,25 @@ export function AdminMediaModal({
                 />
               </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={optimizeWebP}
+                    onChange={(e) => setOptimizeWebP(e.target.checked)}
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>Auto-optimize &amp; convert to WebP (max 1600px, faster CWV)</span>
+                </label>
+              </div>
+
+              {aspectRatioWarning && (
+                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
+                  <span>{aspectRatioWarning}</span>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="text"
@@ -356,21 +514,39 @@ export function AdminMediaModal({
                   className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                  <span>{uploading ? 'Uploading...' : 'Upload to Library'}</span>
+                  <span>{uploading ? 'Optimizing & Uploading...' : 'Upload to Library'}</span>
                 </button>
               </div>
             </form>
 
-            {/* Search */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search uploaded images by filename, alt text, or caption..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
-              />
+            {/* Search & Usage Filter */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search uploaded images by filename, alt text, or caption..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div className="inline-flex rounded-xl bg-slate-100 dark:bg-white/5 p-0.5 border border-slate-200 dark:border-white/10">
+                {(['all', 'in_use', 'unused'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setUsageFilter(tab)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                      usageFilter === tab
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {tab === 'all' ? 'All' : tab === 'in_use' ? 'In Use' : 'Unused'}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Gallery */}
@@ -414,9 +590,16 @@ export function AdminMediaModal({
                         <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {item.alt_text || item.filename}
                         </p>
-                        <p className="text-[10px] font-mono text-slate-400 truncate">
-                          {formatBytes(item.size_bytes)}
-                        </p>
+                        <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                          <span className="text-slate-400 truncate">{formatBytes(item.size_bytes)}</span>
+                          {(item.usedIn?.length || 0) > 0 ? (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
+                              {item.usedIn!.length} post{item.usedIn!.length > 1 ? 's' : ''}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 shrink-0">Unused</span>
+                          )}
+                        </div>
                       </div>
                     </button>
                   );
@@ -493,6 +676,50 @@ export function AdminMediaModal({
                     />
                   </div>
 
+                  {/* Used In Blog Posts Safety Indicator */}
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                      <span className="flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Referenced In Blog Posts</span>
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-500">
+                        {selectedItem.usedIn?.length || 0} match{(selectedItem.usedIn?.length || 0) === 1 ? '' : 'es'}
+                      </span>
+                    </div>
+                    {(selectedItem.usedIn?.length || 0) === 0 ? (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Safe to delete — not currently referenced by any DB blog post.
+                      </p>
+                    ) : (
+                      <div className="space-y-1 max-h-24 overflow-y-auto">
+                        {selectedItem.usedIn!.map((ref) => (
+                          <div
+                            key={ref.id}
+                            className="flex items-center justify-between gap-2 text-[11px] px-2 py-1 rounded bg-slate-50 dark:bg-white/[0.03]"
+                          >
+                            <span className="truncate text-slate-800 dark:text-slate-200 font-medium">
+                              {ref.title}
+                            </span>
+                            <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0 uppercase">
+                              {ref.usage} • {ref.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {confirmDeleteId === selectedItem.id && (selectedItem.usedIn?.length || 0) > 0 && (
+                    <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-500" />
+                      <span>
+                        <strong>Caution:</strong> Deleting this image will break visuals in{' '}
+                        {selectedItem.usedIn!.length} blog post{selectedItem.usedIn!.length > 1 ? 's' : ''}!
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"
@@ -503,14 +730,35 @@ export function AdminMediaModal({
                       {savingMeta ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                       <span>{metaSaved ? 'Saved!' : 'Save Metadata'}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(selectedItem.id)}
-                      className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
-                      title="Delete image"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmDeleteId === selectedItem.id ? (
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={deletingId === selectedItem.id}
+                          onClick={() => handleDelete(selectedItem.id)}
+                          className="px-2.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          {deletingId === selectedItem.id ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === selectedItem.id}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2 py-2 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(selectedItem.id)}
+                        className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
+                        title="Delete image"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

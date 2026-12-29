@@ -581,6 +581,7 @@ export async function initDatabaseTables(): Promise<void> {
           slug VARCHAR(191) NOT NULL UNIQUE,
           title VARCHAR(255) NOT NULL,
           seo_title VARCHAR(255) NULL,
+          focus_keyword VARCHAR(180) NULL,
           description VARCHAR(500) NOT NULL DEFAULT '',
           content_mdx LONGTEXT NOT NULL,
           category VARCHAR(100) NOT NULL DEFAULT 'General SEO',
@@ -601,15 +602,20 @@ export async function initDatabaseTables(): Promise<void> {
       `);
 
       try {
-        const [schedCol] = (await connection.query(`
-          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
-          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_posts' AND COLUMN_NAME = 'scheduled_at'
+        const [blogCols] = (await connection.query(`
+          SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog_posts'
+            AND COLUMN_NAME IN ('scheduled_at', 'focus_keyword')
         `)) as any;
-        if (schedCol && schedCol[0] && Number(schedCol[0].cnt) === 0) {
+        const existingBlogCols = new Set((Array.isArray(blogCols) ? blogCols : []).map((r: any) => String(r.COLUMN_NAME)));
+        if (!existingBlogCols.has('scheduled_at')) {
           await connection.query(`ALTER TABLE blog_posts ADD COLUMN scheduled_at DATETIME NULL AFTER published_at`);
         }
+        if (!existingBlogCols.has('focus_keyword')) {
+          await connection.query(`ALTER TABLE blog_posts ADD COLUMN focus_keyword VARCHAR(180) NULL AFTER seo_title`);
+        }
       } catch (colErr) {
-        console.error('[DB Migration Error] blog_posts scheduled_at check:', colErr);
+        console.error('[DB Migration Error] blog_posts column check:', colErr);
       }
 
       await connection.query(`
@@ -626,6 +632,30 @@ export async function initDatabaseTables(): Promise<void> {
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
           INDEX idx_media_created (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS blog_post_stats (
+          slug VARCHAR(191) PRIMARY KEY,
+          views_count INT NOT NULL DEFAULT 0,
+          unique_visitors INT NOT NULL DEFAULT 0,
+          reads_completed INT NOT NULL DEFAULT 0,
+          helpful_yes INT NOT NULL DEFAULT 0,
+          helpful_no INT NOT NULL DEFAULT 0,
+          last_viewed_at TIMESTAMP NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS blog_analytics_daily (
+          slug VARCHAR(191) NOT NULL,
+          stat_date DATE NOT NULL,
+          views_count INT NOT NULL DEFAULT 0,
+          unique_visitors INT NOT NULL DEFAULT 0,
+          reads_completed INT NOT NULL DEFAULT 0,
+          PRIMARY KEY (slug, stat_date),
+          INDEX idx_blog_daily_date (stat_date)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
 
@@ -3225,12 +3255,18 @@ export interface FeatureFlagsConfig {
   bulkCompetitorAudit: boolean;
 }
 
+export interface BlogAnalyticsConfig {
+  showPublicViewCount: boolean;
+  publicViewThreshold: number;
+}
+
 export interface SiteConfigurations {
   maintenance: MaintenanceConfig;
   announcement: AnnouncementBannerConfig;
   credits: CreditLimitsConfig;
   aiControls: AiControlsConfig;
   featureFlags: FeatureFlagsConfig;
+  blogAnalytics: BlogAnalyticsConfig;
 }
 
 export const DEFAULT_SITE_CONFIG: SiteConfigurations = {
@@ -3275,6 +3311,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfigurations = {
     pdfExport: true,
     bulkCompetitorAudit: true,
   },
+  blogAnalytics: {
+    showPublicViewCount: true,
+    publicViewThreshold: 50,
+  },
 };
 
 function cloneDefaultSiteConfig(): SiteConfigurations {
@@ -3287,6 +3327,7 @@ function cloneDefaultSiteConfig(): SiteConfigurations {
       features: { ...DEFAULT_SITE_CONFIG.aiControls.features },
     },
     featureFlags: { ...DEFAULT_SITE_CONFIG.featureFlags },
+    blogAnalytics: { ...DEFAULT_SITE_CONFIG.blogAnalytics },
   };
 }
 
@@ -3333,6 +3374,8 @@ export async function getSiteConfigurations(): Promise<SiteConfigurations> {
                 };
               } else if (row.config_key === 'featureFlags') {
                 loadedConfig.featureFlags = { ...loadedConfig.featureFlags, ...parsed };
+              } else if (row.config_key === 'blogAnalytics') {
+                loadedConfig.blogAnalytics = { ...loadedConfig.blogAnalytics, ...parsed };
               }
             } catch (err) {
               console.error(`[DB Error] Failed to parse site_configurations key ${row.config_key}:`, err);
@@ -3390,12 +3433,31 @@ export async function updateSiteConfigurations(
       }
     : current.featureFlags;
 
+  const mergedBlogAnalytics: BlogAnalyticsConfig = updates.blogAnalytics
+    ? {
+        showPublicViewCount:
+          updates.blogAnalytics.showPublicViewCount ?? current.blogAnalytics.showPublicViewCount,
+        publicViewThreshold: Math.max(
+          0,
+          Math.min(
+            1000000,
+            Math.floor(
+              Number(
+                updates.blogAnalytics.publicViewThreshold ?? current.blogAnalytics.publicViewThreshold
+              ) || 0
+            )
+          )
+        ),
+      }
+    : current.blogAnalytics;
+
   const newConfig: SiteConfigurations = {
     maintenance: updates.maintenance ? { ...current.maintenance, ...updates.maintenance } : current.maintenance,
     announcement: updates.announcement ? { ...current.announcement, ...updates.announcement } : current.announcement,
     credits: updates.credits ? { ...current.credits, ...updates.credits } : current.credits,
     aiControls: mergedAiControls,
     featureFlags: mergedFeatureFlags,
+    blogAnalytics: mergedBlogAnalytics,
   };
 
   cachedSiteConfig = newConfig;
@@ -3432,6 +3494,11 @@ export async function updateSiteConfigurations(
             `INSERT INTO site_configurations (config_key, config_value) VALUES ('featureFlags', ?)
              ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)`,
             [JSON.stringify(newConfig.featureFlags)]
+          ),
+          connection.execute(
+            `INSERT INTO site_configurations (config_key, config_value) VALUES ('blogAnalytics', ?)
+             ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)`,
+            [JSON.stringify(newConfig.blogAnalytics)]
           ),
         ];
 
@@ -3693,6 +3760,7 @@ export interface DbBlogPost {
   slug: string;
   title: string;
   seo_title: string | null;
+  focus_keyword?: string | null;
   description: string;
   content_mdx: string;
   category: string;
@@ -3748,6 +3816,7 @@ function parseBlogRow(row: any): DbBlogPost {
     slug: String(row.slug),
     title: String(row.title),
     seo_title: row.seo_title ? String(row.seo_title) : null,
+    focus_keyword: row.focus_keyword ? String(row.focus_keyword) : null,
     description: String(row.description || ''),
     content_mdx: String(row.content_mdx || ''),
     category: String(row.category || 'General SEO'),
@@ -3889,6 +3958,7 @@ export async function createDbBlogPost(input: {
   slug: string;
   title: string;
   seo_title?: string | null;
+  focus_keyword?: string | null;
   description: string;
   content_mdx: string;
   category: string;
@@ -3913,12 +3983,13 @@ export async function createDbBlogPost(input: {
     try {
       const [result] = (await connection.query(
         `INSERT INTO blog_posts
-          (slug, title, seo_title, description, content_mdx, category, tags, image, image_alt, author, author_role, status, featured, published_at, scheduled_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (slug, title, seo_title, focus_keyword, description, content_mdx, category, tags, image, image_alt, author, author_role, status, featured, published_at, scheduled_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           input.slug,
           input.title,
           input.seo_title || null,
+          input.focus_keyword || null,
           input.description,
           input.content_mdx,
           input.category,
@@ -3947,6 +4018,7 @@ export async function createDbBlogPost(input: {
     slug: input.slug,
     title: input.title,
     seo_title: input.seo_title || null,
+    focus_keyword: input.focus_keyword || null,
     description: input.description,
     content_mdx: input.content_mdx,
     category: input.category,
@@ -3972,6 +4044,7 @@ export async function updateDbBlogPost(
     slug: string;
     title: string;
     seo_title: string | null;
+    focus_keyword: string | null;
     description: string;
     content_mdx: string;
     category: string;
@@ -4010,6 +4083,7 @@ export async function updateDbBlogPost(
     slug: input.slug ?? existing.slug,
     title: input.title ?? existing.title,
     seo_title: input.seo_title !== undefined ? input.seo_title : existing.seo_title,
+    focus_keyword: input.focus_keyword !== undefined ? input.focus_keyword : (existing.focus_keyword ?? null),
     description: input.description ?? existing.description,
     content_mdx: input.content_mdx ?? existing.content_mdx,
     category: input.category ?? existing.category,
@@ -4029,7 +4103,7 @@ export async function updateDbBlogPost(
     try {
       await connection.query(
         `UPDATE blog_posts
-         SET slug = ?, title = ?, seo_title = ?, description = ?, content_mdx = ?,
+         SET slug = ?, title = ?, seo_title = ?, focus_keyword = ?, description = ?, content_mdx = ?,
              category = ?, tags = ?, image = ?, image_alt = ?, author = ?,
              author_role = ?, status = ?, featured = ?, published_at = ?, scheduled_at = ?
          WHERE id = ?`,
@@ -4037,6 +4111,7 @@ export async function updateDbBlogPost(
           merged.slug,
           merged.title,
           merged.seo_title || null,
+          merged.focus_keyword || null,
           merged.description,
           merged.content_mdx,
           merged.category,
@@ -4714,6 +4789,366 @@ export async function deleteUserGscToken(email: string): Promise<boolean> {
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Blog Analytics Engine (Views, Unique Visitors, Read Completion, Helpful Votes)
+// ---------------------------------------------------------------------------
+
+export type BlogAnalyticsEventType =
+  | 'view'
+  | 'read_complete'
+  | 'helpful_yes'
+  | 'helpful_no';
+
+export interface BlogPostStatsItem {
+  slug: string;
+  views_count: number;
+  unique_visitors: number;
+  reads_completed: number;
+  helpful_yes: number;
+  helpful_no: number;
+  last_viewed_at: string | null;
+}
+
+export interface BlogDailyTrendPoint {
+  date: string;
+  views: number;
+  uniqueVisitors: number;
+  readsCompleted: number;
+}
+
+export interface AdminBlogAnalyticsSummary {
+  totals: {
+    totalViews: number;
+    totalUniqueVisitors: number;
+    totalReadsCompleted: number;
+    completionRatePct: number;
+    totalHelpfulYes: number;
+    totalHelpfulNo: number;
+    helpfulRatePct: number;
+  };
+  bySlug: Record<string, BlogPostStatsItem>;
+  dailyTrend: BlogDailyTrendPoint[];
+}
+
+const memoryBlogStats = new Map<string, BlogPostStatsItem>();
+const memoryBlogDailyStats = new Map<string, { slug: string; stat_date: string; views_count: number; unique_visitors: number; reads_completed: number }>();
+
+const globalForBlogDedup = globalThis as unknown as {
+  analyzeSerpBlogVisitorDedup?: { date: string; keys: Set<string> };
+};
+
+function checkAndMarkDailyVisitor(slug: string, visitorHash: string): { isNewUnique: boolean; dateStr: string } {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (
+    !globalForBlogDedup.analyzeSerpBlogVisitorDedup ||
+    globalForBlogDedup.analyzeSerpBlogVisitorDedup.date !== todayStr
+  ) {
+    globalForBlogDedup.analyzeSerpBlogVisitorDedup = {
+      date: todayStr,
+      keys: new Set<string>(),
+    };
+  }
+  const bucket = globalForBlogDedup.analyzeSerpBlogVisitorDedup;
+  const dedupKey = `${slug}::${visitorHash}`;
+  if (bucket.keys.has(dedupKey)) {
+    return { isNewUnique: false, dateStr: todayStr };
+  }
+  if (bucket.keys.size > 25000) {
+    bucket.keys.clear();
+  }
+  bucket.keys.add(dedupKey);
+  return { isNewUnique: true, dateStr: todayStr };
+}
+
+/**
+ * Records a blog analytics event (`view`, `read_complete`, `helpful_yes`, `helpful_no`).
+ */
+export async function recordBlogAnalyticsEvent(params: {
+  slug: string;
+  eventType: BlogAnalyticsEventType;
+  visitorHash: string;
+}): Promise<boolean> {
+  const safeSlug = params.slug.trim().toLowerCase().slice(0, 191);
+  if (!safeSlug) return false;
+
+  const isView = params.eventType === 'view';
+  const isReadComplete = params.eventType === 'read_complete';
+  const isHelpfulYes = params.eventType === 'helpful_yes';
+  const isHelpfulNo = params.eventType === 'helpful_no';
+
+  const { isNewUnique, dateStr } = isView
+    ? checkAndMarkDailyVisitor(safeSlug, params.visitorHash)
+    : { isNewUnique: false, dateStr: new Date().toISOString().slice(0, 10) };
+
+  const viewDelta = isView ? 1 : 0;
+  const uniqueDelta = isView && isNewUnique ? 1 : 0;
+  const readDelta = isReadComplete ? 1 : 0;
+  const yesDelta = isHelpfulYes ? 1 : 0;
+  const noDelta = isHelpfulNo ? 1 : 0;
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `INSERT INTO blog_post_stats
+            (slug, views_count, unique_visitors, reads_completed, helpful_yes, helpful_no, last_viewed_at)
+           VALUES (?, ?, ?, ?, ?, ?, NOW())
+           ON DUPLICATE KEY UPDATE
+             views_count = views_count + VALUES(views_count),
+             unique_visitors = unique_visitors + VALUES(unique_visitors),
+             reads_completed = reads_completed + VALUES(reads_completed),
+             helpful_yes = helpful_yes + VALUES(helpful_yes),
+             helpful_no = helpful_no + VALUES(helpful_no),
+             last_viewed_at = IF(VALUES(views_count) > 0, NOW(), last_viewed_at)`,
+          [safeSlug, viewDelta, uniqueDelta, readDelta, yesDelta, noDelta]
+        );
+
+        if (viewDelta > 0 || readDelta > 0) {
+          await connection.execute(
+            `INSERT INTO blog_analytics_daily
+              (slug, stat_date, views_count, unique_visitors, reads_completed)
+             VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               views_count = views_count + VALUES(views_count),
+               unique_visitors = unique_visitors + VALUES(unique_visitors),
+               reads_completed = reads_completed + VALUES(reads_completed)`,
+            [safeSlug, dateStr, viewDelta, uniqueDelta, readDelta]
+          );
+        }
+        return true;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to record blog analytics event:', error);
+    }
+  }
+
+  // In-memory fallback
+  const existing = memoryBlogStats.get(safeSlug) || {
+    slug: safeSlug,
+    views_count: 0,
+    unique_visitors: 0,
+    reads_completed: 0,
+    helpful_yes: 0,
+    helpful_no: 0,
+    last_viewed_at: null,
+  };
+  existing.views_count += viewDelta;
+  existing.unique_visitors += uniqueDelta;
+  existing.reads_completed += readDelta;
+  existing.helpful_yes += yesDelta;
+  existing.helpful_no += noDelta;
+  if (viewDelta > 0) existing.last_viewed_at = new Date().toISOString();
+  memoryBlogStats.set(safeSlug, existing);
+
+  if (viewDelta > 0 || readDelta > 0) {
+    const dailyKey = `${safeSlug}::${dateStr}`;
+    const dailyExisting = memoryBlogDailyStats.get(dailyKey) || {
+      slug: safeSlug,
+      stat_date: dateStr,
+      views_count: 0,
+      unique_visitors: 0,
+      reads_completed: 0,
+    };
+    dailyExisting.views_count += viewDelta;
+    dailyExisting.unique_visitors += uniqueDelta;
+    dailyExisting.reads_completed += readDelta;
+    memoryBlogDailyStats.set(dailyKey, dailyExisting);
+  }
+
+  return true;
+}
+
+/**
+ * Fetches aggregate stats for a single post (used on public /blog/[slug]).
+ */
+export async function getBlogPostPublicStats(slug: string): Promise<BlogPostStatsItem> {
+  const safeSlug = (slug || '').trim().toLowerCase();
+  const empty: BlogPostStatsItem = {
+    slug: safeSlug,
+    views_count: 0,
+    unique_visitors: 0,
+    reads_completed: 0,
+    helpful_yes: 0,
+    helpful_no: 0,
+    last_viewed_at: null,
+  };
+  if (!safeSlug) return empty;
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.execute(
+          `SELECT slug, views_count, unique_visitors, reads_completed, helpful_yes, helpful_no, last_viewed_at
+           FROM blog_post_stats WHERE slug = ? LIMIT 1`,
+          [safeSlug]
+        )) as any;
+        const r = rows?.[0];
+        if (!r) return empty;
+        return {
+          slug: String(r.slug),
+          views_count: Number(r.views_count || 0),
+          unique_visitors: Number(r.unique_visitors || 0),
+          reads_completed: Number(r.reads_completed || 0),
+          helpful_yes: Number(r.helpful_yes || 0),
+          helpful_no: Number(r.helpful_no || 0),
+          last_viewed_at: r.last_viewed_at ? new Date(r.last_viewed_at).toISOString() : null,
+        };
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog post public stats:', error);
+    }
+  }
+
+  return memoryBlogStats.get(safeSlug) || empty;
+}
+
+/**
+ * Returns per-slug blog stats keyed by slug for fast lookup across /blog listing and Admin Studio.
+ */
+export async function getAllBlogStatsMap(): Promise<Record<string, BlogPostStatsItem>> {
+  const map: Record<string, BlogPostStatsItem> = {};
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(
+          `SELECT slug, views_count, unique_visitors, reads_completed, helpful_yes, helpful_no, last_viewed_at
+           FROM blog_post_stats`
+        )) as any;
+        for (const r of Array.isArray(rows) ? rows : []) {
+          const item: BlogPostStatsItem = {
+            slug: String(r.slug),
+            views_count: Number(r.views_count || 0),
+            unique_visitors: Number(r.unique_visitors || 0),
+            reads_completed: Number(r.reads_completed || 0),
+            helpful_yes: Number(r.helpful_yes || 0),
+            helpful_no: Number(r.helpful_no || 0),
+            last_viewed_at: r.last_viewed_at ? new Date(r.last_viewed_at).toISOString() : null,
+          };
+          map[item.slug] = item;
+        }
+        return map;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch all blog stats:', error);
+    }
+  }
+
+  for (const [k, v] of memoryBlogStats.entries()) {
+    map[k] = v;
+  }
+  return map;
+}
+
+/**
+ * Aggregates full Blog Analytics KPIs and 14-day trend for Admin Blog Studio.
+ */
+export async function getAdminBlogAnalyticsSummary(): Promise<AdminBlogAnalyticsSummary> {
+  const bySlug = await getAllBlogStatsMap();
+
+  let totalViews = 0;
+  let totalUniqueVisitors = 0;
+  let totalReadsCompleted = 0;
+  let totalHelpfulYes = 0;
+  let totalHelpfulNo = 0;
+
+  for (const item of Object.values(bySlug)) {
+    totalViews += item.views_count;
+    totalUniqueVisitors += item.unique_visitors;
+    totalReadsCompleted += item.reads_completed;
+    totalHelpfulYes += item.helpful_yes;
+    totalHelpfulNo += item.helpful_no;
+  }
+
+  const completionRatePct =
+    totalViews > 0 ? Math.min(100, Math.round((totalReadsCompleted / totalViews) * 100)) : 0;
+  const totalFeedback = totalHelpfulYes + totalHelpfulNo;
+  const helpfulRatePct =
+    totalFeedback > 0 ? Math.round((totalHelpfulYes / totalFeedback) * 100) : 0;
+
+  const dailyMap = new Map<string, BlogDailyTrendPoint>();
+  for (let offset = 13; offset >= 0; offset--) {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    const key = d.toISOString().slice(0, 10);
+    dailyMap.set(key, { date: key, views: 0, uniqueVisitors: 0, readsCompleted: 0 });
+  }
+
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.query(
+          `SELECT DATE_FORMAT(stat_date, '%Y-%m-%d') AS dt,
+                  SUM(views_count) AS views,
+                  SUM(unique_visitors) AS uniq,
+                  SUM(reads_completed) AS reads_cnt
+           FROM blog_analytics_daily
+           WHERE stat_date >= DATE_SUB(CURDATE(), INTERVAL 13 DAY)
+           GROUP BY stat_date
+           ORDER BY stat_date ASC`
+        )) as any;
+        for (const r of Array.isArray(rows) ? rows : []) {
+          const dt = String(r.dt);
+          if (dailyMap.has(dt)) {
+            dailyMap.set(dt, {
+              date: dt,
+              views: Number(r.views || 0),
+              uniqueVisitors: Number(r.uniq || 0),
+              readsCompleted: Number(r.reads_cnt || 0),
+            });
+          }
+        }
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to fetch blog daily analytics trend:', error);
+    }
+  } else {
+    for (const d of memoryBlogDailyStats.values()) {
+      const entry = dailyMap.get(d.stat_date);
+      if (entry) {
+        entry.views += d.views_count;
+        entry.uniqueVisitors += d.unique_visitors;
+        entry.readsCompleted += d.reads_completed;
+      }
+    }
+  }
+
+  return {
+    totals: {
+      totalViews,
+      totalUniqueVisitors,
+      totalReadsCompleted,
+      completionRatePct,
+      totalHelpfulYes,
+      totalHelpfulNo,
+      helpfulRatePct,
+    },
+    bySlug,
+    dailyTrend: Array.from(dailyMap.values()),
+  };
+}
+
 
 
 

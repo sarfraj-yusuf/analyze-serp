@@ -63,6 +63,9 @@ export async function PATCH(
     if (body.seo_title !== undefined) {
       updates.seo_title = body.seo_title ? String(body.seo_title).trim().slice(0, 255) : null;
     }
+    if (body.focus_keyword !== undefined) {
+      updates.focus_keyword = body.focus_keyword ? String(body.focus_keyword).trim().slice(0, 180) : null;
+    }
     if (body.description !== undefined) {
       updates.description = String(body.description).trim().slice(0, 500);
     }

@@ -1,7 +1,14 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
-import { createDbBlogPost, getDbBlogPostBySlug, getDbBlogPosts } from '@/lib/db';
+import {
+  createDbBlogPost,
+  getDbBlogPostBySlug,
+  getDbBlogPosts,
+  getAdminBlogAnalyticsSummary,
+  getSiteConfigurations,
+  updateSiteConfigurations,
+} from '@/lib/db';
 import { normalizeBlogTags, slugifyBlogTitle } from '@/lib/blog-utils';
 import { getFileSystemBlogPostsForAdmin } from '@/lib/blog';
 
@@ -14,13 +21,68 @@ export async function GET(req: Request) {
   }
 
   try {
-    const posts = await getDbBlogPosts(true);
+    const [posts, analytics, siteConfig] = await Promise.all([
+      getDbBlogPosts(true),
+      getAdminBlogAnalyticsSummary(),
+      getSiteConfigurations(),
+    ]);
     const dbSlugs = new Set(posts.map((p) => p.slug));
     const mdxPosts = getFileSystemBlogPostsForAdmin().filter((m) => !dbSlugs.has(m.slug));
-    return NextResponse.json({ success: true, posts, mdxPosts });
+    return NextResponse.json({
+      success: true,
+      posts,
+      mdxPosts,
+      analytics,
+      blogAnalyticsConfig: siteConfig.blogAnalytics,
+    });
   } catch (error) {
     console.error('[Admin Blogs GET Error]:', error);
     return NextResponse.json({ error: 'Failed to load blog posts.' }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: Request) {
+  const authResult = await verifyAdminSession(req, '/api/admin/blogs');
+  if (!authResult.authorized) {
+    return NextResponse.json({ error: authResult.error }, { status: authResult.status });
+  }
+
+  try {
+    const body = await req.json();
+    const current = await getSiteConfigurations();
+    const showPublicViewCount =
+      typeof body.showPublicViewCount === 'boolean'
+        ? body.showPublicViewCount
+        : current.blogAnalytics.showPublicViewCount;
+    const rawThreshold = Number(body.publicViewThreshold);
+    const publicViewThreshold = Number.isFinite(rawThreshold)
+      ? Math.max(0, Math.min(1000000, Math.floor(rawThreshold)))
+      : current.blogAnalytics.publicViewThreshold;
+
+    const updated = await updateSiteConfigurations({
+      blogAnalytics: {
+        showPublicViewCount,
+        publicViewThreshold,
+      },
+    });
+
+    revalidatePath('/blog');
+    recordAdminAudit(
+      req,
+      authResult.adminEmail,
+      'BLOG_ANALYTICS_CONFIG',
+      'blog_analytics',
+      'public_threshold',
+      `Public view count: ${updated.blogAnalytics.showPublicViewCount ? 'ON' : 'OFF'}, threshold >= ${updated.blogAnalytics.publicViewThreshold} views`
+    );
+
+    return NextResponse.json({
+      success: true,
+      blogAnalyticsConfig: updated.blogAnalytics,
+    });
+  } catch (error) {
+    console.error('[Admin Blogs PATCH Error]:', error);
+    return NextResponse.json({ error: 'Failed to update blog analytics settings.' }, { status: 500 });
   }
 }
 
@@ -78,6 +140,7 @@ export async function POST(req: Request) {
       slug,
       title: title.slice(0, 255),
       seo_title: body.seo_title ? String(body.seo_title).trim().slice(0, 255) : null,
+      focus_keyword: body.focus_keyword ? String(body.focus_keyword).trim().slice(0, 180) : null,
       description: String(body.description || '').trim().slice(0, 500),
       content_mdx: contentMdx,
       category: String(body.category || 'General SEO').trim().slice(0, 100) || 'General SEO',

@@ -6,14 +6,24 @@ import { Zap, ArrowRight, Sparkles, Search, Share2, Link2 } from 'lucide-react';
 
 interface ToolCTAWidgetProps {
   toolType?: 'competitor' | 'serp' | 'link' | 'speed';
+  toolName?: string;
+  toolHref?: string;
+  description?: string;
+  btnText?: string;
 }
 
-export const ToolCTAWidget: React.FC<ToolCTAWidgetProps> = ({ toolType = 'competitor' }) => {
+export const ToolCTAWidget: React.FC<ToolCTAWidgetProps> = ({
+  toolType = 'competitor',
+  toolName,
+  toolHref,
+  description,
+  btnText,
+}) => {
   const configs = {
     competitor: {
       title: 'Run Free Competitor Keyword Gap Audit',
       desc: 'Compare up to 5 URLs side-by-side. Extract missing 1-gram, 2-gram, and 3-gram terms instantly.',
-      href: '/',
+      href: '/audit',
       btnText: 'Try Competitor Auditor Free',
       icon: Search,
     },
@@ -40,7 +50,15 @@ export const ToolCTAWidget: React.FC<ToolCTAWidgetProps> = ({ toolType = 'compet
     },
   };
 
-  const config = configs[toolType] || configs.competitor;
+  const baseConfig = configs[toolType] || configs.competitor;
+  const safeHref = toolHref && /^\/[a-z0-9\-/]*$/i.test(toolHref.trim()) ? toolHref.trim() : baseConfig.href;
+  const config = {
+    title: toolName?.trim() || baseConfig.title,
+    desc: description?.trim() || baseConfig.desc,
+    href: safeHref,
+    btnText: btnText?.trim() || (toolName?.trim() ? `Open ${toolName.trim()}` : baseConfig.btnText),
+    icon: baseConfig.icon,
+  };
   const Icon = config.icon;
 
   return (

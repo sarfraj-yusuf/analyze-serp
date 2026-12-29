@@ -1,7 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import { getDbBlogPostBySlug, getDbBlogPosts, type DbBlogPost } from '@/lib/db';
+import {
+  getDbBlogPostBySlug,
+  getDbBlogPosts,
+  getAllBlogStatsMap,
+  getSiteConfigurations,
+  type DbBlogPost,
+} from '@/lib/db';
 
 export interface TOCItem {
   id: string;
@@ -25,7 +31,9 @@ export interface BlogPostMeta {
   image: string;
   imageAlt?: string;
   featured?: boolean;
+  status?: 'draft' | 'published' | 'scheduled';
   readingTimeMinutes: number;
+  viewsCount?: number;
 }
 
 export interface BlogPost {
@@ -158,6 +166,7 @@ function mapDbPostToMeta(row: DbBlogPost): BlogPostMeta {
     image: normalizeBlogImagePath(row.image),
     imageAlt: row.image_alt || undefined,
     featured: Boolean(row.featured),
+    status: row.status,
     readingTimeMinutes: calculateReadingTime(row.content_mdx || ''),
   };
 }
@@ -197,13 +206,27 @@ export async function getAllBlogPosts(): Promise<BlogPostMeta[]> {
       };
     });
 
-  const dbPostsRaw = await getDbBlogPosts(false);
+  const [dbPostsRaw, statsMap, siteConfig] = await Promise.all([
+    getDbBlogPosts(false),
+    getAllBlogStatsMap(),
+    getSiteConfigurations(),
+  ]);
+  const showViews = Boolean(siteConfig.blogAnalytics?.showPublicViewCount);
+  const viewThreshold = Number(siteConfig.blogAnalytics?.publicViewThreshold ?? 50);
+
   const bySlug = new Map<string, BlogPostMeta>();
   for (const post of filePosts) {
     bySlug.set(post.slug, post);
   }
   for (const dbRow of dbPostsRaw) {
     bySlug.set(dbRow.slug, mapDbPostToMeta(dbRow));
+  }
+
+  for (const post of bySlug.values()) {
+    const stat = statsMap[post.slug];
+    if (showViews && stat && stat.views_count >= viewThreshold) {
+      post.viewsCount = stat.views_count;
+    }
   }
 
   return Array.from(bySlug.values()).sort(
@@ -237,11 +260,16 @@ export async function getPaginatedBlogPosts(page: number = 1, limit: number = 9)
 }
 
 /**
- * Fetches a single published blog post by slug (MySQL first, fallback to MDX file)
+ * Fetches a single blog post by slug (MySQL first, fallback to MDX file).
+ * Pass `{ includeDrafts: true }` only after verifying an admin session.
  */
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+export async function getBlogPostBySlug(
+  slug: string,
+  options?: { includeDrafts?: boolean }
+): Promise<BlogPost | null> {
+  const includeDrafts = Boolean(options?.includeDrafts);
   try {
-    const dbRow = await getDbBlogPostBySlug(slug, false);
+    const dbRow = await getDbBlogPostBySlug(slug, includeDrafts);
     if (dbRow) {
       const meta = mapDbPostToMeta(dbRow);
       const toc = extractTableOfContents(dbRow.content_mdx, meta.title);

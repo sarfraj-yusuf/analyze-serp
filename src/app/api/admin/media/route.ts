@@ -3,7 +3,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 import { verifyAdminSession, recordAdminAudit } from '@/lib/auth-admin';
-import { createDbBlogMedia, getDbBlogMediaList } from '@/lib/db';
+import { createDbBlogMedia, getDbBlogMediaList, getDbBlogPosts } from '@/lib/db';
+import { findMediaUsageInPosts } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,14 @@ export async function GET(req: Request) {
   }
 
   try {
-    const media = await getDbBlogMediaList();
+    const [mediaList, allPosts] = await Promise.all([
+      getDbBlogMediaList(),
+      getDbBlogPosts(true),
+    ]);
+    const media = mediaList.map((item) => ({
+      ...item,
+      usedIn: findMediaUsageInPosts(item.filename, allPosts),
+    }));
     return NextResponse.json({ success: true, media });
   } catch (error) {
     console.error('[Admin Media GET Error]:', error);

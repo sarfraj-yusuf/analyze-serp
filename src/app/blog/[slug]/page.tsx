@@ -14,7 +14,15 @@ import { RelatedBlogPosts } from '@/components/RelatedBlogPosts';
 import { ArticleFeedback } from '@/components/ArticleFeedback';
 import { BlogArticleNavigation } from '@/components/BlogArticleNavigation';
 import { BlogMdxRenderer } from '@/components/BlogMdxRenderer';
+import { BlogAnalyticsTracker } from '@/components/BlogAnalyticsTracker';
 import { getBlogPostBySlug, getAllBlogPosts } from '@/lib/blog';
+import { extractFaqsFromMarkdown } from '@/lib/blog-utils';
+import { auth } from '@/auth';
+import {
+  getUserByEmail,
+  getBlogPostPublicStats,
+  getSiteConfigurations,
+} from '@/lib/db';
 import {
   Clock,
   Calendar,
@@ -23,19 +31,41 @@ import {
   ArrowUpRight,
   ChevronRight,
   CheckCircle2,
+  Eye,
 } from 'lucide-react';
 
 interface SingleBlogPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }: SingleBlogPageProps): Promise<Metadata> {
+async function canPreviewDrafts(previewFlag?: string): Promise<boolean> {
+  if (previewFlag !== '1') return false;
   try {
-    const { slug } = await params;
-    const post = await getBlogPostBySlug(slug);
+    const session = await auth();
+    if (!session?.user?.email) return false;
+    const dbUser = await getUserByEmail(session.user.email);
+    const bootstrapAdmins = (process.env.ADMIN_ALLOWED_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    return (
+      dbUser?.role === 'admin' ||
+      bootstrapAdmins.includes(session.user.email.trim().toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function generateMetadata({ params, searchParams }: SingleBlogPageProps): Promise<Metadata> {
+  try {
+    const [{ slug }, sp] = await Promise.all([params, searchParams]);
+    const isAdminPreview = await canPreviewDrafts(sp?.preview);
+    const post = await getBlogPostBySlug(slug, { includeDrafts: isAdminPreview });
 
     if (!post) {
       return { title: 'Post Not Found' };
@@ -46,8 +76,9 @@ export async function generateMetadata({ params }: SingleBlogPageProps): Promise
     const effectiveTitle = meta.seoTitle || meta.title;
 
     return {
-      title: effectiveTitle,
+      title: isAdminPreview ? `[Draft Preview] ${effectiveTitle}` : effectiveTitle,
       description: meta.description,
+      ...(isAdminPreview ? { robots: { index: false, follow: false } } : {}),
       authors: [{ name: meta.author, url: meta.authorTwitter }],
       alternates: { canonical: canonicalUrl },
       openGraph: {
@@ -73,16 +104,26 @@ export async function generateMetadata({ params }: SingleBlogPageProps): Promise
   }
 }
 
-export default async function SingleBlogPostPage({ params }: SingleBlogPageProps) {
-  const { slug } = await params;
-  const post = await getBlogPostBySlug(slug);
+export default async function SingleBlogPostPage({ params, searchParams }: SingleBlogPageProps) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  const isAdminPreview = await canPreviewDrafts(sp?.preview);
+  const post = await getBlogPostBySlug(slug, { includeDrafts: isAdminPreview });
 
   if (!post) {
     notFound();
   }
 
   const { meta, content, toc } = post;
-  const allPosts = await getAllBlogPosts();
+  const isUnpublishedPreview = isAdminPreview && meta.status && meta.status !== 'published';
+  const [allPosts, postStats, siteConfig] = await Promise.all([
+    getAllBlogPosts(),
+    getBlogPostPublicStats(slug),
+    getSiteConfigurations(),
+  ]);
+  const showViewsBadge =
+    !isUnpublishedPreview &&
+    Boolean(siteConfig.blogAnalytics?.showPublicViewCount) &&
+    postStats.views_count >= (siteConfig.blogAnalytics?.publicViewThreshold ?? 50);
 
   // Find previous and next articles for bottom navigation
   const currentIndex = allPosts.findIndex((p) => p.slug === slug);
@@ -134,18 +175,58 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
     },
   };
 
+  const detectedFaqs = extractFaqsFromMarkdown(sanitizedContent);
+  const faqJsonLdSchema =
+    detectedFaqs.length >= 2
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: detectedFaqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
-      {/* Viewport Reading Progress Bar */}
+      {/* Viewport Reading Progress Bar & Privacy-Safe Analytics Tracker */}
       <ReadingProgressBar />
+      <BlogAnalyticsTracker slug={slug} disabled={Boolean(isUnpublishedPreview)} />
 
       {/* Structured Schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
       />
+      {faqJsonLdSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLdSchema) }}
+        />
+      )}
 
       <Navbar />
+
+      {isUnpublishedPreview && (
+        <div
+          role="status"
+          className="w-full py-2.5 px-4 bg-amber-500/15 border-b border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-medium"
+        >
+          <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Admin Preview Mode ({meta.status?.toUpperCase()}):</strong> This article is not publicly visible yet and carries <code className="font-mono">noindex</code>.
+            </span>
+            <Link href="/admin" className="font-bold underline hover:opacity-80">
+              Back to Admin Blog Studio
+            </Link>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-10 space-y-8 sm:space-y-12">
         {/* Navigation Breadcrumbs */}
@@ -192,6 +273,15 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
               <Clock className="size-3.5 text-emerald-500" />
               <span>{meta.readingTimeMinutes} min read</span>
             </span>
+            {showViewsBadge && (
+              <>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="flex items-center gap-1 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                  <Eye className="size-3.5 text-emerald-500" />
+                  <span>{postStats.views_count.toLocaleString()} views</span>
+                </span>
+              </>
+            )}
             <span className="text-slate-300 dark:text-slate-700">•</span>
             <span className="flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
               <Calendar className="size-3.5" />
@@ -272,7 +362,7 @@ export default async function SingleBlogPostPage({ params }: SingleBlogPageProps
             </article>
 
             {/* Reader Sentiment & Feedback Widget */}
-            <ArticleFeedback slug={slug} />
+            <ArticleFeedback slug={slug} disabled={Boolean(isUnpublishedPreview)} />
 
             {/* Article End Social Share Reminder */}
             <div className="my-8 p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

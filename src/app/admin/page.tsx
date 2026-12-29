@@ -414,6 +414,10 @@ export default function AdminPage() {
       pdfExport: true,
       bulkCompetitorAudit: true,
     },
+    blogAnalytics: {
+      showPublicViewCount: true,
+      publicViewThreshold: 50,
+    },
   });
   const [applyToExistingFreeUsers, setApplyToExistingFreeUsers] = useState(false);
   const [isSavingConfig, setIsSavingConfig] = useState(false);

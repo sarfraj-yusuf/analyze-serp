@@ -205,7 +205,10 @@ export function BlogMdxRenderer({ content }: BlogMdxRendererProps) {
         | 'link'
         | 'speed'
         | undefined;
+      const toolName = parseAttr(trimmed, 'toolName');
       const href = parseAttr(trimmed, 'toolHref') || '';
+      const description = parseAttr(trimmed, 'description');
+      const btnText = parseAttr(trimmed, 'btnText');
       const inferredType =
         toolType ||
         (href.includes('serp')
@@ -215,7 +218,16 @@ export function BlogMdxRenderer({ content }: BlogMdxRendererProps) {
             : href.includes('speed')
               ? 'speed'
               : 'competitor');
-      blocks.push(<ToolCTAWidget key={`cta-${i}`} toolType={inferredType} />);
+      blocks.push(
+        <ToolCTAWidget
+          key={`cta-${i}`}
+          toolType={inferredType}
+          toolName={toolName}
+          toolHref={href || undefined}
+          description={description}
+          btnText={btnText}
+        />
+      );
       i++;
       continue;
     }

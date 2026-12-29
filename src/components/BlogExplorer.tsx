@@ -16,6 +16,7 @@ import {
   BookOpen,
   ArrowUpRight,
   SlidersHorizontal,
+  Eye,
 } from 'lucide-react';
 
 interface BlogExplorerProps {
@@ -220,6 +221,12 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                     <Clock className="w-3.5 h-3.5" />
                     <span>{featuredPost.readingTimeMinutes} min read</span>
                   </span>
+                  {typeof featuredPost.viewsCount === 'number' && (
+                    <span className="flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{featuredPost.viewsCount.toLocaleString()} views</span>
+                    </span>
+                  )}
                 </div>
 
                 {/* Title */}
@@ -365,6 +372,11 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {post.readingTimeMinutes} min read
+                        {typeof post.viewsCount === 'number' && (
+                          <span className="ml-1.5 inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                            • <Eye className="w-3 h-3" /> {post.viewsCount.toLocaleString()}
+                          </span>
+                        )}
                       </span>
                     </div>
 

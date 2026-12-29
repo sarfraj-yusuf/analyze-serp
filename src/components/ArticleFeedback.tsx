@@ -1,21 +1,45 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, CheckCircle, MessageSquare } from 'lucide-react';
 
 interface ArticleFeedbackProps {
   slug: string;
+  disabled?: boolean;
 }
 
-export const ArticleFeedback: React.FC<ArticleFeedbackProps> = ({ slug }) => {
+export const ArticleFeedback: React.FC<ArticleFeedbackProps> = ({ slug, disabled = false }) => {
   const [feedback, setFeedback] = useState<'yes' | 'no' | null>(null);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`article_feedback_${slug}`);
+      if (saved === 'yes' || saved === 'no') {
+        setFeedback(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [slug]);
+
   const handleVote = (vote: 'yes' | 'no') => {
+    if (feedback) return;
     setFeedback(vote);
     try {
       localStorage.setItem(`article_feedback_${slug}`, vote);
     } catch {
       // fallback if storage disabled
+    }
+    if (!disabled) {
+      fetch('/api/blog/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug,
+          eventType: vote === 'yes' ? 'helpful_yes' : 'helpful_no',
+        }),
+        keepalive: true,
+      }).catch(() => {});
     }
   };
 

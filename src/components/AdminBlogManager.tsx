@@ -39,14 +39,30 @@ import {
   CalendarClock,
   Wand2,
   RotateCcw,
+  AlertTriangle,
+  ChevronDown,
+  Copy,
+  Target,
+  HelpCircle,
+  BarChart3,
+  Users,
+  ThumbsUp,
+  ToggleLeft,
+  ToggleRight,
 } from 'lucide-react';
-import type { DbBlogMedia, DbBlogPost } from '@/lib/db';
+import type {
+  DbBlogMedia,
+  DbBlogPost,
+  AdminBlogAnalyticsSummary,
+  BlogAnalyticsConfig,
+} from '@/lib/db';
 import {
   evaluateBlogSeoChecklist,
   normalizeBlogTags,
   slugifyBlogTitle,
 } from '@/lib/blog-utils';
 import { AdminMediaModal } from '@/components/AdminMediaModal';
+import { BlogMdxRenderer } from '@/components/BlogMdxRenderer';
 
 interface AdminBlogManagerProps {
   adminKey: string;
@@ -61,300 +77,85 @@ const DEFAULT_CATEGORIES = [
   'Tool Guides',
 ];
 
-function renderInlineMarkdown(text: string): React.ReactNode[] {
-  const tokenRegex =
-    /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|~~[^~]+~~|\[[^\]]+\]\([^)]+\))/g;
-  const parts: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let keyIdx = 0;
-
-  while ((match = tokenRegex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
-
-    const token = match[0];
-    if (token.startsWith('**') && token.endsWith('**')) {
-      parts.push(
-        <strong key={`b-${keyIdx++}`} className="font-bold text-slate-800 dark:text-slate-100">
-          {renderInlineMarkdown(token.slice(2, -2))}
-        </strong>
-      );
-    } else if (token.startsWith('*') && token.endsWith('*')) {
-      parts.push(
-        <em key={`i-${keyIdx++}`} className="italic">
-          {renderInlineMarkdown(token.slice(1, -1))}
-        </em>
-      );
-    } else if (token.startsWith('`') && token.endsWith('`')) {
-      parts.push(
-        <code
-          key={`c-${keyIdx++}`}
-          className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-emerald-700 dark:text-emerald-300 font-mono text-[11px]"
-        >
-          {token.slice(1, -1)}
-        </code>
-      );
-    } else if (token.startsWith('~~') && token.endsWith('~~')) {
-      parts.push(
-        <del key={`s-${keyIdx++}`} className="line-through text-slate-400">
-          {renderInlineMarkdown(token.slice(2, -2))}
-        </del>
-      );
-    } else if (token.startsWith('[')) {
-      const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-      if (linkMatch) {
-        const href = linkMatch[2].trim();
-        const isSafeHref = /^(https?:\/\/|\/|#)/i.test(href);
-        parts.push(
-          <a
-            key={`a-${keyIdx++}`}
-            href={isSafeHref ? href : '#'}
-            target={href.startsWith('http') ? '_blank' : undefined}
-            rel={href.startsWith('http') ? 'noreferrer' : undefined}
-            className="text-emerald-600 dark:text-emerald-400 underline font-medium"
-          >
-            {linkMatch[1]}
-          </a>
-        );
-      } else {
-        parts.push(token);
-      }
-    }
-
-    lastIndex = tokenRegex.lastIndex;
-  }
-
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
-  }
-
-  return parts;
-}
-
-function renderSimpleMarkdownPreview(mdx: string): React.ReactNode[] {
-  const lines = mdx.split('\n');
-  const nodes: React.ReactNode[] = [];
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-    const trimmed = line.trim();
-
-    // Fenced code block
-    if (trimmed.startsWith('```')) {
-      const codeLines: string[] = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith('```')) {
-        codeLines.push(lines[i]);
-        i++;
-      }
-      nodes.push(
-        <pre
-          key={`code-${i}`}
-          className="my-3 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto"
-        >
-          <code>{codeLines.join('\n')}</code>
-        </pre>
-      );
-      i++;
-      continue;
-    }
-
-    // <BlogCallout ...>...</BlogCallout>
-    if (trimmed.startsWith('<BlogCallout')) {
-      const titleMatch = trimmed.match(/title="([^"]*)"/);
-      const bodyLines: string[] = [];
-      if (!trimmed.includes('</BlogCallout>')) {
-        i++;
-        while (i < lines.length && !lines[i].includes('</BlogCallout>')) {
-          bodyLines.push(lines[i]);
-          i++;
-        }
-      }
-      nodes.push(
-        <div
-          key={`callout-${i}`}
-          className="my-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1"
-        >
-          <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            {titleMatch?.[1] || 'SEO Callout'}
-          </div>
-          <div className="text-xs text-slate-700 dark:text-slate-300">
-            {renderInlineMarkdown(bodyLines.join(' ').trim())}
-          </div>
-        </div>
-      );
-      i++;
-      continue;
-    }
-
-    // <ToolCTAWidget ... />
-    if (trimmed.startsWith('<ToolCTAWidget')) {
-      const toolName = trimmed.match(/toolName="([^"]*)"/)?.[1] || 'SEO Tool';
-      const desc = trimmed.match(/description="([^"]*)"/)?.[1] || 'Try this interactive SEO diagnostic tool.';
-      nodes.push(
-        <div
-          key={`cta-${i}`}
-          className="my-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3"
-        >
-          <div>
-            <div className="text-xs font-bold text-slate-800 dark:text-slate-100">{toolName}</div>
-            <div className="text-[11px] text-slate-600 dark:text-slate-300">{desc}</div>
-          </div>
-          <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold shrink-0">
-            Open Tool
-          </span>
-        </div>
-      );
-      i++;
-      continue;
-    }
-
-    // Markdown pipe table
-    if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|\s*[-:| ]+\|/.test(lines[i + 1].trim())) {
-      const headerCells = trimmed
-        .split('|')
-        .slice(1, -1)
-        .map((c) => c.trim());
-      i += 2; // skip header + separator
-      const bodyRows: string[][] = [];
-      while (i < lines.length && lines[i].trim().startsWith('|')) {
-        bodyRows.push(
-          lines[i]
-            .trim()
-            .split('|')
-            .slice(1, -1)
-            .map((c) => c.trim())
-        );
-        i++;
-      }
-      nodes.push(
-        <div key={`tbl-${i}`} className="my-3 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-bold">
-              <tr>
-                {headerCells.map((cell, ci) => (
-                  <th key={ci} className="px-3 py-2 border-b border-slate-200 dark:border-white/10">
-                    {renderInlineMarkdown(cell)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-white/5">
-              {bodyRows.map((row, ri) => (
-                <tr key={ri}>
-                  {row.map((cell, ci) => (
-                    <td key={ci} className="px-3 py-2 text-slate-700 dark:text-slate-300">
-                      {renderInlineMarkdown(cell)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-      continue;
-    }
-
-    // Bullet list group
-    if (/^[-*]\s+/.test(trimmed)) {
-      const listItems: string[] = [];
-      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-        listItems.push(lines[i].trim().replace(/^[-*]\s+/, ''));
-        i++;
-      }
-      nodes.push(
-        <ul key={`ul-${i}`} className="my-2 list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
-          {listItems.map((item, li) => (
-            <li key={li}>{renderInlineMarkdown(item)}</li>
-          ))}
-        </ul>
-      );
-      continue;
-    }
-
-    // Ordered list group
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const listItems: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        listItems.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
-        i++;
-      }
-      nodes.push(
-        <ol key={`ol-${i}`} className="my-2 list-decimal pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
-          {listItems.map((item, li) => (
-            <li key={li}>{renderInlineMarkdown(item)}</li>
-          ))}
-        </ol>
-      );
-      continue;
-    }
-
-    if (trimmed === '---' || trimmed === '***') {
-      nodes.push(<hr key={`hr-${i}`} className="my-4 border-slate-200 dark:border-white/10" />);
-    } else if (trimmed.startsWith('#### ')) {
-      nodes.push(
-        <h4 key={i} className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-3 mb-1">
-          {renderInlineMarkdown(trimmed.slice(5))}
-        </h4>
-      );
-    } else if (trimmed.startsWith('### ')) {
-      nodes.push(
-        <h3 key={i} className="text-base font-bold text-slate-800 dark:text-slate-100 mt-4 mb-1.5">
-          {renderInlineMarkdown(trimmed.slice(4))}
-        </h3>
-      );
-    } else if (trimmed.startsWith('## ')) {
-      nodes.push(
-        <h2 key={i} className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-5 mb-2">
-          {renderInlineMarkdown(trimmed.slice(3))}
-        </h2>
-      );
-    } else if (trimmed.startsWith('> ')) {
-      nodes.push(
-        <blockquote
-          key={i}
-          className="my-3 pl-3 border-l-2 border-emerald-500 text-xs text-slate-600 dark:text-slate-300 italic"
-        >
-          {renderInlineMarkdown(trimmed.slice(2))}
-        </blockquote>
-      );
-    } else if (/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)/.test(trimmed)) {
-      const m = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)/);
-      if (m) {
-        nodes.push(
-          <figure key={i} className="my-4 space-y-1.5">
-            <img
-              src={m[2]}
-              alt={m[1]}
-              className="rounded-xl border border-slate-200 dark:border-white/10 max-h-64 object-cover"
-            />
-            {(m[3] || m[1]) && (
-              <figcaption className="text-[11px] text-slate-500 dark:text-slate-400 italic">
-                {m[3] || m[1]}
-              </figcaption>
-            )}
-          </figure>
-        );
-      }
-    } else if (trimmed === '') {
-      nodes.push(<div key={i} className="h-2" />);
-    } else {
-      nodes.push(
-        <p key={i} className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
-          {renderInlineMarkdown(line)}
-        </p>
-      );
-    }
-
-    i++;
-  }
-
-  return nodes;
-}
+const STUDIO_TOOL_CTAS: Array<{
+  toolType: 'competitor' | 'serp' | 'link' | 'speed';
+  toolName: string;
+  toolHref: string;
+  description: string;
+}> = [
+  {
+    toolType: 'competitor',
+    toolName: 'SEO & Competitor Audit',
+    toolHref: '/audit',
+    description: 'Audit your URL and benchmark up to 5 SERP competitors side-by-side.',
+  },
+  {
+    toolType: 'serp',
+    toolName: 'SERP Snippet Preview',
+    toolHref: '/serp-snippet-preview',
+    description: 'Test title tag and meta description Google pixel width live.',
+  },
+  {
+    toolType: 'competitor',
+    toolName: 'Technical SEO Health Checker',
+    toolHref: '/technical-health',
+    description: 'Verify robots.txt, XML sitemaps, canonicals, and schema markup.',
+  },
+  {
+    toolType: 'speed',
+    toolName: 'PageSpeed & Core Web Vitals',
+    toolHref: '/site-speed-checker',
+    description: 'Measure TTFB, LCP, CLS, and mobile Lighthouse performance.',
+  },
+  {
+    toolType: 'competitor',
+    toolName: 'WCAG Contrast Checker',
+    toolHref: '/contrast-checker',
+    description: 'Check text contrast ratios against WCAG AA and AAA accessibility.',
+  },
+  {
+    toolType: 'link',
+    toolName: 'Redirect Chain Checker',
+    toolHref: '/redirect-checker',
+    description: 'Trace HTTP 301/302 hops and detect canonical or HTTPS redirect loops.',
+  },
+  {
+    toolType: 'serp',
+    toolName: 'Featured Snippet Optimizer',
+    toolHref: '/featured-snippet-optimizer',
+    description: 'Structure concise Position 0 answers for Google featured snippets.',
+  },
+  {
+    toolType: 'competitor',
+    toolName: 'Content Scratchpad',
+    toolHref: '/content-scratchpad',
+    description: 'Draft keyword-optimized sections with live NLP term coverage.',
+  },
+  {
+    toolType: 'link',
+    toolName: 'Internal Link Mapper',
+    toolHref: '/internal-link-mapper',
+    description: 'Analyze hub-and-spoke anchor topology and orphan pages.',
+  },
+  {
+    toolType: 'link',
+    toolName: 'Affiliate Link Checker',
+    toolHref: '/affiliate-link-checker',
+    description: 'Inspect outbound links for rel="sponsored" and rel="nofollow" tags.',
+  },
+  {
+    toolType: 'competitor',
+    toolName: 'Flesch Readability Checker',
+    toolHref: '/readability',
+    description: 'Evaluate Flesch-Kincaid grade level, sentence length, and passive voice.',
+  },
+  {
+    toolType: 'competitor',
+    toolName: 'White-Label PDF Reports',
+    toolHref: '/pdf-reports',
+    description: 'Generate agency-branded executive SEO audit PDF deliverables.',
+  },
+];
 
 interface MdxBlogItem {
   slug: string;
@@ -375,6 +176,7 @@ interface AutosaveDraft {
   title: string;
   slug: string;
   seoTitle: string;
+  focusKeyword?: string;
   description: string;
   contentMdx: string;
   category: string;
@@ -406,9 +208,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Dashboard filters
+  // Dashboard filters & analytics
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'scheduled' | 'draft' | 'mdx'>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'most_viewed'>('newest');
   const [searchQuery, setSearchQuery] = useState('');
+  const [analytics, setAnalytics] = useState<AdminBlogAnalyticsSummary | null>(null);
+  const [showPublicViewCount, setShowPublicViewCount] = useState(true);
+  const [publicViewThreshold, setPublicViewThreshold] = useState(50);
+  const [savingAnalyticsConfig, setSavingAnalyticsConfig] = useState(false);
 
   // Studio view
   const [view, setView] = useState<'list' | 'editor'>('list');
@@ -419,16 +226,24 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSeoSidebar, setShowSeoSidebar] = useState(true);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [confirmLeaveEditor, setConfirmLeaveEditor] = useState(false);
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState<number | null>(null);
+  const [showToolCtaMenu, setShowToolCtaMenu] = useState(false);
+  const [showInternalLinkMenu, setShowInternalLinkMenu] = useState(false);
+  const [internalLinkSearch, setInternalLinkSearch] = useState('');
+  const [originalPublishedSlug, setOriginalPublishedSlug] = useState<string | null>(null);
   const [savedBackup, setSavedBackup] = useState<AutosaveDraft | null>(null);
 
   // AI Co-Pilot
   const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiDraftingTarget, setAiDraftingTarget] = useState<string | null>(null);
   const [aiH2Suggestions, setAiH2Suggestions] = useState<string[]>([]);
 
   // Form fields
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [seoTitle, setSeoTitle] = useState('');
+  const [focusKeyword, setFocusKeyword] = useState('');
   const [description, setDescription] = useState('');
   const [contentMdx, setContentMdx] = useState('');
   const [category, setCategory] = useState('Technical SEO');
@@ -447,6 +262,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const skipNextAutosaveRef = useRef(false);
+  const saveShortcutRef = useRef<() => void>(() => {});
 
   const loadPosts = async () => {
     setLoading(true);
@@ -459,10 +275,52 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
       if (!res.ok) throw new Error(data.error || 'Failed to load blog posts.');
       setPosts(data.posts || []);
       setMdxPosts(data.mdxPosts || []);
+      if (data.analytics) setAnalytics(data.analytics);
+      if (data.blogAnalyticsConfig) {
+        const cfg: BlogAnalyticsConfig = data.blogAnalyticsConfig;
+        setShowPublicViewCount(Boolean(cfg.showPublicViewCount));
+        setPublicViewThreshold(Number(cfg.publicViewThreshold ?? 50));
+      }
     } catch (err: any) {
       setError(err.message || 'Could not load blog posts.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveAnalyticsConfig = async (
+    nextShow: boolean = showPublicViewCount,
+    nextThreshold: number = publicViewThreshold
+  ) => {
+    setSavingAnalyticsConfig(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/blogs', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          showPublicViewCount: nextShow,
+          publicViewThreshold: Math.max(0, Math.floor(Number(nextThreshold) || 0)),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update public view threshold.');
+      if (data.blogAnalyticsConfig) {
+        setShowPublicViewCount(Boolean(data.blogAnalyticsConfig.showPublicViewCount));
+        setPublicViewThreshold(Number(data.blogAnalyticsConfig.publicViewThreshold ?? 50));
+      }
+      setNotice(
+        data.blogAnalyticsConfig?.showPublicViewCount
+          ? `Public view count enabled for posts with ${data.blogAnalyticsConfig.publicViewThreshold}+ views.`
+          : 'Public view count hidden across all blog pages (admin tracking stays active).'
+      );
+    } catch (err: any) {
+      setError(err.message || 'Could not save blog analytics settings.');
+    } finally {
+      setSavingAnalyticsConfig(false);
     }
   };
 
@@ -503,6 +361,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
           title,
           slug,
           seoTitle,
+          focusKeyword,
           description,
           contentMdx,
           category,
@@ -530,6 +389,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
     title,
     slug,
     seoTitle,
+    focusKeyword,
     description,
     contentMdx,
     category,
@@ -544,29 +404,42 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   ]);
 
   useEffect(() => {
+    saveShortcutRef.current = () => {
+      if (!saving) {
+        handleSave(status);
+      }
+    };
+  });
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (view !== 'editor') return;
-      if (e.key === 'Escape' && isFullscreen) {
-        setIsFullscreen(false);
+      if (e.key === 'Escape') {
+        if (showToolCtaMenu) setShowToolCtaMenu(false);
+        else if (showInternalLinkMenu) setShowInternalLinkMenu(false);
+        else if (isFullscreen) setIsFullscreen(false);
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (!saving) {
-          handleSave(status);
-        }
+        saveShortcutRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, isFullscreen, saving, status, title, slug, seoTitle, description, contentMdx, category, tagsInput, image, imageAlt, author, authorRole, featured]);
+  }, [view, isFullscreen, showToolCtaMenu, showInternalLinkMenu]);
 
   const startNewPost = () => {
     skipNextAutosaveRef.current = true;
     setEditingId(null);
+    setOriginalPublishedSlug(null);
+    setConfirmLeaveEditor(false);
+    setShowToolCtaMenu(false);
+    setShowInternalLinkMenu(false);
     setTitle('');
     setSlug('');
     setSlugLocked(false);
     setSeoTitle('');
+    setFocusKeyword('');
     setDescription('');
     setContentMdx(
       '## Introduction\n\nWrite your actionable SEO guide here...\n\n## Step-by-Step Framework\n\n1. First step\n2. Second step\n'
@@ -590,10 +463,15 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   const startEditPost = (post: DbBlogPost) => {
     skipNextAutosaveRef.current = true;
     setEditingId(post.id);
+    setOriginalPublishedSlug(post.status === 'published' ? post.slug : null);
+    setConfirmLeaveEditor(false);
+    setShowToolCtaMenu(false);
+    setShowInternalLinkMenu(false);
     setTitle(post.title);
     setSlug(post.slug);
     setSlugLocked(true);
     setSeoTitle(post.seo_title || '');
+    setFocusKeyword(post.focus_keyword || '');
     setDescription(post.description || '');
     setContentMdx(post.content_mdx || '');
     setCategory(post.category || 'Technical SEO');
@@ -612,12 +490,47 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
     setView('editor');
   };
 
+  const clonePostAsDraft = (post: DbBlogPost) => {
+    skipNextAutosaveRef.current = true;
+    setEditingId(null);
+    setOriginalPublishedSlug(null);
+    setConfirmLeaveEditor(false);
+    setShowToolCtaMenu(false);
+    setShowInternalLinkMenu(false);
+    setTitle(`${post.title} (Copy)`);
+    setSlug(`${post.slug}-copy`);
+    setSlugLocked(false);
+    setSeoTitle(post.seo_title || '');
+    setFocusKeyword(post.focus_keyword || '');
+    setDescription(post.description || '');
+    setContentMdx(post.content_mdx || '');
+    setCategory(post.category || 'Technical SEO');
+    setTagsInput((post.tags || ['SEO']).join(', '));
+    setImage(post.image || '/og-image.jpg');
+    setImageAlt(post.image_alt || '');
+    setAuthor(post.author || 'Sarfraj Yusuf');
+    setAuthorRole(post.author_role || 'Founder & Senior SEO Strategist');
+    setStatus('draft');
+    setScheduledAt('');
+    setFeatured(false);
+    setAiH2Suggestions([]);
+    setHasUnsavedChanges(true);
+    setError(null);
+    setNotice(`Cloned "${post.title}" as a new draft. Customize the slug & Save Draft when ready.`);
+    setView('editor');
+  };
+
   const importMdxToStudio = (mdx: MdxBlogItem) => {
     setEditingId(null);
+    setOriginalPublishedSlug(null);
+    setConfirmLeaveEditor(false);
+    setShowToolCtaMenu(false);
+    setShowInternalLinkMenu(false);
     setTitle(mdx.title);
     setSlug(mdx.slug);
     setSlugLocked(true);
     setSeoTitle('');
+    setFocusKeyword('');
     setDescription(mdx.description || '');
     setContentMdx(mdx.content_mdx || '');
     setCategory(mdx.category || 'Technical SEO');
@@ -643,6 +556,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
     setSlug(savedBackup.slug);
     setSlugLocked(Boolean(savedBackup.slug));
     setSeoTitle(savedBackup.seoTitle);
+    setFocusKeyword(savedBackup.focusKeyword || '');
     setDescription(savedBackup.description);
     setContentMdx(savedBackup.contentMdx);
     setCategory(savedBackup.category || 'Technical SEO');
@@ -671,9 +585,13 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   };
 
   const handleBackToList = () => {
-    if (hasUnsavedChanges && !confirm('You have unsaved changes (backed up locally). Return to posts list?')) {
+    if (hasUnsavedChanges && !confirmLeaveEditor) {
+      setConfirmLeaveEditor(true);
       return;
     }
+    setConfirmLeaveEditor(false);
+    setShowToolCtaMenu(false);
+    setShowInternalLinkMenu(false);
     setIsFullscreen(false);
     setView('list');
   };
@@ -688,7 +606,12 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
           'Content-Type': 'application/json',
           'x-admin-key': adminKey,
         },
-        body: JSON.stringify({ title, content_mdx: contentMdx }),
+        body: JSON.stringify({
+          mode: 'seo-meta',
+          title,
+          focus_keyword: focusKeyword,
+          content_mdx: contentMdx,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'AI SEO suggestion failed.');
@@ -696,13 +619,76 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
       const s = data.suggestions;
       if (s.seo_title) setSeoTitle(s.seo_title);
       if (s.description) setDescription(s.description);
+      if (!focusKeyword.trim() && s.suggested_keyword) setFocusKeyword(s.suggested_keyword);
       if (Array.isArray(s.tags) && s.tags.length > 0) setTagsInput(s.tags.join(', '));
       if (Array.isArray(s.suggested_h2s)) setAiH2Suggestions(s.suggested_h2s);
-      setNotice('AI SEO suggestions applied to Title, Meta Description & Tags.');
+      setNotice('AI SEO suggestions applied to Title, Focus Keyword, Meta Description & Tags.');
     } catch (err: any) {
       setError(err.message || 'Could not generate AI SEO suggestions.');
     } finally {
       setAiGenerating(false);
+    }
+  };
+
+  const handleAiWriteSection = async (h2Heading: string) => {
+    setAiDraftingTarget(h2Heading);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/blogs/ai-seo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          mode: 'write-section',
+          heading: h2Heading,
+          title,
+          focus_keyword: focusKeyword,
+          content_mdx: contentMdx,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI section writer failed.');
+      if (data.section_markdown) {
+        insertFormatting(`\n${data.section_markdown}\n`);
+        setNotice(`AI drafted section "${h2Heading}" and inserted it into the editor.`);
+      }
+    } catch (err: any) {
+      setError(err.message || 'Could not draft AI section.');
+    } finally {
+      setAiDraftingTarget(null);
+    }
+  };
+
+  const handleAiGenerateFaqs = async () => {
+    setAiDraftingTarget('faqs');
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/blogs/ai-seo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({
+          mode: 'generate-faqs',
+          title,
+          focus_keyword: focusKeyword,
+          content_mdx: contentMdx,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI FAQ generation failed.');
+      if (data.faq_markdown) {
+        setContentMdx((prev) => `${prev.trimEnd()}\n${data.faq_markdown}`);
+        setHasUnsavedChanges(true);
+        setNotice('Inserted AI FAQ section (auto-emits FAQPage JSON-LD schema when published).');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Could not generate FAQs.');
+    } finally {
+      setAiDraftingTarget(null);
     }
   };
 
@@ -747,6 +733,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
       title,
       slug: slug || slugifyBlogTitle(title),
       seo_title: seoTitle || null,
+      focus_keyword: focusKeyword.trim() || null,
       description,
       content_mdx: contentMdx,
       category,
@@ -778,6 +765,8 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
       const savedPost: DbBlogPost = data.post;
       setEditingId(savedPost.id);
       setStatus(savedPost.status);
+      setOriginalPublishedSlug(savedPost.status === 'published' ? savedPost.slug : null);
+      setConfirmLeaveEditor(false);
       setScheduledAt(toLocalDateTimeInput(savedPost.scheduled_at));
       setSlug(savedPost.slug);
       setSlugLocked(true);
@@ -825,7 +814,6 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
   };
 
   const handleDeletePost = async (post: DbBlogPost) => {
-    if (!confirm(`Delete "${post.title}" permanently?`)) return;
     try {
       const res = await fetch(`/api/admin/blogs/${post.id}`, {
         method: 'DELETE',
@@ -834,6 +822,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed.');
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
+      setConfirmDeletePostId(null);
     } catch (err: any) {
       setError(err.message || 'Could not delete post.');
     }
@@ -862,32 +851,70 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
         contentMdx,
         image,
         imageAlt,
+        focusKeyword,
       }),
-    [title, seoTitle, description, slug, contentMdx, image, imageAlt]
+    [title, seoTitle, description, slug, contentMdx, image, imageAlt, focusKeyword]
   );
 
-  const filteredPosts = posts.filter((p) => {
-    if (statusFilter === 'mdx') return false;
-    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      p.title.toLowerCase().includes(q) ||
-      p.slug.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q)
-    );
-  });
+  const internalLinkCandidates = useMemo(() => {
+    const items: Array<{ label: string; href: string; group: 'Blog' | 'Tool' }> = [];
+    for (const p of posts) {
+      if (p.slug === slug) continue;
+      items.push({ label: p.title, href: `/blog/${p.slug}`, group: 'Blog' });
+    }
+    for (const m of mdxPosts) {
+      if (m.slug === slug) continue;
+      items.push({ label: m.title, href: `/blog/${m.slug}`, group: 'Blog' });
+    }
+    for (const t of STUDIO_TOOL_CTAS) {
+      items.push({ label: t.toolName, href: t.toolHref, group: 'Tool' });
+    }
+    const q = internalLinkSearch.trim().toLowerCase();
+    return q
+      ? items.filter((item) => item.label.toLowerCase().includes(q) || item.href.toLowerCase().includes(q))
+      : items;
+  }, [posts, mdxPosts, slug, internalLinkSearch]);
 
-  const filteredMdxPosts = mdxPosts.filter((m) => {
-    if (statusFilter !== 'all' && statusFilter !== 'mdx') return false;
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      m.title.toLowerCase().includes(q) ||
-      m.slug.toLowerCase().includes(q) ||
-      m.category.toLowerCase().includes(q)
-    );
-  });
+  const filteredPosts = posts
+    .filter((p) => {
+      if (statusFilter === 'mdx') return false;
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'most_viewed') {
+        const va = analytics?.bySlug?.[a.slug]?.views_count || 0;
+        const vb = analytics?.bySlug?.[b.slug]?.views_count || 0;
+        if (vb !== va) return vb - va;
+      }
+      return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+    });
+
+  const filteredMdxPosts = mdxPosts
+    .filter((m) => {
+      if (statusFilter !== 'all' && statusFilter !== 'mdx') return false;
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        m.slug.toLowerCase().includes(q) ||
+        m.category.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'most_viewed') {
+        const va = analytics?.bySlug?.[a.slug]?.views_count || 0;
+        const vb = analytics?.bySlug?.[b.slug]?.views_count || 0;
+        if (vb !== va) return vb - va;
+      }
+      return 0;
+    });
 
   const statusBanners = (
     <>
@@ -952,6 +979,130 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
             </div>
           )}
 
+          {/* Blog Analytics Summary & Configurable Public View Threshold */}
+          <div className="rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <BarChart3 className="w-4 h-4 text-emerald-500" />
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    Blog Traffic &amp; Reader Engagement Analytics
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Bot-filtered opens, daily unique readers, 70%+ scroll read completions &amp; helpful votes
+                  </p>
+                </div>
+              </div>
+
+              {/* Public Threshold Control */}
+              <div className="flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setShowPublicViewCount((v) => !v)}
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100 cursor-pointer"
+                >
+                  {showPublicViewCount ? (
+                    <ToggleRight className="w-5 h-5 text-emerald-500" />
+                  ) : (
+                    <ToggleLeft className="w-5 h-5 text-slate-400" />
+                  )}
+                  <span>Public Views: {showPublicViewCount ? 'ON' : 'OFF'}</span>
+                </button>
+                <span className="text-slate-300 dark:text-white/10">|</span>
+                <label className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span>Show badge when views &ge;</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={1000000}
+                    step={5}
+                    value={publicViewThreshold}
+                    onChange={(e) => setPublicViewThreshold(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                    className="w-20 px-2 py-1 rounded-lg text-xs font-mono font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={savingAnalyticsConfig}
+                  onClick={() => handleSaveAnalyticsConfig()}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+                >
+                  {savingAnalyticsConfig ? 'Saving...' : 'Save Rule'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                  <span>Total Opens</span>
+                  <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                </div>
+                <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
+                  {(analytics?.totals?.totalViews ?? 0).toLocaleString()}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                  <span>Unique Readers</span>
+                  <Users className="w-3.5 h-3.5 text-cyan-500" />
+                </div>
+                <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
+                  {(analytics?.totals?.totalUniqueVisitors ?? 0).toLocaleString()}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                  <span>Reads Completed</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                </div>
+                <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+                  {(analytics?.totals?.totalReadsCompleted ?? 0).toLocaleString()}
+                  <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                    ({analytics?.totals?.completionRatePct ?? 0}%)
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                  <span>Helpful Rating</span>
+                  <ThumbsUp className="w-3.5 h-3.5 text-amber-500" />
+                </div>
+                <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
+                  {analytics?.totals?.helpfulRatePct ?? 0}%
+                  <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                    ({analytics?.totals?.totalHelpfulYes ?? 0}/{analytics?.totals?.totalHelpfulNo ?? 0})
+                  </span>
+                </div>
+              </div>
+
+              {/* 14-Day Mini Trend Sparkline */}
+              <div className="col-span-2 lg:col-span-1 p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] flex flex-col justify-between">
+                <div className="text-[10px] font-mono uppercase text-slate-500 flex items-center justify-between">
+                  <span>14-Day Views</span>
+                  <span>Today: {analytics?.dailyTrend?.slice(-1)[0]?.views ?? 0}</span>
+                </div>
+                <div className="h-7 flex items-end gap-1 pt-1">
+                  {(() => {
+                    const trend = analytics?.dailyTrend || [];
+                    const maxV = Math.max(1, ...trend.map((d) => d.views));
+                    return trend.map((pt) => (
+                      <div
+                        key={pt.date}
+                        title={`${pt.date}: ${pt.views} views (${pt.uniqueVisitors} unique, ${pt.readsCompleted} completed)`}
+                        className="flex-1 rounded-t bg-emerald-500/70 hover:bg-emerald-500 transition-colors min-h-[2px]"
+                        style={{ height: `${Math.max(8, Math.round((pt.views / maxV) * 100))}%` }}
+                      />
+                    ));
+                  })()}
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Top Action Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10">
             <div className="flex flex-wrap items-center gap-2">
@@ -972,6 +1123,28 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg bg-slate-100 dark:bg-white/5 p-0.5 border border-slate-200 dark:border-white/10">
+                {(
+                  [
+                    { id: 'newest', label: 'Newest' },
+                    { id: 'most_viewed', label: 'Most Viewed' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSortBy(opt.id)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                      sortBy === opt.id
+                        ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -1030,35 +1203,109 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     <tr>
                       <th className="px-4 py-3 font-bold">Title &amp; Slug</th>
                       <th className="px-4 py-3 font-bold">Category</th>
+                      <th className="px-4 py-3 font-bold">Views &amp; Engagement</th>
+                      <th className="px-4 py-3 font-bold">SEO &amp; Depth</th>
                       <th className="px-4 py-3 font-bold">Status</th>
                       <th className="px-4 py-3 font-bold">Updated</th>
                       <th className="px-4 py-3 font-bold text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                    {filteredPosts.map((post) => (
+                    {filteredPosts.map((post) => {
+                      const postMetrics = evaluateBlogSeoChecklist({
+                        title: post.title,
+                        seoTitle: post.seo_title || undefined,
+                        description: post.description,
+                        slug: post.slug,
+                        contentMdx: post.content_mdx,
+                        image: post.image,
+                        imageAlt: post.image_alt,
+                        focusKeyword: post.focus_keyword || undefined,
+                      });
+                      const postStat = analytics?.bySlug?.[post.slug];
+                      const viewsCount = postStat?.views_count ?? 0;
+                      const uniqueVisitors = postStat?.unique_visitors ?? 0;
+                      const readPct =
+                        viewsCount > 0
+                          ? Math.min(100, Math.round(((postStat?.reads_completed ?? 0) / viewsCount) * 100))
+                          : 0;
+                      const publicBadgeLive = showPublicViewCount && viewsCount >= publicViewThreshold;
+                      const isScheduledLiveNow =
+                        post.status === 'scheduled' &&
+                        post.scheduled_at &&
+                        new Date(post.scheduled_at).getTime() <= Date.now();
+
+                      return (
                       <tr key={post.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                             <span>{post.title}</span>
                             {post.featured && <Star className="w-3 h-3 text-amber-500 fill-amber-500" />}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400">/blog/{post.slug}</div>
+                          <div className="text-[11px] font-mono text-slate-400">
+                            /blog/{post.slug}
+                            {post.focus_keyword && (
+                              <span className="ml-2 text-emerald-600 dark:text-emerald-400">
+                                KW: {post.focus_keyword}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{post.category}</td>
+                        <td className="px-4 py-3 font-mono text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                              {viewsCount.toLocaleString()} views
+                            </span>
+                            {publicBadgeLive && (
+                              <span
+                                className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase"
+                                title="View count badge is currently visible to public readers"
+                              >
+                                Public
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {uniqueVisitors} uniq &bull; {readPct}% read
+                            {postStat && (postStat.helpful_yes > 0 || postStat.helpful_no > 0)
+                              ? ` • +${postStat.helpful_yes}/-${postStat.helpful_no}`
+                              : ''}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-bold ${
+                                postMetrics.seoScore >= 80
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                  : postMetrics.seoScore >= 55
+                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              }`}
+                            >
+                              {postMetrics.seoScore}%
+                            </span>
+                            <span className="text-slate-500 dark:text-slate-400">
+                              {postMetrics.wordCount}w
+                            </span>
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                              post.status === 'published'
+                              post.status === 'published' || isScheduledLiveNow
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                 : post.status === 'scheduled'
                                   ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
                                   : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                             }`}
                           >
-                            {post.status === 'scheduled' && post.scheduled_at
-                              ? `Scheduled (${new Date(post.scheduled_at).toLocaleDateString()})`
-                              : post.status}
+                            {isScheduledLiveNow
+                              ? 'Live (Scheduled)'
+                              : post.status === 'scheduled' && post.scheduled_at
+                                ? `Scheduled (${new Date(post.scheduled_at).toLocaleDateString()})`
+                                : post.status}
                           </span>
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -1075,35 +1322,61 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                             </button>
                             <button
                               type="button"
+                              onClick={() => clonePostAsDraft(post)}
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer"
+                              title="Duplicate as Draft"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => startEditPost(post)}
                               className="p-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 cursor-pointer"
                               title="Edit"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
-                            {post.status === 'published' && (
-                              <a
-                                href={`/blog/${post.slug}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                                title="View Live"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePost(post)}
-                              className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 cursor-pointer"
-                              title="Delete"
+                            <a
+                              href={post.status === 'published' || isScheduledLiveNow ? `/blog/${post.slug}` : `/blog/${post.slug}?preview=1`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                              title={post.status === 'published' || isScheduledLiveNow ? 'View Live' : 'Preview Draft'}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                            {confirmDeletePostId === post.id ? (
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeletePost(post)}
+                                  className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeletePostId(null)}
+                                  className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[11px] cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeletePostId(post.id)}
+                                className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 cursor-pointer"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1124,13 +1397,38 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                    {filteredMdxPosts.map((mdx) => (
+                    {filteredMdxPosts.map((mdx) => {
+                      const mdxStat = analytics?.bySlug?.[mdx.slug];
+                      const mdxViews = mdxStat?.views_count ?? 0;
+                      const mdxUniq = mdxStat?.unique_visitors ?? 0;
+                      const mdxReadPct =
+                        mdxViews > 0
+                          ? Math.min(100, Math.round(((mdxStat?.reads_completed ?? 0) / mdxViews) * 100))
+                          : 0;
+                      const mdxPublicBadgeLive = showPublicViewCount && mdxViews >= publicViewThreshold;
+
+                      return (
                       <tr key={mdx.slug} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-800 dark:text-slate-100">{mdx.title}</div>
                           <div className="text-[11px] font-mono text-slate-400">/blog/{mdx.slug}</div>
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{mdx.category}</td>
+                        <td className="px-4 py-3 font-mono text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                              {mdxViews.toLocaleString()} views
+                            </span>
+                            {mdxPublicBadgeLive && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">
+                                Public
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {mdxUniq} uniq &bull; {mdxReadPct}% read
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
                             MDX File
@@ -1157,7 +1455,8 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1176,11 +1475,11 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
           {statusBanners}
           {/* Top Studio Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-800 dark:text-slate-100 flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>All Posts</span>
@@ -1189,11 +1488,25 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                   status === 'published'
                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : status === 'scheduled'
+                      ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                 }`}
               >
                 {status}
               </span>
+              {editingId && slug && (
+                <a
+                  href={status === 'published' ? `/blog/${slug}` : `/blog/${slug}?preview=1`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 inline-flex items-center gap-1.5"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{status === 'published' ? 'View Live' : 'Preview Draft'}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1255,6 +1568,32 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
               </button>
             </div>
           </div>
+
+          {/* Inline Leave Confirmation Bar (replaces browser confirm popup) */}
+          {confirmLeaveEditor && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-medium">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>You have unsaved edits (saved locally in browser backup). Return to posts list?</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setConfirmLeaveEditor(false)}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-white/10 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-white/10 cursor-pointer"
+                >
+                  Stay in Editor
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBackToList}
+                  className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                >
+                  Leave Anyway
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* 2-Column Studio */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -1330,18 +1669,142 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     <span>+ Callout</span>
                   </button>
 
+                  {/* Internal Link Assistant (Existing Blogs + Tool Pages) */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowToolCtaMenu(false);
+                        setShowInternalLinkMenu((v) => !v);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <LinkIcon className="w-3.5 h-3.5" />
+                      <span>+ Internal Link</span>
+                      <ChevronDown className="w-3 h-3" />
+                    </button>
+
+                    {showInternalLinkMenu && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setShowInternalLinkMenu(false)}
+                        />
+                        <div className="absolute left-0 mt-1.5 w-80 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl p-2 z-50 space-y-2">
+                          <input
+                            type="text"
+                            autoFocus
+                            value={internalLinkSearch}
+                            onChange={(e) => setInternalLinkSearch(e.target.value)}
+                            placeholder="Search AnalyzeSERP blogs & tools..."
+                            className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                          />
+                          <div className="max-h-64 overflow-y-auto space-y-0.5">
+                            {internalLinkCandidates.length === 0 ? (
+                              <div className="py-4 text-center text-[11px] text-slate-400">
+                                No matching blogs or tools.
+                              </div>
+                            ) : (
+                              internalLinkCandidates.map((cand) => (
+                                <button
+                                  key={`${cand.group}-${cand.href}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setShowInternalLinkMenu(false);
+                                    insertFormatting('[', `](${cand.href})`, cand.label);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-500/10 flex items-center justify-between gap-2 cursor-pointer"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">
+                                      {cand.label}
+                                    </div>
+                                    <div className="text-[10px] font-mono text-slate-400 truncate">
+                                      {cand.href}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 ${
+                                      cand.group === 'Tool'
+                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                    }`}
+                                  >
+                                    {cand.group}
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* AI FAQ Generator Shortcut */}
                   <button
                     type="button"
-                    onClick={() =>
-                      insertFormatting(
-                        '\n<ToolCTAWidget toolName="SERP Snippet Preview" toolHref="/serp-snippet-preview" description="Test your title tag pixel width live." />\n'
-                      )
-                    }
-                    className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center gap-1 cursor-pointer"
+                    disabled={aiDraftingTarget !== null}
+                    onClick={handleAiGenerateFaqs}
+                    title="Generate FAQ section with auto FAQPage JSON-LD schema"
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
-                    <Wrench className="w-3.5 h-3.5" />
-                    <span>+ Tool CTA</span>
+                    {aiDraftingTarget === 'faqs' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <HelpCircle className="w-3.5 h-3.5" />
+                    )}
+                    <span>+ AI FAQs</span>
                   </button>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowInternalLinkMenu(false);
+                        setShowToolCtaMenu((v) => !v);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Wrench className="w-3.5 h-3.5" />
+                      <span>+ Tool CTA</span>
+                      <ChevronDown className="w-3 h-3" />
+                    </button>
+
+                    {showToolCtaMenu && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setShowToolCtaMenu(false)}
+                        />
+                        <div className="absolute left-0 mt-1.5 w-72 max-h-72 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl p-1.5 z-50 space-y-0.5">
+                          <div className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase text-slate-400 border-b border-slate-100 dark:border-white/5">
+                            Insert AnalyzeSERP Tool CTA
+                          </div>
+                          {STUDIO_TOOL_CTAS.map((tool) => (
+                            <button
+                              key={tool.toolHref}
+                              type="button"
+                              onClick={() => {
+                                setShowToolCtaMenu(false);
+                                insertFormatting(
+                                  `\n<ToolCTAWidget toolType="${tool.toolType}" toolName="${tool.toolName}" toolHref="${tool.toolHref}" description="${tool.description}" />\n`
+                                );
+                              }}
+                              className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                            >
+                              <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                {tool.toolName}
+                              </div>
+                              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                                {tool.toolHref}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Write / Split / Preview Panes */}
@@ -1374,15 +1837,18 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
                   {editorMode !== 'write' && (
                     <div
-                      className={`p-4 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 overflow-y-auto ${
+                      className={`p-4 sm:p-5 rounded-xl bg-white/80 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 overflow-y-auto ${
                         isFullscreen ? 'max-h-[68vh] min-h-[68vh]' : 'max-h-[560px]'
                       }`}
                     >
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        <span>Live Formatted Preview</span>
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-white/10">
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          <span>Live Public-Parity Preview</span>
+                        </span>
+                        <span className="text-emerald-600 dark:text-emerald-400">BlogMdxRenderer</span>
                       </div>
-                      {renderSimpleMarkdownPreview(contentMdx)}
+                      <BlogMdxRenderer content={contentMdx} />
                     </div>
                   )}
                 </div>
@@ -1429,24 +1895,62 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 {aiH2Suggestions.length > 0 && (
-                  <div className="p-2.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-1.5">
+                  <div className="p-2.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-2">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                      AI Suggested H2 Sections (Click to Insert)
+                      AI Suggested H2 Sections (Insert Heading or Draft Full Section)
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="space-y-1.5">
                       {aiH2Suggestions.map((h2, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => insertFormatting(`\n## ${h2}\n\n`)}
-                          className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white dark:bg-slate-900 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer text-left"
-                        >
-                          + {h2}
-                        </button>
+                        <div key={idx} className="flex items-center justify-between gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => insertFormatting(`\n## ${h2}\n\n`)}
+                            className="flex-1 px-2 py-1 rounded-md text-[10px] font-semibold bg-white dark:bg-slate-900 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer text-left truncate"
+                            title="Insert H2 heading only"
+                          >
+                            + {h2}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={aiDraftingTarget !== null}
+                            onClick={() => handleAiWriteSection(h2)}
+                            className="px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1"
+                            title="Write full 200-word SEO section for this H2"
+                          >
+                            {aiDraftingTarget === h2 ? (
+                              <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                            ) : (
+                              <Wand2 className="w-2.5 h-2.5" />
+                            )}
+                            <span>Draft</span>
+                          </button>
+                        </div>
                       ))}
                     </div>
                   </div>
                 )}
+
+                {/* Focus Keyword */}
+                <div>
+                  <div className="flex items-center justify-between text-[11px] mb-1">
+                    <label className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                      <Target className="w-3 h-3 text-emerald-500" />
+                      <span>Primary Focus Keyword</span>
+                    </label>
+                    {focusKeyword.trim() && (
+                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                        {seoReport.keywordDensityPct}% density
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={focusKeyword}
+                    onChange={(e) => setFocusKeyword(e.target.value)}
+                    placeholder="e.g. technical seo audit checklist"
+                    className="w-full px-3 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
 
                 {/* Scheduled Publishing */}
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-2">
@@ -1500,6 +2004,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     placeholder="url-slug-here"
                     className="w-full px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
+                  {originalPublishedSlug && slug && slug !== originalPublishedSlug && (
+                    <p className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>
+                        Slug changed from <code className="font-mono">/blog/{originalPublishedSlug}</code> — old URL will return 404 unless redirected.
+                      </span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -1532,7 +2044,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Category
@@ -1563,6 +2075,19 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                       className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Author Role / Credentials (E-E-A-T)
+                  </label>
+                  <input
+                    type="text"
+                    value={authorRole}
+                    onChange={(e) => setAuthorRole(e.target.value)}
+                    placeholder="Founder & Senior SEO Strategist"
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                  />
                 </div>
 
                 <div>
@@ -1637,13 +2162,26 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </label>
               </div>
 
-              {/* Live SEO Checklist */}
+              {/* Live SEO & Readability Checklist */}
               <div className="p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-800 dark:text-slate-100">On-Page SEO Checklist</span>
-                  <span className="font-mono text-[11px] text-slate-500">
-                    {seoReport.wordCount} words • {seoReport.readingTimeMinutes} min
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-800 dark:text-slate-100">SEO &amp; Readability Score</span>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold ${
+                        seoReport.seoScore >= 80
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : seoReport.seoScore >= 55
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {seoReport.seoScore}%
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {seoReport.wordCount}w • {seoReport.readingTimeMinutes}m
+                    </span>
+                  </div>
                 </div>
                 <div className="space-y-1.5">
                   {seoReport.items.map((item) => (
