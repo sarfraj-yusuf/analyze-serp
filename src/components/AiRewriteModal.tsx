@@ -172,7 +172,7 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
-                <span>Gemini 3.6 Flash Optimization</span>
+                <span>Gemini Flash Optimization</span>
               </div>
               <h3 id="ai-rewrite-title" className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
                 AI Meta Tags &amp; CTR Rewriter

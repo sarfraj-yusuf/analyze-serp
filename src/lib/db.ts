@@ -2665,6 +2665,7 @@ export interface SystemHealthData {
     geminiConfigured: boolean;
     geminiLive?: boolean;
     geminiPingMs?: number;
+    geminiModel?: string;
     pagespeedConfigured: boolean;
     pagespeedLive?: boolean;
     pagespeedPingMs?: number;
@@ -2919,13 +2920,13 @@ export async function getSecurityIncidents(limit: number = 50): Promise<DbSecuri
 const globalForHealth = globalThis as unknown as {
   analyzeSerpCachedHealth?: {
     timestamp: number;
-    gemini: { live: boolean; pingMs: number };
+    gemini: { live: boolean; pingMs: number; modelId?: string };
     pagespeed: { live: boolean; pingMs: number };
   };
 };
 const HEALTH_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
-async function checkLiveGeminiHealth(apiKey: string): Promise<{ live: boolean; pingMs: number }> {
+async function checkLiveGeminiHealth(apiKey: string): Promise<{ live: boolean; pingMs: number; modelId: string }> {
   try {
     const start = Date.now();
     const modelId = await getLatestAvailableGeminiModel(apiKey);
@@ -2938,9 +2939,10 @@ async function checkLiveGeminiHealth(apiKey: string): Promise<{ live: boolean; p
     return {
       live: res.ok,
       pingMs: res.ok ? pingMs : -1,
+      modelId,
     };
   } catch {
-    return { live: false, pingMs: -1 };
+    return { live: false, pingMs: -1, modelId: '' };
   }
 }
 
@@ -3006,7 +3008,7 @@ export async function getSystemHealthTelemetry(options?: {
   const pagespeedKey = process.env.PAGESPEED_API_KEY;
 
   const now = Date.now();
-  let geminiHealth = { live: false, pingMs: -1 };
+  let geminiHealth: { live: boolean; pingMs: number; modelId?: string } = { live: false, pingMs: -1 };
   let pagespeedHealth = { live: false, pingMs: -1 };
   let probeTimestamp = now;
   let healthCacheHit = false;
@@ -3018,7 +3020,7 @@ export async function getSystemHealthTelemetry(options?: {
     probeTimestamp = cachedHealth.timestamp;
     healthCacheHit = true;
   } else {
-    const checks: [Promise<{ live: boolean; pingMs: number }>, Promise<{ live: boolean; pingMs: number }>] = [
+    const checks: [Promise<{ live: boolean; pingMs: number; modelId?: string }>, Promise<{ live: boolean; pingMs: number }>] = [
       geminiKey ? checkLiveGeminiHealth(geminiKey) : Promise.resolve({ live: false, pingMs: -1 }),
       pagespeedKey ? checkLivePageSpeedHealth(pagespeedKey) : Promise.resolve({ live: false, pingMs: -1 }),
     ];
@@ -3039,6 +3041,7 @@ export async function getSystemHealthTelemetry(options?: {
     geminiConfigured: Boolean(geminiKey),
     geminiLive: geminiHealth.live,
     geminiPingMs: geminiHealth.pingMs,
+    geminiModel: geminiHealth.modelId || undefined,
     pagespeedConfigured: Boolean(pagespeedKey),
     pagespeedLive: pagespeedHealth.live,
     pagespeedPingMs: pagespeedHealth.pingMs,

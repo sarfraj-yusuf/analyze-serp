@@ -207,6 +207,7 @@ export interface SystemHealthData {
     geminiConfigured: boolean;
     geminiLive?: boolean;
     geminiPingMs?: number;
+    geminiModel?: string;
     pagespeedConfigured: boolean;
     pagespeedLive?: boolean;
     pagespeedPingMs?: number;
@@ -217,6 +218,14 @@ export interface SystemHealthData {
   incidents24hCount: number;
   healthCheckedAt?: string;
   healthCacheHit?: boolean;
+}
+
+function formatGeminiModelLabel(modelId?: string): string {
+  if (!modelId) return 'Gemini Flash AI';
+  return modelId
+    .replace(/^gemini-/i, 'Gemini ')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function getLatencyStatus(ms: number | undefined | null) {
@@ -1780,7 +1789,7 @@ export default function AdminPage() {
                         </Tooltip>
 
                         {/* Gemini Live Chip */}
-                        <Tooltip content={adminData.systemHealth?.services.geminiLive ? `Gemini 2.5 Flash Live (${adminData.systemHealth?.services.geminiPingMs}ms)` : 'Gemini AI API Key Unset or Unreachable'}>
+                        <Tooltip content={adminData.systemHealth?.services.geminiLive ? `${formatGeminiModelLabel(adminData.systemHealth?.services.geminiModel)} Live (${adminData.systemHealth?.services.geminiPingMs}ms)` : 'Gemini AI API Key Unset or Unreachable'}>
                           <div className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border ${
                             adminData.systemHealth?.services.geminiLive
                               ? getLatencyStatus(adminData.systemHealth?.services.geminiPingMs).bgSoft
@@ -3212,10 +3221,12 @@ export default function AdminPage() {
                         </div>
                       </div>
 
-                      {/* Service 2: Gemini 2.5 Flash */}
+                      {/* Service 2: Active Gemini Model */}
                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Gemini 2.5 Flash</span>
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                            {formatGeminiModelLabel(adminData.systemHealth?.services.geminiModel)}
+                          </span>
                           <span
                             className={`size-2 rounded-full ${
                               adminData.systemHealth?.services.geminiLive

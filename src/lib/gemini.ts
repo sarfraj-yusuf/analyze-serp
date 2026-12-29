@@ -135,9 +135,12 @@ export interface SnippetBaitResult {
 }
 
 const STATIC_FALLBACK_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.7-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
   'gemini-flash-latest',
 ];
 
@@ -165,13 +168,20 @@ const DISALLOWED_MODEL_KEYWORDS = [
   'embedding',
   'aqa',
   'imagen',
+  'image',
   'veo',
+  'lyria',
   'tts',
   'audio',
+  'transcribe',
+  'translate',
   'live',
+  'omni',
   'robotics',
   'computer-use',
   'deep-research',
+  'customtools',
+  'extended-thinking',
   'bisheng',
   'learnlm',
   'gemma',
@@ -179,15 +189,17 @@ const DISALLOWED_MODEL_KEYWORDS = [
 ];
 
 /**
- * Scores a Gemini model ID to prefer the latest stable Flash / Flash-Lite models
+ * Scores a Gemini model ID to prefer the latest Flash / Flash-Lite models
  * suitable for fast JSON structured SEO generation.
  */
 export function scoreGeminiModel(modelId: string): number {
   const id = modelId.toLowerCase().trim();
   if (!id.startsWith('gemini-')) return -1;
   if (DISALLOWED_MODEL_KEYWORDS.some((kw) => id.includes(kw))) return -1;
+  // Exclude experimental/internal codename aliases (e.g. gemini-4-argon) unless they are Flash/Pro releases
+  if (!id.includes('flash') && !id.includes('pro')) return -1;
 
-  // Parse major.minor version (e.g. gemini-2.5-flash -> 250, gemini-3.0-flash -> 300, gemini-3-flash -> 300)
+  // Parse major.minor version (e.g. gemini-2.5-flash -> 250, gemini-3.0-flash -> 300, gemini-3.8-flash -> 380)
   let versionScore = 0;
   const verMatch = id.match(/^gemini-(\d+)(?:\.(\d+))?(?:-|$)/);
   if (verMatch) {
@@ -200,14 +212,14 @@ export function scoreGeminiModel(modelId: string): number {
     versionScore = 100;
   }
 
-  // Prefer stable GA models, then -latest aliases, then preview, then experimental
+  // Prefer stable GA models, then -latest aliases, then preview (still outranks older major generations), then experimental
   let stabilityScore = 3000;
   if (id.includes('-exp') || id.includes('experimental')) {
     stabilityScore = 1000;
   } else if (id.includes('-alpha') || id.includes('-beta')) {
     stabilityScore = 1500;
   } else if (id.includes('-preview')) {
-    stabilityScore = 2400;
+    stabilityScore = 2600;
   } else if (id.includes('-latest')) {
     stabilityScore = 2800;
   }

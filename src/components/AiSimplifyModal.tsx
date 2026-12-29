@@ -150,7 +150,7 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   <Sparkles className="w-3 h-3 text-emerald-500" />
-                  <span>Google Gemini 3.6 Flash</span>
+                  <span>Google Gemini Flash</span>
                 </span>
 
                 {session && (

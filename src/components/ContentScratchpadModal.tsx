@@ -1037,7 +1037,7 @@ export function ContentScratchpadModal({
                     AI Writing & Gap Filler
                   </span>
                   <p className="text-slate-600 dark:text-slate-300">
-                    Use Gemini 3.6 Flash to weave missing competitor keywords naturally into human-sounding copy, craft high-impact hooks, or simplify readability.
+                    Use Gemini Flash AI to weave missing competitor keywords naturally into human-sounding copy, craft high-impact hooks, or simplify readability.
                   </p>
                 </div>
 
