@@ -7,12 +7,7 @@ import { useSession, signOut } from 'next-auth/react';
 import {
   Search,
   Eye,
-  FileText,
   FileCheck,
-  ShieldCheck,
-  Gauge,
-  Route,
-  Palette,
   ChevronDown,
   LayoutDashboard,
   Sparkles,
@@ -27,8 +22,8 @@ import {
   Layers,
   Award,
   FileEdit,
-  Network,
-  Link2,
+  ArrowRight,
+  Wrench,
 } from 'lucide-react';
 import { AuthModal } from './AuthModal';
 import { Logo } from './Logo';
@@ -52,15 +47,34 @@ interface ToolCategory {
 
 const TOOL_CATEGORIES: ToolCategory[] = [
   {
-    title: 'SERP & Content Intelligence',
-    description: 'On-page audits, SERP appearance & content flow',
+    title: 'Core Platform',
+    description: 'Flagship competitor gap & ranking optimization suite',
     tools: [
       {
         title: 'Competitor SEO Audit',
         href: '/',
-        description: 'Comprehensive on-page, heading & competitor SERP audit',
+        description: 'Compare your page vs up to 4 rivals for content & keyword gaps',
         icon: Search,
+        badge: 'Core',
       },
+      {
+        title: 'Audit Workspace',
+        href: '/audit',
+        description: 'Interactive SERP alignment score, action roadmap & brief',
+        icon: Layers,
+      },
+      {
+        title: 'White-Label PDF Reports',
+        href: '/pdf-reports',
+        description: 'Export clean, unbranded client-ready SEO audit reports',
+        icon: FileCheck,
+      },
+    ],
+  },
+  {
+    title: 'Built-in Content Workflows',
+    description: 'Draft, preview & structure pages to match SERP leaders',
+    tools: [
       {
         title: 'SERP Snippet Simulator',
         href: '/serp-snippet-preview',
@@ -68,64 +82,16 @@ const TOOL_CATEGORIES: ToolCategory[] = [
         icon: Eye,
       },
       {
-        title: 'Readability & Tone Analyzer',
-        href: '/readability',
-        description: 'Content grading, reading ease score & sentence flow',
-        icon: FileText,
-      },
-      {
         title: 'Snippet Optimizer',
         href: '/featured-snippet-optimizer',
-        description: 'Position 0 snippet bait studio, intent classifier & SERP simulator',
+        description: 'Structure Position 0 definition, list & table snippet bait',
         icon: Award,
       },
       {
         title: 'Content Scratchpad',
         href: '/content-scratchpad',
-        description: 'Real-time content scoring & competitor keyword checklist editor',
+        description: 'Real-time drafting canvas with live keyword density checks',
         icon: FileEdit,
-      },
-      {
-        title: 'Affiliate Link Validator',
-        href: '/affiliate-link-checker',
-        description: 'Audit rel="sponsored" and rel="nofollow" attributes for search safety',
-        icon: Link2,
-      },
-    ],
-  },
-  {
-    title: 'Technical Health & Performance',
-    description: 'Server latency, Core Web Vitals & code hygiene',
-    tools: [
-      {
-        title: 'Technical Health Audit',
-        href: '/technical-health',
-        description: 'Inspect TTFB, security headers, DOM depth & robots',
-        icon: ShieldCheck,
-      },
-      {
-        title: 'Site Speed & TTFB',
-        href: '/site-speed-checker',
-        description: 'LCP, CLS, INP field metrics & performance diagnostics',
-        icon: Gauge,
-      },
-      {
-        title: 'Redirect Chain Tracer',
-        href: '/redirect-checker',
-        description: 'Trace 301/302 multi-hop redirect loops & canonicals',
-        icon: Route,
-      },
-      {
-        title: 'Color Contrast Studio',
-        href: '/contrast-checker',
-        description: 'Analyze contrast ratios against WCAG 2.2 accessibility',
-        icon: Palette,
-      },
-      {
-        title: 'Internal Link Checker',
-        href: '/internal-link-mapper',
-        description: 'Internal link graph, destination hubs & anchor text distribution',
-        icon: Network,
       },
     ],
   },
@@ -289,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
 
           {/* Desktop Navigation Links */}
           <nav aria-label="Main Desktop Navigation" className="hidden md:flex items-center gap-1.5 text-xs font-semibold">
-            {/* Tools ▾ 2-Column Mega Flyout Dropdown */}
+            {/* Product ▾ Focused SaaS Flyout Dropdown */}
             <div
               ref={toolsMenuRef}
               className="relative"
@@ -307,18 +273,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                   }`}
               >
                 <Layers className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Tools</span>
+                <span>Product</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${isToolsOpen ? 'rotate-180 text-emerald-500' : 'text-slate-400'
                     }`}
                 />
               </button>
 
-              {/* Mega Flyout Menu */}
+              {/* Product Flyout Menu */}
               {isToolsOpen && (
                 <div
-                  className="absolute top-full left-0 mt-1.5 w-[680px] -ml-20 lg:ml-0 rounded-2xl glass-panel p-5 border border-slate-200/90 dark:border-white/10 shadow-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150"
-                  aria-label="SEO Tools Directory"
+                  className="absolute top-full left-0 mt-1.5 w-[560px] -ml-12 lg:ml-0 rounded-2xl glass-panel p-5 border border-slate-200/90 dark:border-white/10 shadow-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150"
+                  aria-label="AnalyzeSERP Product Navigation"
                 >
                   {/* Invisible Hover Bridge to prevent gap hover flicker */}
                   <div className="absolute -top-2 left-0 right-0 h-2" />
@@ -374,37 +340,46 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                     ))}
                   </div>
 
-                  {/* Bottom Callout in Mega Menu */}
-                  {showPricing && (
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2 text-slate-500 dark:text-gray-400 text-[11px]">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span>All 10 standalone utilities & competitor audits are <strong>100% Free</strong> during Public Beta.</span>
-                      </div>
-                      <Link
-                        href="/pricing"
-                        className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 shrink-0"
-                      >
-                        <span>View Beta Access</span>
-                        <span>→</span>
-                      </Link>
+                  {/* Secondary Utilities Hub Bridge */}
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs gap-3">
+                    <div className="flex items-center gap-2 text-slate-500 dark:text-gray-400 text-[11px]">
+                      <Wrench className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Need single checks (Redirects, Speed, Contrast)?</span>
                     </div>
-                  )}
+                    <Link
+                      href="/tools"
+                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+                    >
+                      <span>Free Tools (10)</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* White-Label PDF Reports Link (Configuration 1) */}
+            {/* Direct Workspace Link */}
             <Link
-              href="/pdf-reports"
-              aria-current={pathname === '/pdf-reports' ? 'page' : undefined}
-              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all text-xs font-semibold ${pathname === '/pdf-reports'
+              href="/audit"
+              aria-current={pathname === '/audit' ? 'page' : undefined}
+              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all text-xs font-semibold ${pathname === '/audit'
                 ? 'bg-slate-100 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
                 : 'text-slate-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100/80 dark:hover:bg-white/5'
                 }`}
             >
-              <FileCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>PDF Reports</span>
+              <span>Workspace</span>
+            </Link>
+
+            {/* Free Standalone Tools Hub Link */}
+            <Link
+              href="/tools"
+              aria-current={pathname === '/tools' ? 'page' : undefined}
+              className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all text-xs font-semibold ${pathname === '/tools'
+                ? 'bg-slate-100 dark:bg-white/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
+                : 'text-slate-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-slate-100/80 dark:hover:bg-white/5'
+                }`}
+            >
+              <span>Free Tools</span>
             </Link>
 
             {/* Resources ▾ Flyout Dropdown */}
@@ -744,17 +719,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
               {/* Direct Navigation Links on Mobile */}
               <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 space-y-1">
                 <Link
-                  href="/pdf-reports"
+                  href="/tools"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all ${pathname === '/pdf-reports'
+                  className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all ${pathname === '/tools'
                     ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold'
                     : 'text-slate-800 dark:text-gray-200 hover:bg-slate-100 dark:hover:bg-white/5'
                     }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <FileCheck className="w-4 h-4 text-emerald-500" />
-                    <span>White-Label PDF Reports</span>
+                    <Wrench className="w-4 h-4 text-emerald-500" />
+                    <span>All Free Utilities (10)</span>
                   </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
 
                 {showPricing && (

@@ -51,6 +51,27 @@ async function applyAdminUserAction(
       break;
     }
 
+    case 'ADJUST_SERP_CREDITS': {
+      const newSerpLimit = Math.floor(Number(value));
+      if (!Number.isFinite(newSerpLimit) || newSerpLimit < 0 || newSerpLimit > 100000) {
+        return { ok: false, status: 400, error: 'Valid daily keyword search limit (0-100,000) is required.' };
+      }
+      success = await adminUpdateUser(email, { daily_serp_credits_limit: newSerpLimit });
+      message = `Daily keyword search limit for ${email} adjusted to ${newSerpLimit}.`;
+      break;
+    }
+
+    case 'ADD_BONUS_SERP_CREDITS': {
+      const bonus = Math.floor(Number(value) || 5);
+      if (!Number.isFinite(bonus) || bonus < 1 || bonus > 10000) {
+        return { ok: false, status: 400, error: 'Valid positive bonus keyword search count required.' };
+      }
+      const newLimit = (user.daily_serp_credits_limit ?? 5) + bonus;
+      success = await adminUpdateUser(email, { daily_serp_credits_limit: newLimit });
+      message = `Added +${bonus} daily keyword searches to ${email}. New limit: ${newLimit}/day.`;
+      break;
+    }
+
     case 'ADD_BONUS_CREDITS': {
       const bonus = Math.floor(Number(value) || 10);
       if (!Number.isFinite(bonus) || bonus < 1 || bonus > 10000) {
@@ -66,8 +87,9 @@ async function applyAdminUserAction(
       success = await adminUpdateUser(email, {
         daily_ai_credits_used: 0,
         daily_audit_credits_used: 0,
+        daily_serp_credits_used: 0,
       });
-      message = `Reset today's AI and audit usage for ${email} to 0.`;
+      message = `Reset today's AI, audit, and keyword search usage for ${email} to 0.`;
       break;
     }
 
@@ -81,6 +103,8 @@ async function applyAdminUserAction(
         : 'user';
       const defaultFreeAi = siteConfig?.credits?.freeUserDailyCredits || 5;
       const defaultProAi = Math.max(50, siteConfig?.credits?.proUserDailyCredits || 50);
+      const defaultFreeSerp = siteConfig?.credits?.freeUserDailySerpCredits ?? 5;
+      const defaultProSerp = Math.max(20, siteConfig?.credits?.proUserDailySerpCredits ?? 50);
       const newAiLimit =
         newRole === 'admin'
           ? Math.max(100, user.daily_ai_credits_limit || 100)
@@ -93,12 +117,19 @@ async function applyAdminUserAction(
           : newRole === 'pro'
           ? Math.max(200, user.daily_audit_credits_limit || 200)
           : 20;
+      const newSerpLimit =
+        newRole === 'admin'
+          ? Math.max(100, user.daily_serp_credits_limit ?? 100)
+          : newRole === 'pro'
+          ? Math.max(defaultProSerp, user.daily_serp_credits_limit ?? defaultProSerp)
+          : defaultFreeSerp;
       success = await adminUpdateUser(email, {
         role: newRole,
         daily_ai_credits_limit: newAiLimit,
         daily_audit_credits_limit: newAuditLimit,
+        daily_serp_credits_limit: newSerpLimit,
       });
-      message = `User ${email} role updated to ${newRole.toUpperCase()} (AI: ${newAiLimit}/day, Audits: ${newAuditLimit}/day).`;
+      message = `User ${email} role updated to ${newRole.toUpperCase()} (AI: ${newAiLimit}/day, Audits: ${newAuditLimit}/day, SERP: ${newSerpLimit}/day).`;
       break;
     }
 

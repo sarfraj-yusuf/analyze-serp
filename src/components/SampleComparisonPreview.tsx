@@ -5,8 +5,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   FileText,
-  Heading1,
-  GitFork,
+  Key,
+  Layers,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -28,6 +28,26 @@ interface ComparisonRow {
 
 const SAMPLE_ROWS: ComparisonRow[] = [
   {
+    id: 'keywords',
+    label: 'Missing Keywords',
+    icon: Key,
+    yoursValue: '14 phrases missing',
+    yoursNote: 'Absent from body & subheadings',
+    yoursStatus: 'error',
+    theirsValue: 'Full topic coverage',
+    theirsNote: 'Covers core SERP terms naturally',
+  },
+  {
+    id: 'headings',
+    label: 'Content & Headings',
+    icon: Layers,
+    yoursValue: '820 words · 3 H2s',
+    yoursNote: 'Missing FAQ & pricing sections',
+    yoursStatus: 'warning',
+    theirsValue: '2,150 words · 9 H2s',
+    theirsNote: 'Structured H2/H3 outline + FAQ',
+  },
+  {
     id: 'title',
     label: 'Title Tag',
     icon: FileText,
@@ -35,27 +55,7 @@ const SAMPLE_ROWS: ComparisonRow[] = [
     yoursNote: 'Truncated in search (>60 chars)',
     yoursStatus: 'warning',
     theirsValue: '58 characters',
-    theirsNote: 'Fits cleanly in SERP',
-  },
-  {
-    id: 'h1',
-    label: 'H1 Heading',
-    icon: Heading1,
-    yoursValue: 'No H1 found (0)',
-    yoursNote: 'Missing primary page heading',
-    yoursStatus: 'error',
-    theirsValue: '1 H1 found',
-    theirsNote: 'Clear topic signal',
-  },
-  {
-    id: 'redirect',
-    label: 'Redirects',
-    icon: GitFork,
-    yoursValue: '3-hop redirect',
-    yoursNote: 'Adds latency before 200 OK',
-    yoursStatus: 'warning',
-    theirsValue: 'Direct (200 OK)',
-    theirsNote: '0 redirect hops',
+    theirsNote: 'Fits cleanly in Google SERP',
   },
 ];
 
@@ -65,9 +65,9 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
   return (
     <section
       aria-label="Sample comparison report preview"
-      className="max-w-[760px] mx-auto w-full"
+      className="max-w-4xl mx-auto w-full"
     >
-      <div className="glass-panel rounded-2xl border border-slate-200/90 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div className="glass-panel rounded-2xl border border-slate-200/90 dark:border-white/10 p-5 sm:p-6 shadow-xs space-y-4">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">

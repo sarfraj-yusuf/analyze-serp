@@ -1,4 +1,12 @@
-import { SinglePageAudit, SerpAlignmentReport, SerpConsensusPattern, EvidenceRecommendation, TargetKeywordPageAnalysis } from '@/types/seo';
+import {
+  SinglePageAudit,
+  SerpAlignmentReport,
+  SerpConsensusPattern,
+  EvidenceRecommendation,
+  TargetKeywordPageAnalysis,
+  AuditWorkspaceMode,
+  SerpPaaItem,
+} from '@/types/seo';
 import { analyzeKeywordGaps } from './keyword-gap';
 import { evaluateTargetKeywordOnPage } from './target-keyword-analyzer';
 import {
@@ -41,8 +49,11 @@ function calculateSimilarity(str1: string, str2: string): number {
 export function analyzeSerpAlignment(
   results: SinglePageAudit[],
   targetUrlInput?: string,
-  targetKeywordInput?: string
+  targetKeywordInput?: string,
+  options?: { mode?: AuditWorkspaceMode; peopleAlsoAsk?: SerpPaaItem[] }
 ): SerpAlignmentReport {
+  const auditMode: AuditWorkspaceMode = options?.mode || 'compare';
+  const peopleAlsoAsk: SerpPaaItem[] = options?.peopleAlsoAsk || [];
   const validResults = results.filter((r) => r.status === 'success');
   if (validResults.length === 0) {
     return {
@@ -477,7 +488,7 @@ export function analyzeSerpAlignment(
     });
   });
 
-  // Action 4: FAQ Module
+  // Action 4: FAQ Module & Live People Also Ask Questions
   if (compFaqCount >= 1 && !targetHasFaq) {
     evidenceActions.push({
       id: 'faq-section-gap',
@@ -490,6 +501,33 @@ export function analyzeSerpAlignment(
       effort: 'LOW',
       quadrant: 'DO_NEXT',
       category: 'STRUCTURE',
+    });
+  }
+
+  if (auditMode === 'compare' && peopleAlsoAsk.length > 0) {
+    const targetHeadingNorms = targetAudit.headings.map((h) => normalizeHeadingText(h.text));
+    const missingPaa = peopleAlsoAsk
+      .filter((item) => {
+        const qNorm = normalizeHeadingText(item.question);
+        return !targetHeadingNorms.some((th) => calculateSimilarity(th, qNorm) > 0.5);
+      })
+      .slice(0, 3);
+
+    missingPaa.forEach((paa, idx) => {
+      evidenceActions.push({
+        id: `serp-paa-${idx}`,
+        title: `Answer SERP Question: "${paa.question}"`,
+        action: `Add an H2/H3 heading answering "${paa.question}" directly in 40–60 crisp words.`,
+        evidence: trimmedTargetKeyword
+          ? `Live Google "People Also Ask" question for "${trimmedTargetKeyword}".`
+          : 'Live Google "People Also Ask" question for this topic.',
+        businessImpact: 'Directly targets Google People Also Ask boxes and increases eligibility for AI answer citations.',
+        isMissing: true,
+        impact: idx === 0 ? 'HIGH' : 'MEDIUM',
+        effort: 'LOW',
+        quadrant: idx === 0 ? 'DO_FIRST' : 'DO_NEXT',
+        category: 'QUESTION',
+      });
     });
   }
 
@@ -738,6 +776,8 @@ export function analyzeSerpAlignment(
     strengthsCount: dontTouchStrengths.length,
     targetUrl: targetAudit.url,
     targetKeyword: trimmedTargetKeyword,
+    auditMode,
+    peopleAlsoAsk,
     targetKeywordBreakdown,
     competitorKeywordCoverage,
     top3Opportunities,

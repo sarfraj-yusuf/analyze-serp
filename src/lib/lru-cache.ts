@@ -1,4 +1,4 @@
-import { SinglePageAudit } from '@/types/seo';
+import { SinglePageAudit, SerpLookupPayload } from '@/types/seo';
 
 interface CacheEntry<T> {
   value: T;
@@ -68,3 +68,5 @@ export class LRUCache<T> {
 export const auditCache = new LRUCache<SinglePageAudit>(500, 24 * 60 * 60 * 1000);
 // Parallel normalized body-text cache so keyword-specific queries never pollute auditCache
 export const bodyTextCache = new LRUCache<string>(500, 24 * 60 * 60 * 1000);
+// Global SERP query cache: max 500 entries, 24h RAM TTL (backed by 72h MySQL serp_query_cache)
+export const serpCache = new LRUCache<SerpLookupPayload>(500, 24 * 60 * 60 * 1000);

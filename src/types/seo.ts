@@ -280,6 +280,8 @@ export interface SerpAlignmentReport {
   strengthsCount: number;
   targetUrl: string;
   targetKeyword?: string;
+  auditMode?: AuditWorkspaceMode;
+  peopleAlsoAsk?: SerpPaaItem[];
   targetKeywordBreakdown?: TargetKeywordPageAnalysis;
   competitorKeywordCoverage?: {
     keyword: string;
@@ -315,4 +317,33 @@ export interface SerpAlignmentReport {
     warningMessage?: string;
   };
 }
+
+export type AuditWorkspaceMode = 'compare' | 'blueprint';
+
+export type SerpProviderName = 'serpapi' | 'serper';
+
+export interface SerpOrganicItem {
+  position: number;
+  title: string;
+  link: string;
+  displayDomain: string;
+  snippet: string;
+  isForumOrSocial: boolean;
+}
+
+export interface SerpPaaItem {
+  question: string;
+  snippet?: string;
+  link?: string;
+  title?: string;
+}
+
+export interface SerpLookupPayload {
+  keyword: string;
+  gl: string;
+  providerUsed: SerpProviderName;
+  organic: SerpOrganicItem[];
+  peopleAlsoAsk: SerpPaaItem[];
+}
+
 

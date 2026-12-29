@@ -87,6 +87,8 @@ interface DbUser {
   daily_ai_credits_limit: number;
   daily_audit_credits_used?: number;
   daily_audit_credits_limit?: number;
+  daily_serp_credits_used?: number;
+  daily_serp_credits_limit?: number;
   role?: 'user' | 'pro' | 'admin';
   status?: 'active' | 'suspended';
   last_credit_reset: string | Date;
@@ -384,9 +386,11 @@ export default function AdminPage() {
     email: string;
     currentAiLimit: number;
     currentAuditLimit: number;
+    currentSerpLimit: number;
   } | null>(null);
   const [customLimitInput, setCustomLimitInput] = useState<number>(5);
   const [customAuditLimitInput, setCustomAuditLimitInput] = useState<number>(20);
+  const [customSerpLimitInput, setCustomSerpLimitInput] = useState<number>(5);
   const [isSubmittingCreditModal, setIsSubmittingCreditModal] = useState(false);
 
   // Security & Blacklist Form State
@@ -401,7 +405,7 @@ export default function AdminPage() {
   const [liveConfig, setLiveConfig] = useState<SiteConfigurations>({
     maintenance: { enabled: false, title: 'Scheduled Platform Maintenance', message: '', level: 'banner_only', expectedCompletion: '' },
     announcement: { enabled: true, badge: 'Public Beta', text: '', linkText: 'Start Free Audit', linkUrl: '/audit', variant: 'info', dismissable: true },
-    credits: { freeUserDailyCredits: 5, proUserDailyCredits: 50 },
+    credits: { freeUserDailyCredits: 5, proUserDailyCredits: 50, freeUserDailySerpCredits: 5, proUserDailySerpCredits: 50 },
     aiControls: {
       globalAiEnabled: true,
       dailyGlobalRequestCap: 0,
@@ -596,7 +600,9 @@ export default function AdminPage() {
     action:
       | 'ADJUST_CREDITS'
       | 'ADJUST_AUDIT_CREDITS'
+      | 'ADJUST_SERP_CREDITS'
       | 'ADD_BONUS_CREDITS'
+      | 'ADD_BONUS_SERP_CREDITS'
       | 'RESET_USAGE'
       | 'UPDATE_ROLE'
       | 'TOGGLE_ROLE'
@@ -648,7 +654,7 @@ export default function AdminPage() {
 
   // Bulk User Action Handler
   const executeBulkUserAction = async (
-    bulkAction: 'ADD_BONUS_CREDITS' | 'RESET_USAGE' | 'UPDATE_ROLE' | 'TOGGLE_STATUS',
+    bulkAction: 'ADD_BONUS_CREDITS' | 'ADD_BONUS_SERP_CREDITS' | 'RESET_USAGE' | 'UPDATE_ROLE' | 'TOGGLE_STATUS',
     value?: any
   ) => {
     if (selectedUserEmails.length === 0) return;
@@ -2313,6 +2319,14 @@ export default function AdminPage() {
                         <button
                           type="button"
                           disabled={isRunningBulkAction}
+                          onClick={() => executeBulkUserAction('ADD_BONUS_SERP_CREDITS', 5)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white cursor-pointer disabled:opacity-50"
+                        >
+                          +5 SERP Searches
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRunningBulkAction}
                           onClick={() => executeBulkUserAction('RESET_USAGE')}
                           className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 dark:bg-white/10 dark:hover:bg-white/20 text-white cursor-pointer disabled:opacity-50"
                         >
@@ -2372,7 +2386,7 @@ export default function AdminPage() {
                           <th className="px-4 py-3">User Profile</th>
                           <th className="px-4 py-3">Auth Provider</th>
                           <th className="px-4 py-3">Plan Tier</th>
-                          <th className="px-4 py-3">Daily AI &amp; Audit Quotas</th>
+                          <th className="px-4 py-3">Daily Quotas (AI / Audits / SERP)</th>
                           <th className="px-4 py-3">Status</th>
                           <th className="px-4 py-3">Quick Quota Controls</th>
                           <th className="px-6 py-3">Joined Date</th>
@@ -2391,6 +2405,9 @@ export default function AdminPage() {
                             const auditLimit = user.daily_audit_credits_limit ?? 20;
                             const auditUsed = user.daily_audit_credits_used ?? 0;
                             const auditPercent = auditLimit > 0 ? Math.min(100, Math.round((auditUsed / auditLimit) * 100)) : 0;
+                            const serpLimit = user.daily_serp_credits_limit ?? 5;
+                            const serpUsed = user.daily_serp_credits_used ?? 0;
+                            const serpPercent = serpLimit > 0 ? Math.min(100, Math.round((serpUsed / serpLimit) * 100)) : 0;
 
                             return (
                               <tr
@@ -2565,6 +2582,27 @@ export default function AdminPage() {
                                         />
                                       </div>
                                     </div>
+
+                                    <div className="space-y-0.5">
+                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                        <span className="text-slate-500">SERP:</span>
+                                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                                          {serpUsed}/{serpLimit}
+                                        </span>
+                                      </div>
+                                      <div className="h-1 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                        <div
+                                          className={`h-full rounded-full transition-all ${
+                                            serpPercent >= 100
+                                              ? 'bg-rose-500'
+                                              : serpPercent > 70
+                                              ? 'bg-amber-500'
+                                              : 'bg-violet-500'
+                                          }`}
+                                          style={{ width: `${serpPercent}%` }}
+                                        />
+                                      </div>
+                                    </div>
                                   </div>
                                 </td>
 
@@ -2614,7 +2652,18 @@ export default function AdminPage() {
                                       </button>
                                     </Tooltip>
 
-                                    <Tooltip content="Reset today's AI & audit usage to 0">
+                                    <Tooltip content="Add +5 Daily Keyword Searches">
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => executeUserAction(user.email, 'ADD_BONUS_SERP_CREDITS', 5)}
+                                        className="px-2 py-1 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 font-mono font-bold text-[10px] border border-violet-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                                      >
+                                        +5 SERP
+                                      </button>
+                                    </Tooltip>
+
+                                    <Tooltip content="Reset today's AI, audit & SERP usage to 0">
                                       <button
                                         type="button"
                                         disabled={isBusy}
@@ -2625,7 +2674,7 @@ export default function AdminPage() {
                                       </button>
                                     </Tooltip>
 
-                                    <Tooltip content="Edit daily AI & audit limits">
+                                    <Tooltip content="Edit daily AI, audit & keyword search limits">
                                       <button
                                         type="button"
                                         disabled={isBusy}
@@ -2634,9 +2683,11 @@ export default function AdminPage() {
                                             email: user.email,
                                             currentAiLimit: quotaLimit,
                                             currentAuditLimit: auditLimit,
+                                            currentSerpLimit: serpLimit,
                                           });
                                           setCustomLimitInput(quotaLimit);
                                           setCustomAuditLimitInput(auditLimit);
+                                          setCustomSerpLimitInput(serpLimit);
                                         }}
                                         className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200 dark:border-white/10 transition-all cursor-pointer"
                                       >
@@ -5152,6 +5203,79 @@ export default function AdminPage() {
                         </div>
                       </div>
 
+                      {/* Default Daily Keyword Search Limits (SERP API) */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6 pt-5 border-t border-slate-200/70 dark:border-white/[0.06]">
+                        <div>
+                          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 block">
+                            Free User Keyword Searches
+                            <span className="ml-2 text-violet-600 dark:text-violet-400 font-bold">{liveConfig.credits.freeUserDailySerpCredits ?? 5} searches/day</span>
+                          </label>
+                          <input
+                            type="range"
+                            min={1}
+                            max={100}
+                            step={1}
+                            value={liveConfig.credits.freeUserDailySerpCredits ?? 5}
+                            onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, freeUserDailySerpCredits: Number(e.target.value) } }))}
+                            className="w-full accent-violet-500"
+                          />
+                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                            <span>1</span><span>25</span><span>50</span><span>75</span><span>100</span>
+                          </div>
+                          <div className="flex gap-2 mt-3">
+                            {[5, 10, 20, 50].map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, freeUserDailySerpCredits: n } }))}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                                  (liveConfig.credits.freeUserDailySerpCredits ?? 5) === n
+                                    ? 'bg-violet-600 text-white border-violet-600'
+                                    : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'
+                                }`}
+                              >
+                                {n}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 block">
+                            Pro User Keyword Searches
+                            <span className="ml-2 text-violet-600 dark:text-violet-400 font-bold">{liveConfig.credits.proUserDailySerpCredits ?? 50} searches/day</span>
+                          </label>
+                          <input
+                            type="range"
+                            min={10}
+                            max={500}
+                            step={10}
+                            value={liveConfig.credits.proUserDailySerpCredits ?? 50}
+                            onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, proUserDailySerpCredits: Number(e.target.value) } }))}
+                            className="w-full accent-violet-500"
+                          />
+                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                            <span>10</span><span>100</span><span>250</span><span>500</span>
+                          </div>
+                          <div className="flex gap-2 mt-3">
+                            {[25, 50, 100, 250].map((n) => (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, proUserDailySerpCredits: n } }))}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                                  (liveConfig.credits.proUserDailySerpCredits ?? 50) === n
+                                    ? 'bg-violet-600 text-white border-violet-600'
+                                    : 'bg-transparent text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'
+                                }`}
+                              >
+                                {n}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
                       {/* Apply to existing free users toggle */}
                       <div className="mt-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/30">
                         <label className="flex items-start gap-3 cursor-pointer">
@@ -5620,7 +5744,7 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      Adjust Daily AI &amp; Audit Limits
+                      Adjust Daily AI, Audit &amp; Keyword Limits
                     </h3>
                     <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
                       {creditModalUser.email}
@@ -5721,6 +5845,48 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Daily SERP Keyword Search Limit */}
+                <div className="space-y-2 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="font-semibold text-slate-800 dark:text-slate-100">
+                      Daily Keyword Search Limit
+                    </label>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Current: {creditModalUser.currentSerpLimit}
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100000}
+                      step={1}
+                      value={customSerpLimitInput}
+                      onChange={(e) => setCustomSerpLimitInput(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                      className="w-full px-3.5 py-2 rounded-xl glass-input text-sm font-mono font-bold focus:outline-none"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400 pointer-events-none">
+                      searches / day
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[5, 10, 25, 50, 100, 250].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setCustomSerpLimitInput(preset)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer ${
+                          customSerpLimitInput === preset
+                            ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-white/5">
@@ -5743,6 +5909,9 @@ export default function AdminPage() {
                       }
                       if (customAuditLimitInput !== creditModalUser.currentAuditLimit) {
                         await executeUserAction(creditModalUser.email, 'ADJUST_AUDIT_CREDITS', customAuditLimitInput);
+                      }
+                      if (customSerpLimitInput !== creditModalUser.currentSerpLimit) {
+                        await executeUserAction(creditModalUser.email, 'ADJUST_SERP_CREDITS', customSerpLimitInput);
                       }
                       setCreditModalUser(null);
                     } finally {

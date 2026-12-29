@@ -5,6 +5,8 @@ import {
   atomicRefundUserAiCredit,
   atomicReserveUserAuditCredits,
   atomicRefundUserAuditCredits,
+  atomicReserveUserSerpCredit,
+  atomicRefundUserSerpCredit,
   DbUser,
 } from './db';
 
@@ -241,4 +243,57 @@ export async function consumeUserAuditQuota(
   count: number
 ): Promise<{ success: boolean; remainingCredits: number; limit: number }> {
   return await atomicReserveUserAuditCredits(email, count);
+}
+
+/**
+ * Retrieves remaining daily SERP keyword search quota for an authenticated user (default 5/day).
+ */
+export async function getUserSerpCredits(email: string): Promise<UserCreditsInfo> {
+  const user = await getUserByEmail(email);
+  if (!user) {
+    return {
+      remainingCredits: 0,
+      limit: 0,
+      usedCredits: 0,
+      resetInHours: 0,
+    };
+  }
+
+  const effectiveLimit = user.daily_serp_credits_limit ?? 5;
+  const now = Date.now();
+  const lastResetTime = user.last_serp_reset ? new Date(user.last_serp_reset).getTime() : 0;
+  const diffMs = now - lastResetTime;
+  const twentyFourHoursMs = 24 * 60 * 60 * 1000;
+
+  if (!lastResetTime || diffMs >= twentyFourHoursMs) {
+    return {
+      remainingCredits: effectiveLimit,
+      limit: effectiveLimit,
+      usedCredits: 0,
+      resetInHours: 24,
+    };
+  }
+
+  const remainingHours = Math.max(1, Math.ceil((twentyFourHoursMs - diffMs) / (60 * 60 * 1000)));
+  const used = user.daily_serp_credits_used ?? 0;
+  return {
+    remainingCredits: Math.max(0, effectiveLimit - used),
+    limit: effectiveLimit,
+    usedCredits: used,
+    resetInHours: remainingHours,
+  };
+}
+
+/**
+ * Atomically reserves 1 daily SERP keyword search credit.
+ */
+export async function reserveUserSerpCredit(email: string) {
+  return await atomicReserveUserSerpCredit(email);
+}
+
+/**
+ * Atomically refunds 1 daily SERP keyword search credit if the upstream search fails.
+ */
+export async function refundUserSerpCredit(email: string): Promise<boolean> {
+  return await atomicRefundUserSerpCredit(email);
 }

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { CompetitorWorkspace } from '@/components/CompetitorWorkspace';
 import { AuditSkeleton } from '@/components/AuditSkeleton';
-import { BatchAuditResponse, SinglePageAudit, KeywordGapAnalysis } from '@/types/seo';
+import { BatchAuditResponse, SinglePageAudit, KeywordGapAnalysis, AuditWorkspaceMode, SerpPaaItem } from '@/types/seo';
 import { analyzeKeywordGaps } from '@/lib/keyword-gap';
 import { triggerToolExecutionFeedback } from '@/lib/feedback-trigger';
 import { autoCaptureSnapshot } from '@/lib/audit-snapshot-manager';
@@ -33,6 +33,8 @@ const ACTIVE_AUDIT_STORAGE_KEY = 'analyzeserp_active_audit_session';
 interface PersistedAuditSession {
   urls: string[];
   targetKeyword: string;
+  auditMode?: AuditWorkspaceMode;
+  gl?: string;
   auditResponse: BatchAuditResponse;
   keywordGapAnalysis: KeywordGapAnalysis | null;
   savedAt: number;
@@ -44,6 +46,10 @@ function AuditWorkspaceClient() {
 
   const [urls, setUrls] = useState<string[]>(['', '']);
   const [targetKeyword, setTargetKeyword] = useState<string>('');
+  const [blueprintYourUrl, setBlueprintYourUrl] = useState<string>('');
+  const [blueprintYourUrlError, setBlueprintYourUrlError] = useState<string | null>(null);
+  const [peopleAlsoAsk, setPeopleAlsoAsk] = useState<SerpPaaItem[]>([]);
+  const [restoredMode, setRestoredMode] = useState<AuditWorkspaceMode | null>(null);
   const [isAuditing, setIsAuditing] = useState(false);
   const [auditResponse, setAuditResponse] = useState<BatchAuditResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -56,6 +62,15 @@ function AuditWorkspaceClient() {
     date: string;
   } | null>(null);
 
+  const paramMode: AuditWorkspaceMode | null =
+    searchParams.get('mode') === 'blueprint'
+      ? 'blueprint'
+      : searchParams.get('urls')
+      ? 'compare'
+      : null;
+  const auditMode: AuditWorkspaceMode = paramMode || restoredMode || 'compare';
+  const queryGl = searchParams.get('gl') || 'us';
+
   // Parse URLs from query parameter (comma-separated)
   const getQueryUrls = useCallback((): string[] => {
     const rawUrls = searchParams.get('urls');
@@ -67,6 +82,27 @@ function AuditWorkspaceClient() {
   }, [searchParams]);
 
   const queryKeyword = searchParams.get('keyword') || '';
+
+  // Silently hydrate cached Google People Also Ask questions for this keyword (0 SERP credits)
+  useEffect(() => {
+    const kw = (queryKeyword || targetKeyword).trim();
+    if (!kw) {
+      setPeopleAlsoAsk([]);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/serp?keyword=${encodeURIComponent(kw)}&gl=${encodeURIComponent(queryGl)}&cacheOnly=1`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.peopleAlsoAsk)) {
+          setPeopleAlsoAsk(data.peopleAlsoAsk);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [queryKeyword, targetKeyword, queryGl]);
 
   // Core audit execution function
   const runAudit = useCallback(
@@ -127,14 +163,16 @@ function AuditWorkspaceClient() {
           const sessionPayload: PersistedAuditSession = {
             urls: normalizedUrls,
             targetKeyword: keyword.trim(),
+            auditMode,
+            gl: queryGl,
             auditResponse: data,
             keywordGapAnalysis: gapAnalysis,
             savedAt: Date.now(),
           };
           localStorage.setItem(ACTIVE_AUDIT_STORAGE_KEY, JSON.stringify(sessionPayload));
 
-          // Auto-capture baseline snapshot for target URL
-          if (successfulAudits.length > 0) {
+          // Auto-capture baseline snapshot for target URL (only in compare mode, not blueprint mode)
+          if (successfulAudits.length > 0 && auditMode !== 'blueprint') {
             autoCaptureSnapshot(successfulAudits[0], keyword.trim());
           }
         } catch (e) {}
@@ -147,7 +185,7 @@ function AuditWorkspaceClient() {
         setIsAuditing(false);
       }
     },
-    []
+    [auditMode, queryGl]
   );
 
   // Dynamic client document title based on active audit URLs
@@ -238,8 +276,13 @@ function AuditWorkspaceClient() {
 
     if (queryUrls.length > 0) {
       const normalizedQueryUrls = queryUrls.map((u) => (isValidUrl(u) ? normalizeUrl(u) : u));
+      const desiredMode: AuditWorkspaceMode =
+        searchParams.get('mode') === 'blueprint' ? 'blueprint' : 'compare';
       setUrls(normalizedQueryUrls);
       setTargetKeyword(queryKw);
+      setRestoredMode(desiredMode);
+      setBlueprintYourUrl('');
+      setBlueprintYourUrlError(null);
       setViewingSnapshotInfo(null);
 
       // Check if localStorage already has the exact same audit cached
@@ -251,9 +294,10 @@ function AuditWorkspaceClient() {
             parsed.urls.length === normalizedQueryUrls.length &&
             parsed.urls.every((u, i) => u === normalizedQueryUrls[i]);
           const isSameKeyword = (parsed.targetKeyword || '') === queryKw;
+          const isSameMode = (parsed.auditMode || 'compare') === desiredMode;
           const isFresh = Date.now() - parsed.savedAt < 24 * 60 * 60 * 1000;
 
-          if (isSameUrls && isSameKeyword && isFresh && parsed.auditResponse?.results?.length > 0) {
+          if (isSameUrls && isSameKeyword && isSameMode && isFresh && parsed.auditResponse?.results?.length > 0) {
             setUrls(parsed.urls);
             setAuditResponse(parsed.auditResponse);
             return;
@@ -272,12 +316,14 @@ function AuditWorkspaceClient() {
           if (parsed.auditResponse?.results?.length > 0 && parsed.urls?.length > 0) {
             setUrls(parsed.urls);
             setTargetKeyword(parsed.targetKeyword || '');
+            setRestoredMode(parsed.auditMode || 'compare');
             setAuditResponse(parsed.auditResponse);
             return;
           }
         }
       } catch (e) {}
       setAuditResponse(null);
+      setRestoredMode(null);
       setViewingSnapshotInfo(null);
     }
   }, [searchParams, getQueryUrls, queryKeyword, runAudit]);
@@ -342,19 +388,27 @@ function AuditWorkspaceClient() {
     e.preventDefault();
     setErrorMsg(null);
     setFieldErrors({});
+    setBlueprintYourUrlError(null);
+
+    const trimmedBlueprintYourUrl = blueprintYourUrl.trim();
+    if (auditMode === 'blueprint' && trimmedBlueprintYourUrl && !isValidUrl(trimmedBlueprintYourUrl)) {
+      setBlueprintYourUrlError('Invalid URL (e.g. example.com or https://example.com)');
+      setErrorMsg('Please enter a valid URL for your page or leave it blank.');
+      return;
+    }
 
     const trimmedUrls = urls.map((u) => u.trim());
     const newFieldErrors: Record<number, string> = {};
 
-    // 1. Target URL (index 0) is mandatory
-    if (!trimmedUrls[0]) {
+    // 1. Target URL (index 0) is mandatory only in compare mode
+    if (auditMode !== 'blueprint' && !trimmedUrls[0]) {
       newFieldErrors[0] = 'Please enter your Target page URL.';
     }
 
     // 2. Validate URL formats
     const normalizedMap: Record<number, string> = {};
     trimmedUrls.forEach((u, idx) => {
-      if (idx === 0 && !u) return;
+      if (auditMode !== 'blueprint' && idx === 0 && !u) return;
       if (u) {
         if (!isValidUrl(u)) {
           newFieldErrors[idx] = 'Invalid URL (e.g. example.com or https://example.com)';
@@ -365,11 +419,18 @@ function AuditWorkspaceClient() {
     });
 
     // 3. Validate Duplicates: Target vs Competitor
-    const targetNormalized = normalizedMap[0];
+    const targetNormalized =
+      auditMode === 'blueprint'
+        ? trimmedBlueprintYourUrl
+          ? normalizeUrl(trimmedBlueprintYourUrl)
+          : undefined
+        : normalizedMap[0];
+
     Object.entries(normalizedMap).forEach(([idxStr, normUrl]) => {
       const idx = Number(idxStr);
-      if (idx > 0 && targetNormalized && normUrl.toLowerCase() === targetNormalized.toLowerCase()) {
-        newFieldErrors[idx] = 'Competitor URL cannot be identical to Target URL.';
+      const isCompetitorSlot = auditMode === 'blueprint' ? true : idx > 0;
+      if (isCompetitorSlot && targetNormalized && normUrl.toLowerCase() === targetNormalized.toLowerCase()) {
+        newFieldErrors[idx] = 'Competitor URL cannot be identical to Your Page URL.';
       }
     });
 
@@ -377,12 +438,13 @@ function AuditWorkspaceClient() {
     const seenCompetitors = new Map<string, number>();
     Object.entries(normalizedMap).forEach(([idxStr, normUrl]) => {
       const idx = Number(idxStr);
-      if (idx > 0) {
+      const isCompetitorSlot = auditMode === 'blueprint' ? true : idx > 0;
+      if (isCompetitorSlot) {
         const lower = normUrl.toLowerCase();
         if (seenCompetitors.has(lower)) {
           newFieldErrors[idx] = `Duplicate competitor URL (already entered in Competitor #${seenCompetitors.get(lower)})`;
         } else {
-          seenCompetitors.set(lower, idx);
+          seenCompetitors.set(lower, auditMode === 'blueprint' ? idx + 1 : idx);
         }
       }
     });
@@ -393,17 +455,35 @@ function AuditWorkspaceClient() {
       return;
     }
 
-    const finalUrls = Object.values(normalizedMap);
-    if (finalUrls.length === 0) {
+    const baseUrls = Object.values(normalizedMap);
+    if (baseUrls.length === 0) {
       setErrorMsg('Please enter at least 1 valid URL to run the audit.');
       return;
     }
 
+    const switchingToCompare = auditMode === 'blueprint' && Boolean(targetNormalized);
+    const finalUrls = switchingToCompare
+      ? [targetNormalized!, ...baseUrls].slice(0, 5)
+      : baseUrls;
+    const nextMode: AuditWorkspaceMode =
+      auditMode === 'blueprint' && !targetNormalized ? 'blueprint' : 'compare';
+
     setUrls(finalUrls);
+    setRestoredMode(nextMode);
+    if (switchingToCompare) {
+      setBlueprintYourUrl('');
+    }
+
     const newQuery = new URLSearchParams();
     newQuery.set('urls', finalUrls.join(','));
     if (targetKeyword.trim()) {
       newQuery.set('keyword', targetKeyword.trim());
+    }
+    if (queryGl && queryGl !== 'us') {
+      newQuery.set('gl', queryGl);
+    }
+    if (nextMode === 'blueprint') {
+      newQuery.set('mode', 'blueprint');
     }
     lastQueryKeyRef.current = newQuery.toString();
     router.push(`/audit?${newQuery.toString()}`);
@@ -428,6 +508,9 @@ function AuditWorkspaceClient() {
   const handleClearAndNew = () => {
     setAuditResponse(null);
     setViewingSnapshotInfo(null);
+    setRestoredMode(null);
+    setBlueprintYourUrl('');
+    setBlueprintYourUrlError(null);
     setUrls(['', '']);
     setTargetKeyword('');
     setFieldErrors({});
@@ -553,15 +636,45 @@ function AuditWorkspaceClient() {
                 />
               </div>
 
+              {auditMode === 'blueprint' && (
+                <div className="p-3.5 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20 space-y-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <label htmlFor="audit-edit-blueprint-your-url" className="block text-xs font-semibold text-slate-800 dark:text-slate-100">
+                      Add Your Page URL <span className="text-slate-500 dark:text-slate-400 font-normal">(optional &mdash; switches to Compare Mode)</span>
+                    </label>
+                  </div>
+                  <input
+                    id="audit-edit-blueprint-your-url"
+                    type="text"
+                    value={blueprintYourUrl}
+                    onChange={(e) => {
+                      setBlueprintYourUrl(e.target.value);
+                      if (blueprintYourUrlError) setBlueprintYourUrlError(null);
+                    }}
+                    placeholder="https://yourdomain.com/your-page"
+                    className={`w-full px-3 py-2 rounded-xl glass-input text-xs font-mono ${
+                      blueprintYourUrlError ? 'border-red-500/80 focus:border-red-500 focus:ring-red-500' : ''
+                    }`}
+                  />
+                  {blueprintYourUrlError && (
+                    <p role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{blueprintYourUrlError}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="space-y-2">
                 <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Pages to Compare <span className="text-slate-400 font-normal">(up to 5)</span>
+                  {auditMode === 'blueprint' ? 'Benchmarked Competitor URLs' : 'Pages to Compare'}{' '}
+                  <span className="text-slate-400 font-normal">(up to 5)</span>
                 </span>
                 {urls.map((url, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-medium text-slate-600 dark:text-slate-300 w-28 text-center shrink-0">
-                        {idx === 0 ? 'Your Page' : `Competitor ${idx}`}
+                        {auditMode === 'blueprint' ? `Competitor ${idx + 1}` : idx === 0 ? 'Your Page' : `Competitor ${idx}`}
                       </span>
                       <label htmlFor={`audit-edit-url-${idx}`} className="sr-only">
                         {idx === 0 ? 'Target Page URL' : `Competitor ${idx} Page URL`}
@@ -734,9 +847,11 @@ function AuditWorkspaceClient() {
         ) : auditResponse && auditResponse.results.length > 0 ? (
           <CompetitorWorkspace
             results={auditResponse.results}
-            targetUrl={urls.map((u) => u.trim()).filter(Boolean)[0]}
+            targetUrl={auditMode === 'blueprint' ? undefined : urls.map((u) => u.trim()).filter(Boolean)[0]}
             targetKeyword={targetKeyword.trim() || undefined}
             urls={urls}
+            auditMode={auditMode}
+            peopleAlsoAsk={peopleAlsoAsk}
             initialOpenDiff={searchParams.get('openDiff') === 'true'}
             onStartNewAudit={handleClearAndNew}
             onEditUrls={() => setIsEditDockOpen((prev) => !prev)}

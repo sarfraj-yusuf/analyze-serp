@@ -117,6 +117,9 @@ export interface DbUser {
   daily_audit_credits_used?: number;
   daily_audit_credits_limit?: number;
   last_audit_reset?: string | Date;
+  daily_serp_credits_used?: number;
+  daily_serp_credits_limit?: number;
+  last_serp_reset?: string | Date;
   role?: 'user' | 'pro' | 'admin';
   status?: 'active' | 'suspended';
   last_credit_reset: string | Date;
@@ -224,6 +227,8 @@ export interface DbUserAuditSnapshot {
 const memoryFeedbackStore: LocalFeedbackItem[] = [];
 const memoryActivityStore: LocalActivityLog[] = [];
 const memoryUserStore = new Map<string, DbUser>();
+const memorySerpCache = new Map<string, { payload: any; expiresAt: number }>();
+const memoryGuestSerpQuota = new Map<string, { count: number; resetAt: number }>();
 const memoryAuditHistory: DbUserAudit[] = [];
 const memoryAiHistory: DbUserAiActivity[] = [];
 const memoryAiTokenLogs: DbAiTokenUsageLog[] = [];
@@ -266,6 +271,9 @@ export async function initDatabaseTables(): Promise<void> {
           daily_audit_credits_used INT DEFAULT 0,
           daily_audit_credits_limit INT DEFAULT 20,
           last_audit_reset TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          daily_serp_credits_used INT DEFAULT 0,
+          daily_serp_credits_limit INT DEFAULT 5,
+          last_serp_reset TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           role VARCHAR(20) DEFAULT 'user',
           status VARCHAR(20) DEFAULT 'active',
           last_credit_reset TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -333,6 +341,42 @@ export async function initDatabaseTables(): Promise<void> {
         }
       } catch (colErr) {
         console.error('[DB Migration Error] last_audit_reset check:', colErr);
+      }
+
+      try {
+        const [serpUsedCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'daily_serp_credits_used'
+        `)) as any;
+        if (serpUsedCol && serpUsedCol[0] && Number(serpUsedCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE users ADD COLUMN daily_serp_credits_used INT DEFAULT 0`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] daily_serp_credits_used check:', colErr);
+      }
+
+      try {
+        const [serpLimitCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'daily_serp_credits_limit'
+        `)) as any;
+        if (serpLimitCol && serpLimitCol[0] && Number(serpLimitCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE users ADD COLUMN daily_serp_credits_limit INT DEFAULT 5`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] daily_serp_credits_limit check:', colErr);
+      }
+
+      try {
+        const [serpResetCol] = (await connection.query(`
+          SELECT COUNT(*) as cnt FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'last_serp_reset'
+        `)) as any;
+        if (serpResetCol && serpResetCol[0] && Number(serpResetCol[0].cnt) === 0) {
+          await connection.query(`ALTER TABLE users ADD COLUMN last_serp_reset TIMESTAMP DEFAULT CURRENT_TIMESTAMP`);
+        }
+      } catch (colErr) {
+        console.error('[DB Migration Error] last_serp_reset check:', colErr);
       }
 
       await connection.query(`
@@ -689,6 +733,18 @@ export async function initDatabaseTables(): Promise<void> {
           body_text LONGTEXT NULL,
           expires_at BIGINT NOT NULL,
           INDEX idx_url_cache_expires (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS serp_query_cache (
+          query_hash VARCHAR(64) PRIMARY KEY,
+          normalized_query VARCHAR(255) NOT NULL,
+          country_code VARCHAR(10) NOT NULL DEFAULT 'us',
+          provider VARCHAR(32) NOT NULL,
+          result_json LONGTEXT NOT NULL,
+          expires_at BIGINT NOT NULL,
+          INDEX idx_serp_cache_expires (expires_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
 
@@ -1071,6 +1127,8 @@ export async function upsertUser(user: {
   const siteConfig = await getSiteConfigurations();
   const defaultDailyLimit = siteConfig?.credits?.freeUserDailyCredits || 5;
   const proAiLimit = Math.max(50, siteConfig?.credits?.proUserDailyCredits || 50);
+  const defaultSerpLimit = siteConfig?.credits?.freeUserDailySerpCredits ?? 5;
+  const proSerpLimit = Math.max(20, siteConfig?.credits?.proUserDailySerpCredits ?? 50);
   const db = getPool();
 
   if (db) {
@@ -1087,10 +1145,11 @@ export async function upsertUser(user: {
         const initialRole = isPreApprovedPro ? 'pro' : 'user';
         const initialAiLimit = isPreApprovedPro ? proAiLimit : defaultDailyLimit;
         const initialAuditLimit = isPreApprovedPro ? 200 : 20;
+        const initialSerpLimit = isPreApprovedPro ? proSerpLimit : defaultSerpLimit;
 
         await connection.execute(
-          `INSERT INTO users (id, name, email, image, provider, provider_id, role, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, last_credit_reset, last_audit_reset)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 0, ?, NOW(), NOW())
+          `INSERT INTO users (id, name, email, image, provider, provider_id, role, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, daily_serp_credits_used, daily_serp_credits_limit, last_credit_reset, last_audit_reset, last_serp_reset)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 0, ?, 0, ?, NOW(), NOW(), NOW())
            ON DUPLICATE KEY UPDATE
              name = COALESCE(VALUES(name), name),
              image = COALESCE(VALUES(image), image),
@@ -1098,8 +1157,9 @@ export async function upsertUser(user: {
              provider_id = VALUES(provider_id),
              role = IF(role = 'user' AND VALUES(role) = 'pro', 'pro', role),
              daily_ai_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_ai_credits_limit, VALUES(daily_ai_credits_limit)), daily_ai_credits_limit),
-             daily_audit_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_audit_credits_limit, VALUES(daily_audit_credits_limit)), daily_audit_credits_limit)`,
-          [user.id, user.name || null, user.email, user.image || null, user.provider, user.provider_id, initialRole, initialAiLimit, initialAuditLimit]
+             daily_audit_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_audit_credits_limit, VALUES(daily_audit_credits_limit)), daily_audit_credits_limit),
+             daily_serp_credits_limit = IF(role = 'user' AND VALUES(role) = 'pro', GREATEST(daily_serp_credits_limit, VALUES(daily_serp_credits_limit)), daily_serp_credits_limit)`,
+          [user.id, user.name || null, user.email, user.image || null, user.provider, user.provider_id, initialRole, initialAiLimit, initialAuditLimit, initialSerpLimit]
         );
 
         const [rows] = await connection.execute(
@@ -1132,6 +1192,7 @@ export async function upsertUser(user: {
       existing.role = 'pro';
       existing.daily_ai_credits_limit = Math.max(proAiLimit, existing.daily_ai_credits_limit || proAiLimit);
       existing.daily_audit_credits_limit = Math.max(200, existing.daily_audit_credits_limit || 200);
+      existing.daily_serp_credits_limit = Math.max(proSerpLimit, existing.daily_serp_credits_limit || proSerpLimit);
     }
     return existing;
   }
@@ -1148,6 +1209,9 @@ export async function upsertUser(user: {
     daily_audit_credits_used: 0,
     daily_audit_credits_limit: preApprovedPro ? 200 : 20,
     last_audit_reset: new Date(),
+    daily_serp_credits_used: 0,
+    daily_serp_credits_limit: preApprovedPro ? proSerpLimit : defaultSerpLimit,
+    last_serp_reset: new Date(),
     role: preApprovedPro ? 'pro' : 'user',
     status: 'active',
     last_credit_reset: new Date(),
@@ -1608,6 +1672,292 @@ export async function atomicRefundUserAuditCredits(email: string, count: number)
 }
 
 /**
+ * Atomically reserves 1 daily SERP keyword search credit for an authenticated user (24h reset)
+ */
+export async function atomicReserveUserSerpCredit(email: string): Promise<{
+  success: boolean;
+  remainingCredits: number;
+  limit: number;
+  usedCredits: number;
+  error?: string;
+}> {
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `UPDATE users
+           SET daily_serp_credits_used = 0, last_serp_reset = NOW()
+           WHERE email = ?
+             AND (last_serp_reset IS NULL OR last_serp_reset < DATE_SUB(NOW(), INTERVAL 1 DAY))`,
+          [email]
+        );
+
+        const [updateResult] = (await connection.execute(
+          `UPDATE users
+           SET daily_serp_credits_used = COALESCE(daily_serp_credits_used, 0) + 1
+           WHERE email = ?
+             AND status = 'active'
+             AND COALESCE(daily_serp_credits_used, 0) < COALESCE(daily_serp_credits_limit, 5)`,
+          [email]
+        )) as any;
+
+        if (updateResult && updateResult.affectedRows > 0) {
+          const [rows] = (await connection.execute(
+            `SELECT daily_serp_credits_used, daily_serp_credits_limit FROM users WHERE email = ? LIMIT 1`,
+            [email]
+          )) as any;
+          const row = rows?.[0];
+          const limit = row ? Number(row.daily_serp_credits_limit ?? 5) : 5;
+          const used = row ? Number(row.daily_serp_credits_used ?? 1) : 1;
+          return {
+            success: true,
+            remainingCredits: Math.max(0, limit - used),
+            limit,
+            usedCredits: used,
+          };
+        }
+
+        const [userRows] = (await connection.execute(
+          `SELECT status, daily_serp_credits_used, daily_serp_credits_limit FROM users WHERE email = ? LIMIT 1`,
+          [email]
+        )) as any;
+        const user = userRows?.[0];
+        if (!user) {
+          return { success: false, remainingCredits: 0, limit: 0, usedCredits: 0, error: 'User account not found.' };
+        }
+        if (user.status === 'suspended') {
+          return {
+            success: false,
+            remainingCredits: 0,
+            limit: Number(user.daily_serp_credits_limit ?? 5),
+            usedCredits: Number(user.daily_serp_credits_used ?? 0),
+            error: 'Your account has been suspended by an administrator.',
+          };
+        }
+
+        const limit = Number(user.daily_serp_credits_limit ?? 5);
+        const used = Number(user.daily_serp_credits_used ?? 0);
+        return {
+          success: false,
+          remainingCredits: Math.max(0, limit - used),
+          limit,
+          usedCredits: used,
+          error: `Daily keyword search limit reached (${used}/${limit} searches used today). Resets in 24 hours.`,
+        };
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to atomicReserveUserSerpCredit in MySQL:', error);
+    }
+  }
+
+  const user = memoryUserStore.get(email);
+  if (!user) {
+    return { success: false, remainingCredits: 0, limit: 0, usedCredits: 0, error: 'User not found' };
+  }
+  if (user.status === 'suspended') {
+    return {
+      success: false,
+      remainingCredits: 0,
+      limit: user.daily_serp_credits_limit ?? 5,
+      usedCredits: user.daily_serp_credits_used ?? 0,
+      error: 'Account suspended',
+    };
+  }
+
+  const now = Date.now();
+  const lastReset = user.last_serp_reset ? new Date(user.last_serp_reset).getTime() : 0;
+  if (!lastReset || now - lastReset >= 24 * 60 * 60 * 1000) {
+    user.daily_serp_credits_used = 0;
+    user.last_serp_reset = new Date();
+  }
+
+  const limit = user.daily_serp_credits_limit ?? 5;
+  const used = user.daily_serp_credits_used ?? 0;
+  if (used < limit) {
+    user.daily_serp_credits_used = used + 1;
+    return {
+      success: true,
+      remainingCredits: Math.max(0, limit - user.daily_serp_credits_used),
+      limit,
+      usedCredits: user.daily_serp_credits_used,
+    };
+  }
+
+  return {
+    success: false,
+    remainingCredits: 0,
+    limit,
+    usedCredits: used,
+    error: `Daily keyword search limit reached (${used}/${limit} searches used today).`,
+  };
+}
+
+/**
+ * Atomically refunds 1 SERP keyword search credit if upstream SERP provider fails
+ */
+export async function atomicRefundUserSerpCredit(email: string): Promise<boolean> {
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `UPDATE users
+           SET daily_serp_credits_used = GREATEST(0, COALESCE(daily_serp_credits_used, 0) - 1)
+           WHERE email = ?`,
+          [email]
+        );
+        return true;
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed to atomicRefundUserSerpCredit in MySQL:', error);
+    }
+  }
+
+  const user = memoryUserStore.get(email);
+  if (user) {
+    user.daily_serp_credits_used = Math.max(0, (user.daily_serp_credits_used ?? 0) - 1);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Enforces daily keyword search quota for unauthenticated guests by IP (default 5 per 24h)
+ */
+export async function reserveDistributedGuestSerpQuota(
+  ip: string,
+  maxSearches: number = 5,
+  windowMs: number = 24 * 60 * 60 * 1000
+): Promise<{
+  allowed: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+}> {
+  const bucketKey = `serp_guest:${ip}`;
+  const now = Date.now();
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        // 1. Atomic increment for active window under quota limit
+        const [incResult] = (await connection.execute(
+          `UPDATE rate_limit_buckets
+           SET count_val = count_val + 1
+           WHERE bucket_key = ? AND reset_at > ? AND count_val < ?`,
+          [bucketKey, now, maxSearches]
+        )) as any;
+
+        if (incResult && incResult.affectedRows > 0) {
+          const [rows] = (await connection.execute(
+            `SELECT count_val FROM rate_limit_buckets WHERE bucket_key = ? LIMIT 1`,
+            [bucketKey]
+          )) as any;
+          const used = Number(rows?.[0]?.count_val || 1);
+          return {
+            allowed: true,
+            used,
+            limit: maxSearches,
+            remaining: Math.max(0, maxSearches - used),
+          };
+        }
+
+        // 2. Check whether bucket is missing/expired or already exhausted
+        const [rows] = (await connection.execute(
+          `SELECT count_val, reset_at FROM rate_limit_buckets WHERE bucket_key = ? LIMIT 1`,
+          [bucketKey]
+        )) as any;
+
+        const existing = rows?.[0];
+        if (!existing || Number(existing.reset_at) <= now) {
+          const nextReset = now + windowMs;
+          await connection.execute(
+            `INSERT INTO rate_limit_buckets (bucket_key, count_val, reset_at)
+             VALUES (?, 1, ?)
+             ON DUPLICATE KEY UPDATE
+               count_val = IF(reset_at <= ?, 1, count_val + 1),
+               reset_at = IF(reset_at <= ?, VALUES(reset_at), reset_at)`,
+            [bucketKey, nextReset, now, now]
+          );
+          const [afterRows] = (await connection.execute(
+            `SELECT count_val FROM rate_limit_buckets WHERE bucket_key = ? LIMIT 1`,
+            [bucketKey]
+          )) as any;
+          const used = Number(afterRows?.[0]?.count_val || 1);
+          return {
+            allowed: used <= maxSearches,
+            used,
+            limit: maxSearches,
+            remaining: Math.max(0, maxSearches - used),
+          };
+        }
+
+        const currentCount = Number(existing.count_val || maxSearches);
+        return {
+          allowed: false,
+          used: currentCount,
+          limit: maxSearches,
+          remaining: 0,
+        };
+      } finally {
+        connection.release();
+      }
+    } catch (error) {
+      console.error('[DB Error] Failed reserveDistributedGuestSerpQuota:', error);
+    }
+  }
+
+  const mem = memoryGuestSerpQuota.get(bucketKey);
+  if (!mem || mem.resetAt <= now) {
+    memoryGuestSerpQuota.set(bucketKey, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, used: 1, limit: maxSearches, remaining: Math.max(0, maxSearches - 1) };
+  }
+  if (mem.count >= maxSearches) {
+    return { allowed: false, used: mem.count, limit: maxSearches, remaining: 0 };
+  }
+  mem.count += 1;
+  return { allowed: true, used: mem.count, limit: maxSearches, remaining: Math.max(0, maxSearches - mem.count) };
+}
+
+export async function refundDistributedGuestSerpQuota(ip: string): Promise<void> {
+  const bucketKey = `serp_guest:${ip}`;
+  const db = getPool();
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `UPDATE rate_limit_buckets SET count_val = GREATEST(0, count_val - 1) WHERE bucket_key = ?`,
+          [bucketKey]
+        );
+      } finally {
+        connection.release();
+      }
+    } catch {
+      // Ignore refund failure
+    }
+  }
+  const mem = memoryGuestSerpQuota.get(bucketKey);
+  if (mem) {
+    mem.count = Math.max(0, mem.count - 1);
+  }
+}
+
+/**
  * Fetches all registered users for the Admin Console
  */
 export async function getAllUsers(): Promise<DbUser[]> {
@@ -1619,7 +1969,7 @@ export async function getAllUsers(): Promise<DbUser[]> {
       const connection = await db.getConnection();
       try {
         const [rows] = await connection.execute(
-          `SELECT id, name, email, image, provider, provider_id, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, role, status, last_credit_reset, last_audit_reset, created_at FROM users ORDER BY created_at DESC`
+          `SELECT id, name, email, image, provider, provider_id, daily_ai_credits_used, daily_ai_credits_limit, daily_audit_credits_used, daily_audit_credits_limit, daily_serp_credits_used, daily_serp_credits_limit, role, status, last_credit_reset, last_audit_reset, last_serp_reset, created_at FROM users ORDER BY created_at DESC`
         );
         return rows as DbUser[];
       } finally {
@@ -1646,6 +1996,8 @@ export async function adminUpdateUser(
     daily_ai_credits_used?: number;
     daily_audit_credits_limit?: number;
     daily_audit_credits_used?: number;
+    daily_serp_credits_limit?: number;
+    daily_serp_credits_used?: number;
     role?: 'user' | 'pro' | 'admin';
     status?: 'active' | 'suspended';
   }
@@ -1675,6 +2027,14 @@ export async function adminUpdateUser(
         if (updates.daily_audit_credits_used !== undefined) {
           setClauses.push('daily_audit_credits_used = ?');
           values.push(updates.daily_audit_credits_used);
+        }
+        if (updates.daily_serp_credits_limit !== undefined) {
+          setClauses.push('daily_serp_credits_limit = ?');
+          values.push(updates.daily_serp_credits_limit);
+        }
+        if (updates.daily_serp_credits_used !== undefined) {
+          setClauses.push('daily_serp_credits_used = ?');
+          values.push(updates.daily_serp_credits_used);
         }
         if (updates.role !== undefined) {
           setClauses.push('role = ?');
@@ -1708,6 +2068,8 @@ export async function adminUpdateUser(
     if (updates.daily_ai_credits_used !== undefined) user.daily_ai_credits_used = updates.daily_ai_credits_used;
     if (updates.daily_audit_credits_limit !== undefined) user.daily_audit_credits_limit = updates.daily_audit_credits_limit;
     if (updates.daily_audit_credits_used !== undefined) user.daily_audit_credits_used = updates.daily_audit_credits_used;
+    if (updates.daily_serp_credits_limit !== undefined) user.daily_serp_credits_limit = updates.daily_serp_credits_limit;
+    if (updates.daily_serp_credits_used !== undefined) user.daily_serp_credits_used = updates.daily_serp_credits_used;
     if (updates.role !== undefined) user.role = updates.role;
     if (updates.status !== undefined) user.status = updates.status;
     return true;
@@ -3223,6 +3585,8 @@ export interface AnnouncementBannerConfig {
 export interface CreditLimitsConfig {
   freeUserDailyCredits: number;
   proUserDailyCredits: number;
+  freeUserDailySerpCredits?: number;
+  proUserDailySerpCredits?: number;
 }
 
 export type AiFeatureKey =
@@ -3292,6 +3656,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfigurations = {
   credits: {
     freeUserDailyCredits: 5,
     proUserDailyCredits: 50,
+    freeUserDailySerpCredits: 5,
+    proUserDailySerpCredits: 50,
   },
   aiControls: {
     globalAiEnabled: true,
@@ -3514,6 +3880,15 @@ export async function updateSiteConfigurations(
           );
         }
 
+        if (applyToExistingFreeUsers && newConfig.credits?.freeUserDailySerpCredits !== undefined) {
+          queries.push(
+            connection.execute(
+              `UPDATE users SET daily_serp_credits_limit = ? WHERE (role IS NULL OR role = 'user')`,
+              [newConfig.credits.freeUserDailySerpCredits]
+            )
+          );
+        }
+
         await Promise.all(queries);
       } finally {
         connection.release();
@@ -3527,6 +3902,14 @@ export async function updateSiteConfigurations(
     for (const user of memoryUserStore.values()) {
       if (user.role !== 'pro') {
         user.daily_ai_credits_limit = newConfig.credits.freeUserDailyCredits;
+      }
+    }
+  }
+
+  if (applyToExistingFreeUsers && newConfig.credits?.freeUserDailySerpCredits !== undefined) {
+    for (const user of memoryUserStore.values()) {
+      if (!user.role || user.role === 'user') {
+        user.daily_serp_credits_limit = newConfig.credits.freeUserDailySerpCredits;
       }
     }
   }
@@ -4656,6 +5039,96 @@ export async function setPersistentCachedUrlAudit(
   } catch (err) {
     console.error('[DB URL Audit Cache Error]:', err);
   }
+}
+
+export async function getPersistentCachedSerpResult(
+  keyword: string,
+  gl: string = 'us'
+): Promise<any | null> {
+  const normalizedQuery = keyword.trim().toLowerCase().replace(/\s+/g, ' ');
+  const normalizedGl = (gl || 'us').trim().toLowerCase();
+  const cacheKey = `${normalizedQuery}::${normalizedGl}`;
+  const queryHash = sha256Hex(cacheKey);
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        const [rows] = (await connection.execute(
+          `SELECT result_json, expires_at FROM serp_query_cache WHERE query_hash = ? LIMIT 1`,
+          [queryHash]
+        )) as any;
+        if (!rows || rows.length === 0) return null;
+        const row = rows[0];
+        if (Number(row.expires_at) < Date.now()) {
+          await connection.execute(`DELETE FROM serp_query_cache WHERE query_hash = ?`, [queryHash]).catch(() => {});
+          return null;
+        }
+        return JSON.parse(row.result_json);
+      } finally {
+        connection.release();
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  const mem = memorySerpCache.get(queryHash);
+  if (!mem) return null;
+  if (mem.expiresAt < Date.now()) {
+    memorySerpCache.delete(queryHash);
+    return null;
+  }
+  return mem.payload;
+}
+
+export async function setPersistentCachedSerpResult(
+  keyword: string,
+  gl: string,
+  provider: string,
+  payload: unknown,
+  ttlMs: number = 72 * 60 * 60 * 1000
+): Promise<void> {
+  const normalizedQuery = keyword.trim().toLowerCase().replace(/\s+/g, ' ');
+  const normalizedGl = (gl || 'us').trim().toLowerCase();
+  const cacheKey = `${normalizedQuery}::${normalizedGl}`;
+  const queryHash = sha256Hex(cacheKey);
+  const expiresAt = Date.now() + ttlMs;
+  const db = getPool();
+
+  if (db) {
+    try {
+      await initDatabaseTables();
+      const connection = await db.getConnection();
+      try {
+        await connection.execute(
+          `INSERT INTO serp_query_cache (query_hash, normalized_query, country_code, provider, result_json, expires_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             provider = VALUES(provider),
+             result_json = VALUES(result_json),
+             expires_at = VALUES(expires_at)`,
+          [
+            queryHash,
+            normalizedQuery.slice(0, 250),
+            normalizedGl.slice(0, 10),
+            provider.slice(0, 32),
+            JSON.stringify(payload),
+            expiresAt,
+          ]
+        );
+      } finally {
+        connection.release();
+      }
+    } catch (err) {
+      console.error('[DB SERP Cache Error]:', err);
+    }
+    return;
+  }
+
+  memorySerpCache.set(queryHash, { payload, expiresAt });
 }
 
 export async function saveCrawlJobRecord(job: {

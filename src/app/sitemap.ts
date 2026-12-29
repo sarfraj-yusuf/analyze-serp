@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // emitting artificial deployment dates or arbitrary timestamps.
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}` },
+    { url: `${baseUrl}/tools` },
     { url: `${baseUrl}/featured-snippet-optimizer` },
     { url: `${baseUrl}/content-scratchpad` },
     { url: `${baseUrl}/internal-link-mapper` },

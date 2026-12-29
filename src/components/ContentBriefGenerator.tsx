@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { SinglePageAudit } from '@/types/seo';
+import { SinglePageAudit, AuditWorkspaceMode, SerpPaaItem, KeywordGapItem } from '@/types/seo';
 import { analyzeKeywordGaps } from '@/lib/keyword-gap';
 import {
   FileCode,
@@ -22,6 +22,7 @@ import {
   Award,
   FileEdit,
   ChevronDown,
+  HelpCircle,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
@@ -48,14 +49,20 @@ interface ContentBriefGeneratorProps {
   results: SinglePageAudit[];
   targetUrl?: string;
   targetKeyword?: string;
+  auditMode?: AuditWorkspaceMode;
+  peopleAlsoAsk?: SerpPaaItem[];
 }
 
 export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
   results,
   targetUrl,
   targetKeyword: initialTargetKeyword,
+  auditMode = 'compare',
+  peopleAlsoAsk = [],
 }) => {
+  const isBlueprint = auditMode === 'blueprint';
   const [copied, setCopied] = useState(false);
+  const [copiedDraft, setCopiedDraft] = useState(false);
   const [customKeyword, setCustomKeyword] = useState<string>(initialTargetKeyword || '');
   const [isAiWriterOpen, setIsAiWriterOpen] = useState(false);
   const [isSchemaModalOpen, setIsSchemaModalOpen] = useState(false);
@@ -171,18 +178,23 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
   // Compute Keyword Gaps for the brief
   const gapAnalysis = useMemo(() => {
     if (validResults.length < 2) {
-      return { yourPageMissingGaps: [], keywordGaps: [] };
+      return {
+        yourPageMissingGaps: [] as KeywordGapItem[],
+        keywordGaps: [] as KeywordGapItem[],
+        commonCoreKeywords: [] as KeywordGapItem[],
+      };
     }
     return analyzeKeywordGaps(validResults, effectiveTargetUrl);
   }, [validResults, effectiveTargetUrl]);
 
-  const topGaps = (
-    gapAnalysis.yourPageMissingGaps && gapAnalysis.yourPageMissingGaps.length > 0
+  const gapPool: KeywordGapItem[] =
+    !isBlueprint && gapAnalysis.yourPageMissingGaps && gapAnalysis.yourPageMissingGaps.length > 0
       ? gapAnalysis.yourPageMissingGaps
-      : gapAnalysis.keywordGaps
-  )
-    .slice(0, 14)
-    .map((g) => g.phrase);
+      : gapAnalysis.keywordGaps.length > 0
+      ? gapAnalysis.keywordGaps
+      : gapAnalysis.commonCoreKeywords || [];
+
+  const topGaps: string[] = gapPool.slice(0, 14).map((g) => g.phrase);
 
   // Aggregate word count benchmark
   const avgWordCount = Math.round(
@@ -242,6 +254,62 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
 
   if (validResults.length === 0) return null;
 
+  const capitalizedKeyword =
+    activeTargetKeyword.charAt(0).toUpperCase() + activeTargetKeyword.slice(1);
+
+  const starterHeadings = aggregatedHeadings
+    .filter((h) => h.level === 'H2')
+    .slice(0, 7);
+
+  const paaQuestionsForDraft =
+    peopleAlsoAsk.length > 0
+      ? peopleAlsoAsk.map((p) => p.question)
+      : [
+          `What is ${activeTargetKeyword}?`,
+          `How does ${activeTargetKeyword} work?`,
+          `What should you look for when choosing ${activeTargetKeyword}?`,
+        ];
+
+  const starterDraftMarkdown = `# ${capitalizedKeyword}: Complete Guide
+
+[Opening Hook: Directly answer what ${activeTargetKeyword} is and who this guide helps within the first 80–100 words. Include "${activeTargetKeyword}" naturally.]
+
+${
+  starterHeadings.length > 0
+    ? starterHeadings
+        .map(
+          (h) => `## ${h.text}
+
+[Write 120–200 clear, practical words covering "${h.text}".${topGaps.length > 0 ? ` Try weaving in related terms like "${topGaps[0]}" naturally.` : ''}]`
+        )
+        .join('\n\n')
+    : `## Key Benefits of ${capitalizedKeyword}
+
+[Explain the core advantages with concrete examples and bullet points.]
+
+## How to Get Started With ${capitalizedKeyword}
+
+[Provide numbered, step-by-step instructions.]`
+}
+
+## Frequently Asked Questions
+
+${paaQuestionsForDraft
+  .slice(0, 5)
+  .map(
+    (q) => `### ${q}
+
+[Give a direct, 40–60 word answer here to target Featured Snippets & People Also Ask.]`
+  )
+  .join('\n\n')}
+`.trim();
+
+  const handleCopyStarterDraft = () => {
+    navigator.clipboard.writeText(starterDraftMarkdown);
+    setCopiedDraft(true);
+    setTimeout(() => setCopiedDraft(false), 2000);
+  };
+
   // Build Markdown Brief string
   const markdownBrief = `# Evidence-Based SEO Content Brief & Outline
 **Target Focus Query**: "${activeTargetKeyword}"
@@ -261,14 +329,18 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
 
 ---
 
-## Missing Keyword & Entity Opportunities (SERP Evidence)
+## ${isBlueprint ? 'Must-Include SERP Terms & Topics' : 'Missing Keyword & Entity Opportunities (SERP Evidence)'}
 ${
   topGaps.length > 0
-    ? topGaps.map((g) => `- **${g}** *(Used repeatedly across ranking competitors)*`).join('\n')
+    ? topGaps.map((g: string) => `- **${g}** *(Used repeatedly across ranking competitors)*`).join('\n')
     : '- No major keyword gaps detected.'
 }
 
----
+${
+  peopleAlsoAsk.length > 0
+    ? `---\n\n## Google People Also Ask Questions (Live SERP)\n${peopleAlsoAsk.map((p) => `- **${p.question}**`).join('\n')}\n`
+    : ''
+}---
 
 ## Synthesized Competitor Heading Architecture
 ${aggregatedHeadings
@@ -499,6 +571,69 @@ ${aggregatedHeadings
             )}
           </div>
         </div>
+      </div>
+
+      {/* 1.5 Ready-to-Edit Starter Content Draft (Primary in Blueprint Mode) */}
+      <div className="p-4 sm:p-5 rounded-xl bg-emerald-500/[0.06] dark:bg-emerald-500/[0.07] border border-emerald-500/25 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <FileEdit className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <h5 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                {isBlueprint ? 'Your Ready-to-Write Starter Draft' : 'Starter Article Draft Template'}
+              </h5>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Pre-structured with an SEO H1, top competitor H2 subheadings, and {peopleAlsoAsk.length > 0 ? 'live Google People Also Ask FAQ questions' : 'FAQ placeholders'}.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyStarterDraft}
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+            >
+              {copiedDraft ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedDraft ? 'Draft Copied!' : 'Copy Draft'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsScratchpadOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-[0.98]"
+            >
+              <FileEdit className="w-3.5 h-3.5" />
+              <span>Edit in Live Scratchpad</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {isBlueprint && (
+          <pre className="p-3.5 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-white/10 text-[11.5px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed max-h-[260px] overflow-y-auto modal-scroll">
+            {starterDraftMarkdown}
+          </pre>
+        )}
+
+        {peopleAlsoAsk.length > 0 && (
+          <div className="pt-2 border-t border-emerald-500/15 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+              <HelpCircle className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Live Google &ldquo;People Also Ask&rdquo; Questions to Answer ({peopleAlsoAsk.length})</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {peopleAlsoAsk.map((paa, idx) => (
+                <span
+                  key={idx}
+                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-700 dark:text-slate-300"
+                >
+                  {paa.question}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Target Keyword Input & Quick-Select Suggestions */}
@@ -935,11 +1070,11 @@ ${aggregatedHeadings
         <ContentScratchpadModal
           isOpen={isScratchpadOpen}
           onClose={() => setIsScratchpadOpen(false)}
-          initialTitle={validResults[0]?.meta?.title || `${activeTargetKeyword.charAt(0).toUpperCase() + activeTargetKeyword.slice(1)}: Complete Guide`}
-          initialContent={markdownBrief}
+          initialTitle={validResults[0]?.meta?.title || `${capitalizedKeyword}: Complete Guide`}
+          initialContent={starterDraftMarkdown}
           targetKeyword={activeTargetKeyword}
           targetWordCount={targetWordCount}
-          competitorKeywords={topGaps.map((g) => ({ phrase: g, targetMin: 2, targetMax: 5 }))}
+          competitorKeywords={topGaps.map((g: string) => ({ phrase: g, targetMin: 2, targetMax: 5 }))}
           suggestedHeadings={aggregatedHeadings.map((h) => ({ level: h.level.toLowerCase(), text: h.text }))}
           targetUrl={effectiveTargetUrl}
         />

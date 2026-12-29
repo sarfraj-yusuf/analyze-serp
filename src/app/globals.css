@@ -125,6 +125,40 @@
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
 }
 
+/* Precision SaaS Hero Backdrop: Lightweight pure-CSS grid + soft horizon aura (Zero 3D bloat) */
+.hero-grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 30%, transparent 100%);
+}
+
+.dark .hero-grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+.hero-ambient-glow {
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 35%,
+    rgba(16, 185, 129, 0.08) 0%,
+    rgba(14, 165, 233, 0.04) 45%,
+    transparent 75%
+  );
+}
+
+.dark .hero-ambient-glow {
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 35%,
+    rgba(16, 185, 129, 0.12) 0%,
+    rgba(56, 189, 248, 0.05) 45%,
+    transparent 75%
+  );
+}
+
 /* Hero Action Input Dock - Soft Grayish Ambient Elevation */
 .hero-input-dock {
   position: relative;

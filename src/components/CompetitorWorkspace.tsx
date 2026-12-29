@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { SinglePageAudit } from '@/types/seo';
+import { SinglePageAudit, AuditWorkspaceMode, SerpPaaItem } from '@/types/seo';
 import { analyzeSerpAlignment } from '@/lib/serp-decision-engine';
 import { SerpHeroHeader } from './SerpHeroHeader';
 import { SerpConsensusBlueprint } from './SerpConsensusBlueprint';
@@ -67,6 +67,8 @@ import {
   MoreHorizontal,
   Trophy,
   RefreshCw,
+  HelpCircle,
+  FileEdit,
 } from 'lucide-react';
 
 export type WorkspaceTab = 'overview' | 'keywords' | 'matrix' | 'inspector' | 'brief';
@@ -76,6 +78,8 @@ interface CompetitorWorkspaceProps {
   targetUrl?: string;
   targetKeyword?: string;
   urls?: string[];
+  auditMode?: AuditWorkspaceMode;
+  peopleAlsoAsk?: SerpPaaItem[];
   initialOpenDiff?: boolean;
   onStartNewAudit?: () => void;
   onEditUrls?: () => void;
@@ -87,13 +91,17 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
   targetUrl,
   targetKeyword,
   urls = [],
+  auditMode = 'compare',
+  peopleAlsoAsk = [],
   initialOpenDiff = false,
   onStartNewAudit,
   onEditUrls,
   onReRunAudit,
 }) => {
   const { data: session } = useSession();
+  const isBlueprint = auditMode === 'blueprint';
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => {
+    if (auditMode === 'blueprint') return 'brief';
     if (typeof window === 'undefined') return 'overview';
     try {
       const saved = sessionStorage.getItem('analyzeserp_active_tab') as WorkspaceTab | null;
@@ -103,6 +111,12 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
     } catch {}
     return 'overview';
   });
+
+  useEffect(() => {
+    if (auditMode === 'blueprint') {
+      setActiveTab('brief');
+    }
+  }, [auditMode]);
   const [activeUrlIndex, setActiveUrlIndex] = useState<number>(0);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [isDiffModalOpen, setIsDiffModalOpen] = useState(initialOpenDiff);
@@ -137,15 +151,24 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
   // Compute SERP alignment report
   const report = useMemo(() => {
     if (validResults.length === 0) return null;
-    return analyzeSerpAlignment(validResults, targetUrl, targetKeyword);
-  }, [validResults, targetUrl, targetKeyword]);
+    return analyzeSerpAlignment(validResults, targetUrl, targetKeyword, {
+      mode: auditMode,
+      peopleAlsoAsk,
+    });
+  }, [validResults, targetUrl, targetKeyword, auditMode, peopleAlsoAsk]);
 
   const availableTabs: WorkspaceTab[] = useMemo(() => {
+    if (isBlueprint) {
+      const tabs: WorkspaceTab[] = ['brief'];
+      if (validResults.length >= 2) tabs.push('keywords', 'matrix');
+      tabs.push('inspector');
+      return tabs;
+    }
     const tabs: WorkspaceTab[] = ['overview'];
     if (validResults.length >= 2) tabs.push('keywords', 'matrix');
     tabs.push('inspector', 'brief');
     return tabs;
-  }, [validResults.length]);
+  }, [validResults.length, isBlueprint]);
 
   if (!results || results.length === 0) {
     return null;
@@ -201,11 +224,20 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
     return null;
   }
 
-  const effectiveTargetUrl = targetUrl || validResults[0]?.url || '';
-  const targetAudit = validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
-  const competitorAudits = validResults.filter((r) => r.url !== effectiveTargetUrl);
+  const effectiveTargetUrl = isBlueprint ? '' : targetUrl || validResults[0]?.url || '';
+  const targetAudit = isBlueprint
+    ? undefined
+    : validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
+  const competitorAudits = isBlueprint
+    ? validResults
+    : validResults.filter((r) => r.url !== effectiveTargetUrl);
   const competitorUrls = competitorAudits.map((r) => r.url);
   const competitorCount = competitorUrls.length;
+  const avgCompetitorWords =
+    validResults.length > 0
+      ? Math.round(validResults.reduce((acc, r) => acc + (r.wordCount || 0), 0) / validResults.length)
+      : 1200;
+  const blueprintTargetWords = Math.round(avgCompetitorWords * 1.15);
   const bestCompetitor = competitorAudits.length > 0
     ? competitorAudits.reduce((best, curr) => {
         const scoreAudit = (a: SinglePageAudit) => {
@@ -426,6 +458,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     <span>{copied ? 'Summary Copied!' : 'Copy Summary'}</span>
                   </button>
 
+                  {!isBlueprint && targetAudit && (
                   <button
                     type="button"
                     onClick={() => {
@@ -437,6 +470,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     <GitCompare className="size-3.5 text-slate-400 shrink-0" />
                     <span>Compare Before &amp; After</span>
                   </button>
+                  )}
 
                   <button
                     type="button"
@@ -456,6 +490,102 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         </div>
 
         {/* Tier 2: Balanced 2-Column Cockpit Body */}
+        {isBlueprint ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 items-stretch">
+            {/* Left Column (7 Cols): Blueprint Context & Benchmarked Rivals */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-4 min-w-0">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center gap-1.5">
+                    <FileEdit className="size-3" />
+                    <span>Content Blueprint &amp; Starter Draft</span>
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    &bull; No target URL entered yet
+                  </span>
+                </div>
+
+                <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+                  {targetKeyword
+                    ? `Ranking Blueprint for “${targetKeyword}”`
+                    : 'SERP Content Blueprint & Starter Draft'}
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+                  Built from {competitorCount} top-ranking competitor{competitorCount > 1 ? 's' : ''}. Use the starter draft, subheadings, and People Also Ask questions below to write a page engineered to rank.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                  Benchmarked {competitorCount} ranking page{competitorCount > 1 ? 's' : ''}:
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {competitorUrls.map((cUrl, cIdx) => {
+                    let host = '';
+                    try {
+                      host = new URL(cUrl).hostname.replace(/^www\./, '');
+                    } catch {
+                      host = cUrl;
+                    }
+                    const compAudit = validResults.find((r) => r.url === cUrl);
+                    return (
+                      <a
+                        key={cIdx}
+                        href={cUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05] border border-slate-200/50 dark:border-white/[0.05] text-slate-700 dark:text-slate-300 font-mono text-xs flex items-center gap-1.5 transition-colors group max-w-[260px]"
+                        title={cUrl}
+                      >
+                        <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="truncate font-medium">{host}</span>
+                        {compAudit?.wordCount ? (
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                            ({compAudit.wordCount.toLocaleString()}w)
+                          </span>
+                        ) : null}
+                        <ExternalLink className="size-3 text-slate-400 group-hover:text-emerald-500 shrink-0 transition-colors" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column (5 Cols): Blueprint Targets */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-3 lg:border-l lg:border-slate-100 dark:lg:border-white/5 lg:pl-6 pt-3 lg:pt-0">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
+                    Target Length
+                  </span>
+                  <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-100">
+                    ~{blueprintTargetWords.toLocaleString()}w
+                  </span>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
+                    SERP PAA Questions
+                  </span>
+                  <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                    {peopleAlsoAsk.length > 0 ? `${peopleAlsoAsk.length} captured` : 'From headings'}
+                  </span>
+                </div>
+              </div>
+
+              {onEditUrls && (
+                <button
+                  type="button"
+                  onClick={onEditUrls}
+                  className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1 transition-colors self-start cursor-pointer group"
+                >
+                  <span>Have your own URL? Add it to compare</span>
+                  <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 items-stretch">
           
           {/* Left Column (7 Cols): Benchmark Arena (Target Page vs Competitors) */}
@@ -647,6 +777,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           </div>
 
         </div>
+        )}
 
       </div>
 
@@ -676,7 +807,8 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         onKeyDown={handleTabsKeyDown}
         className="sticky top-[var(--navbar-height,4rem)] z-30 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] backdrop-blur-xl flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs"
       >
-        {/* Tab 1: Overview */}
+        {/* Tab 1: Overview (hidden in Blueprint mode where Content Blueprint & Draft leads) */}
+        {!isBlueprint && (
         <Tooltip content="Summary & What to Fix" side="bottom">
           <button
             id="tab-overview"
@@ -696,6 +828,30 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <span>Overview</span>
           </button>
         </Tooltip>
+        )}
+
+        {/* Blueprint Tab first in Blueprint Mode */}
+        {isBlueprint && (
+          <Tooltip content="Starter Draft, Headings & People Also Ask" side="bottom">
+            <button
+              id="tab-brief"
+              role="tab"
+              aria-selected={activeTab === 'brief'}
+              aria-controls="panel-brief"
+              tabIndex={activeTab === 'brief' ? 0 : -1}
+              type="button"
+              onClick={() => handleTabSwitch('brief')}
+              className={`px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeTab === 'brief'
+                  ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-2xs font-semibold border border-slate-200/50 dark:border-white/[0.06]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-white/5 font-medium border border-transparent'
+              }`}
+            >
+              <FileText className="size-3.5" />
+              <span>Blueprint &amp; Draft</span>
+            </button>
+          </Tooltip>
+        )}
 
         {/* Tab 2: Keywords */}
         {validResults.length >= 2 && (
@@ -765,7 +921,8 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           </button>
         </Tooltip>
 
-        {/* Tab 5: Content Brief */}
+        {/* Tab 5: Content Brief (Compare Mode) */}
+        {!isBlueprint && (
         <Tooltip content="Ready-to-write article outline" side="bottom">
           <button
             id="tab-brief"
@@ -785,6 +942,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <span>Content Outline</span>
           </button>
         </Tooltip>
+        )}
       </div>
 
       {/* 3. TAB WORKSPACE CONTENTS */}
@@ -823,6 +981,40 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             {report.serpConsensusPatterns && report.serpConsensusPatterns.length > 0 && (
               <div id="consensus-blueprint-section">
                 <SerpConsensusBlueprint patterns={report.serpConsensusPatterns} />
+              </div>
+            )}
+
+            {/* Live Google People Also Ask Questions */}
+            {peopleAlsoAsk.length > 0 && (
+              <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-3">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.04]">
+                  <div className="flex items-center gap-2">
+                    <HelpCircle className="size-4 text-emerald-500 shrink-0" />
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      Google People Also Ask Questions
+                    </h4>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    {peopleAlsoAsk.length} live questions
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {peopleAlsoAsk.map((paa, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06] space-y-1"
+                    >
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                        {paa.question}
+                      </p>
+                      {paa.snippet && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                          {paa.snippet}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -915,6 +1107,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               results={validResults}
               targetUrl={effectiveTargetUrl}
               targetKeyword={targetKeyword}
+              auditMode={auditMode}
             />
           </div>
         )}
@@ -978,7 +1171,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <div className="p-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] shadow-xs">
               <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
                 {results.map((audit, idx) => {
-                  const isTarget = audit.url === effectiveTargetUrl;
+                  const isTarget = !isBlueprint && audit.url === effectiveTargetUrl;
                   const isSelected = activeUrlIndex === idx;
                   const isFailed = audit.status === 'error';
                   let host = '';
@@ -1058,10 +1251,12 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div>
                 <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-                  Content Outline
+                  {isBlueprint ? 'Content Blueprint & Starter Draft' : 'Content Outline'}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  A ready-to-use heading structure and word-count guide based on what ranks best.
+                  {isBlueprint
+                    ? 'A ready-to-edit starter draft, heading structure, and keyword checklist built from top-ranking competitors.'
+                    : 'A ready-to-use heading structure and word-count guide based on what ranks best.'}
                 </p>
               </div>
             </div>
@@ -1069,6 +1264,8 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               results={validResults}
               targetUrl={effectiveTargetUrl}
               targetKeyword={targetKeyword}
+              auditMode={auditMode}
+              peopleAlsoAsk={peopleAlsoAsk}
             />
           </div>
         )}
@@ -1076,11 +1273,11 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
       </div>
 
       {/* Branded White-Label PDF Export Modal */}
-      {isPdfModalOpen && targetAudit && (
+      {isPdfModalOpen && (targetAudit || validResults[0]) && (
         <WhiteLabelPdfModal
           isOpen={isPdfModalOpen}
           onClose={() => setIsPdfModalOpen(false)}
-          audit={targetAudit}
+          audit={targetAudit || validResults[0]}
           targetKeyword={targetKeyword}
         />
       )}
@@ -1115,7 +1312,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         <ShareAuditModal
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}
-          targetUrl={effectiveTargetUrl}
+          targetUrl={effectiveTargetUrl || validResults[0]?.url || ''}
           alignmentScore={report.alignmentScore}
           targetKeyword={targetKeyword}
           verdictHeadline={report.verdictHeadline}

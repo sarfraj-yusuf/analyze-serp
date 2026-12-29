@@ -13,35 +13,54 @@ import {
   AlertCircle,
   Sparkles,
   Layers,
-  ShieldCheck,
   ArrowRight,
   Clock,
   ChevronDown,
-  ChevronUp,
   Key,
-  Target,
   HelpCircle,
   BookOpen,
   ExternalLink,
-  Users,
-  Compass,
-  Gauge,
-  FileCheck,
-  Check,
-  Eye,
-  Palette,
-  Link2,
-  GitFork,
+  ListChecks,
+  FileText,
   RotateCcw,
   RefreshCw,
-  Network,
-  FileEdit,
+  Check,
+  Globe,
 } from 'lucide-react';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { SpotlightCard } from '@/components/SpotlightCard';
-import { SerpComparisonToggle } from '@/components/SerpComparisonToggle';
 import { SampleComparisonPreview } from '@/components/SampleComparisonPreview';
+import { SerpCompetitorSelector } from '@/components/SerpCompetitorSelector';
 import { normalizeUrl, isValidUrl } from '@/lib/url-utils';
+import { SerpLookupPayload } from '@/types/seo';
+
+const HOME_FAQS = [
+  {
+    question: 'How does AnalyzeSERP compare my page against competitors?',
+    answer:
+      'AnalyzeSERP crawls your target page and up to 4 competitor URLs in parallel, parses their live HTML, and compares keyword coverage, heading depth (H1–H6), search intent signals, schema markup, and technical speed side by side.',
+  },
+  {
+    question: 'How does the keyword gap matrix find missing topics?',
+    answer:
+      'Our engine extracts 1-gram, 2-gram, and 3-gram phrases from clean body text across all audited pages, filters out UI boilerplate and brand noise, and highlights phrases repeated across ranking competitors that are missing or underused on your page.',
+  },
+  {
+    question: 'Do I need an account or credit card to run an audit?',
+    answer:
+      'No signup or credit card is required to run competitor audits. Creating a free account unlocks cloud audit history, saved snapshots, and AI-assisted fix recommendations.',
+  },
+  {
+    question: 'Can I export the audit as a content brief or client report?',
+    answer:
+      'Yes. You can copy or download a structured Markdown content outline (.md), CSV keyword gap matrix, or an unbranded White-Label PDF report customized with your agency name and notes.',
+  },
+  {
+    question: 'What if I only want a quick single-page check instead of a competitor audit?',
+    answer:
+      'Visit our Free Tools hub (/tools) for 10 focused single-purpose utilities including Redirect Chain Tracer, SERP Snippet Simulator, Site Speed TTFB, Readability, and Contrast Studio.',
+  },
+];
 
 const ProUpgradeModal = dynamic(
   () => import('@/components/ProUpgradeModal').then((mod) => mod.ProUpgradeModal),
@@ -52,184 +71,21 @@ const ProUpgradeModal = dynamic(
 
 const ACTIVE_AUDIT_STORAGE_KEY = 'analyzeserp_active_audit_session';
 
-interface PersistedAuditSession {
-  urls: string[];
-  targetKeyword: string;
-  savedAt: number;
-}
-
-type ToolCategory = 'all' | 'content' | 'technical' | 'accessibility';
-
-interface StandaloneToolItem {
-  id: string;
-  title: string;
-  description: string;
-  href: string;
-  category: 'content' | 'technical' | 'accessibility';
-  icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
-  iconText: string;
-  iconBorder: string;
-  hoverBorder: string;
-  hoverText: string;
-  actionText: string;
-}
-
-const TOOL_CATEGORIES = [
-  { id: 'all', label: 'All Tools', count: 10 },
-  { id: 'content', label: 'On-Page & Content', count: 4 },
-  { id: 'technical', label: 'Technical SEO', count: 4 },
-  { id: 'accessibility', label: 'Accessibility & UX', count: 2 },
-] as const;
-
-const STANDALONE_TOOLS: StandaloneToolItem[] = [
-  // Technical SEO (4)
-  {
-    id: 'technical-health',
-    title: 'Technical Health',
-    description: 'DOM depth, SSL cipher validation, status codes, and robots indexation directives.',
-    href: '/technical-health',
-    category: 'technical',
-    icon: ShieldCheck,
-    iconBg: 'bg-blue-500/10',
-    iconText: 'text-blue-600 dark:text-blue-400',
-    iconBorder: 'border-blue-500/20',
-    hoverBorder: 'hover:border-blue-500/40',
-    hoverText: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
-    actionText: 'Launch audit',
-  },
-  {
-    id: 'site-speed',
-    title: 'Site Speed & TTFB',
-    description: 'Server response latency, DNS timing breakdown, and Core Web Vitals readiness.',
-    href: '/site-speed-checker',
-    category: 'technical',
-    icon: Gauge,
-    iconBg: 'bg-amber-500/10',
-    iconText: 'text-amber-600 dark:text-amber-400',
-    iconBorder: 'border-amber-500/20',
-    hoverBorder: 'hover:border-amber-500/40',
-    hoverText: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
-    actionText: 'Test speed',
-  },
-  {
-    id: 'redirect-tracer',
-    title: 'Redirect Chain Tracer',
-    description: 'Trace multi-hop HTTP redirect pathways and detect infinite redirection loops.',
-    href: '/redirect-checker',
-    category: 'technical',
-    icon: GitFork,
-    iconBg: 'bg-sky-500/10',
-    iconText: 'text-sky-600 dark:text-sky-400',
-    iconBorder: 'border-sky-500/20',
-    hoverBorder: 'hover:border-sky-500/40',
-    hoverText: 'group-hover:text-sky-600 dark:group-hover:text-sky-400',
-    actionText: 'Trace chain',
-  },
-  {
-    id: 'internal-link-checker',
-    title: 'Internal Link Checker',
-    description: 'Map on-page destination hubs, inspect internal link density, and audit anchor text distribution.',
-    href: '/internal-link-mapper',
-    category: 'technical',
-    icon: Network,
-    iconBg: 'bg-purple-500/10',
-    iconText: 'text-purple-600 dark:text-purple-400',
-    iconBorder: 'border-purple-500/20',
-    hoverBorder: 'hover:border-purple-500/40',
-    hoverText: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
-    actionText: 'Check internal links',
-  },
-  // On-Page & Content (4)
-  {
-    id: 'serp-snippet-preview',
-    title: 'SERP Snippet Simulator',
-    description: 'Preview Google desktop and mobile title & meta snippet truncation boundaries in real-time.',
-    href: '/serp-snippet-preview',
-    category: 'content',
-    icon: Eye,
-    iconBg: 'bg-violet-500/10',
-    iconText: 'text-violet-600 dark:text-violet-400',
-    iconBorder: 'border-violet-500/20',
-    hoverBorder: 'hover:border-violet-500/40',
-    hoverText: 'group-hover:text-violet-600 dark:group-hover:text-violet-400',
-    actionText: 'Preview SERP',
-  },
-  {
-    id: 'featured-snippet-optimizer',
-    title: 'Snippet Optimizer',
-    description: 'Format definition bait, comparison tables, and ordered step lists to win Google Position 0.',
-    href: '/featured-snippet-optimizer',
-    category: 'content',
-    icon: Target,
-    iconBg: 'bg-cyan-500/10',
-    iconText: 'text-cyan-600 dark:text-cyan-400',
-    iconBorder: 'border-cyan-500/20',
-    hoverBorder: 'hover:border-cyan-500/40',
-    hoverText: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400',
-    actionText: 'Optimize snippets',
-  },
-  {
-    id: 'content-scratchpad',
-    title: 'Content Scratchpad',
-    description: 'Real-time drafting canvas with live keyword density, heading distribution, and word metrics.',
-    href: '/content-scratchpad',
-    category: 'content',
-    icon: FileEdit,
-    iconBg: 'bg-emerald-500/10',
-    iconText: 'text-emerald-600 dark:text-emerald-400',
-    iconBorder: 'border-emerald-500/20',
-    hoverBorder: 'hover:border-emerald-500/40',
-    hoverText: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
-    actionText: 'Draft content',
-  },
-  {
-    id: 'readability-tone',
-    title: 'Readability & Tone',
-    description: 'Calculate Flesch Reading Ease, grade level complexity, and sentence syllable rhythm.',
-    href: '/readability',
-    category: 'content',
-    icon: FileCheck,
-    iconBg: 'bg-teal-500/10',
-    iconText: 'text-teal-600 dark:text-teal-400',
-    iconBorder: 'border-teal-500/20',
-    hoverBorder: 'hover:border-teal-500/40',
-    hoverText: 'group-hover:text-teal-600 dark:group-hover:text-teal-400',
-    actionText: 'Analyze tone',
-  },
-  // Accessibility & UX (2)
-  {
-    id: 'contrast-checker',
-    title: 'Color Contrast Studio',
-    description: 'Validate text and UI contrast ratios against official W3C accessibility compliance.',
-    href: '/contrast-checker',
-    category: 'accessibility',
-    icon: Palette,
-    iconBg: 'bg-emerald-500/10',
-    iconText: 'text-emerald-600 dark:text-emerald-400',
-    iconBorder: 'border-emerald-500/20',
-    hoverBorder: 'hover:border-emerald-500/40',
-    hoverText: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
-    actionText: 'Check contrast',
-  },
-  {
-    id: 'affiliate-link-checker',
-    title: 'Affiliate Link Validator',
-    description: 'Audit rel="sponsored" and rel="nofollow" attributes for FTC & search safety.',
-    href: '/affiliate-link-checker',
-    category: 'accessibility',
-    icon: Link2,
-    iconBg: 'bg-indigo-500/10',
-    iconText: 'text-indigo-600 dark:text-indigo-400',
-    iconBorder: 'border-indigo-500/20',
-    hoverBorder: 'hover:border-indigo-500/40',
-    hoverText: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400',
-    actionText: 'Audit tags',
-  },
-];
-
 export default function Home() {
   const router = useRouter();
+  const [inputMode, setInputMode] = useState<'keyword' | 'urls'>('keyword');
+
+  // By Keyword mode state
+  const [kwQuery, setKwQuery] = useState<string>('');
+  const [kwCountry, setKwCountry] = useState<string>('us');
+  const [kwYourUrl, setKwYourUrl] = useState<string>('');
+  const [kwYourUrlError, setKwYourUrlError] = useState<string | null>(null);
+  const [isFetchingSerp, setIsFetchingSerp] = useState<boolean>(false);
+  const [serpData, setSerpData] = useState<(SerpLookupPayload & { cached?: boolean }) | null>(null);
+  const [selectedSerpUrls, setSelectedSerpUrls] = useState<string[]>([]);
+  const [serpQuota, setSerpQuota] = useState<{ remaining: number; limit: number; used: number } | null>(null);
+
+  // By URLs mode state
   const [urls, setUrls] = useState<string[]>(['', '']);
   const [targetKeyword, setTargetKeyword] = useState<string>('');
   const [isKeywordExpanded, setIsKeywordExpanded] = useState<boolean>(false);
@@ -241,15 +97,21 @@ export default function Home() {
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
   const [isCooldownActive, setIsCooldownActive] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [selectedToolCategory, setSelectedToolCategory] = useState<ToolCategory>('all');
-
-  const filteredTools = selectedToolCategory === 'all'
-    ? STANDALONE_TOOLS
-    : STANDALONE_TOOLS.filter((tool) => tool.category === selectedToolCategory);
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
+
+  useEffect(() => {
+    fetch('/api/serp')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.quota) {
+          setSerpQuota(data.quota);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -360,6 +222,95 @@ export default function Home() {
     router.push(`/audit?urls=${encodeURIComponent(sampleUrls.join(','))}&keyword=${encodeURIComponent(sampleKw)}`);
   };
 
+  const handleToggleSerpUrl = (url: string) => {
+    setSelectedSerpUrls((prev) => {
+      if (prev.includes(url)) {
+        return prev.filter((item) => item !== url);
+      }
+      if (prev.length >= 4) return prev;
+      return [...prev, url];
+    });
+  };
+
+  const handleKeywordLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setKwYourUrlError(null);
+
+    const trimmedKw = kwQuery.trim();
+    if (trimmedKw.length < 2) {
+      setErrorMsg('Please enter a target keyword (at least 2 characters) to find top ranking competitors.');
+      return;
+    }
+
+    const trimmedYourUrl = kwYourUrl.trim();
+    if (trimmedYourUrl && !isValidUrl(trimmedYourUrl)) {
+      setKwYourUrlError('Invalid URL format (e.g. https://yourdomain.com/page)');
+      return;
+    }
+
+    // If SERP results are already loaded for this exact keyword & country, launch audit directly!
+    if (
+      serpData &&
+      serpData.keyword.toLowerCase() === trimmedKw.toLowerCase() &&
+      serpData.gl === kwCountry
+    ) {
+      if (selectedSerpUrls.length === 0) {
+        setErrorMsg('Please select at least 1 competitor URL from the list above.');
+        return;
+      }
+
+      setIsSubmitting(true);
+      const queryParams = new URLSearchParams();
+      if (trimmedYourUrl) {
+        const normYour = normalizeUrl(trimmedYourUrl);
+        const dedupedComps = selectedSerpUrls.filter(
+          (u) => u.toLowerCase() !== normYour.toLowerCase()
+        );
+        const finalUrls = [normYour, ...dedupedComps].slice(0, 5);
+        queryParams.set('urls', finalUrls.join(','));
+      } else {
+        queryParams.set('urls', selectedSerpUrls.slice(0, 4).join(','));
+        queryParams.set('mode', 'blueprint');
+      }
+      queryParams.set('keyword', serpData.keyword);
+      queryParams.set('gl', serpData.gl);
+      router.push(`/audit?${queryParams.toString()}`);
+      return;
+    }
+
+    setIsFetchingSerp(true);
+    try {
+      const res = await fetch('/api/serp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyword: trimmedKw, gl: kwCountry }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data?.quota) {
+        setSerpQuota(data.quota);
+      }
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not fetch Google SERP results.');
+      }
+
+      const payload = data as SerpLookupPayload & { cached?: boolean };
+      setSerpData(payload);
+
+      // Auto-select up to 4 non-forum results (fall back to top organic if fewer non-forum)
+      const nonForum = payload.organic.filter((r) => !r.isForumOrSocial).slice(0, 4);
+      const defaultSelected =
+        nonForum.length >= 2
+          ? nonForum.map((r) => r.link)
+          : payload.organic.slice(0, 4).map((r) => r.link);
+      setSelectedSerpUrls(defaultSelected);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to fetch SERP competitors.');
+    } finally {
+      setIsFetchingSerp(false);
+    }
+  };
+
   const handleAuditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -445,10 +396,16 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-[var(--text-primary)] selection:bg-emerald-500 selection:text-black transition-colors duration-200">
       <Navbar onOpenProModal={() => setIsProModalOpen(true)} />
 
-      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main id="main-content" className="relative flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-12 space-y-10">
+        {/* Precision CSS Grid + Soft Ambient Glow Backdrop (Zero 3D Bloat) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[560px] -z-10 overflow-hidden">
+          <div className="hero-grid-backdrop absolute inset-0" />
+          <div className="hero-ambient-glow absolute inset-0" />
+        </div>
+
         {/* AnalyzeSERP Brand Hero */}
         <div className="text-center space-y-2.5 max-w-3xl mx-auto pt-2 pb-1">
-          {process.env.NEXT_PUBLIC_SHOW_PRICING === 'true' && (
+          {process.env.NEXT_PUBLIC_SHOW_PRICING === 'true' ? (
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 mb-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Public Beta: Free Multi-URL Audits &amp; PDF Reports</span>
@@ -460,14 +417,19 @@ export default function Home() {
                 $19/mo Free
               </button>
             </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 mb-0.5">
+              <Layers className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Competitor SERP Gap &amp; On-Page Optimizer</span>
+            </div>
           )}
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.03em] leading-tight">
-            Compare your page with a competitor&rsquo;s page
+            Compare your page with top competitors
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Paste your URL and up to 4 competitor URLs to compare content gaps, heading structure, and technical SEO side by side.
+            See why ranking pages beat yours &mdash; isolate missing keywords, heading gaps, and prioritized on-page fixes in ~30 seconds.
           </p>
         </div>
 
@@ -494,25 +456,237 @@ export default function Home() {
         )}
 
         {/* Audit Input Form Box */}
-        <div id="hero-audit-dock" className="max-w-[760px] mx-auto w-full scroll-mt-24">
-          <div className="glass-panel hero-input-dock p-5 sm:p-7 rounded-2xl border border-slate-200/90 dark:border-white/10 space-y-5 shadow-xs">
-            {/* Dock Top Utility Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 tracking-tight">
-                Compare Your Page Against Competitors
-              </span>
+        <div id="hero-audit-dock" className="max-w-4xl mx-auto w-full scroll-mt-24">
+          <div className="glass-panel hero-input-dock p-6 sm:p-8 rounded-2xl border border-slate-200/90 dark:border-white/10 space-y-5 shadow-xs">
+            {/* Dock Top Utility Header + Input Mode Switch */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08]" role="tablist" aria-label="Audit input mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inputMode === 'keyword'}
+                  onClick={() => {
+                    setInputMode('keyword');
+                    setErrorMsg(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    inputMode === 'keyword'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Key className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>By Keyword</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inputMode === 'urls'}
+                  onClick={() => {
+                    setInputMode('urls');
+                    setErrorMsg(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    inputMode === 'urls'
+                      ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5 text-slate-400" />
+                  <span>By URLs</span>
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={handleTrySample}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer py-1"
-                title="Auto-fill sample URLs to test competitor comparison"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Try Sample Audit</span>
-              </button>
+              <div className="flex items-center gap-3">
+                {inputMode === 'keyword' && serpQuota && (
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.06]">
+                    <span>{serpQuota.remaining}/{serpQuota.limit} searches today</span>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleTrySample}
+                  className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer py-1"
+                  title="Auto-fill sample URLs to test competitor comparison"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Try Sample Audit</span>
+                </button>
+              </div>
             </div>
 
+            {inputMode === 'keyword' ? (
+              <form onSubmit={handleKeywordLookup} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  {/* Target Keyword */}
+                  <div className="sm:col-span-9 space-y-1.5">
+                    <label htmlFor="kw-mode-query" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Target Keyword
+                    </label>
+                    <input
+                      id="kw-mode-query"
+                      type="text"
+                      placeholder="e.g. best crm for freelancers"
+                      value={kwQuery}
+                      onChange={(e) => {
+                        setKwQuery(e.target.value);
+                        if (serpData && e.target.value.trim().toLowerCase() !== serpData.keyword.toLowerCase()) {
+                          setSerpData(null);
+                          setSelectedSerpUrls([]);
+                        }
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      className="w-full px-4 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none transition-all border-l-4 border-l-emerald-500 border border-slate-200 dark:border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  {/* Country Selector */}
+                  <div className="sm:col-span-3 space-y-1.5">
+                    <label htmlFor="kw-mode-country" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Search Region
+                    </label>
+                    <div className="relative">
+                      <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        id="kw-mode-country"
+                        value={kwCountry}
+                        onChange={(e) => {
+                          setKwCountry(e.target.value);
+                          setSerpData(null);
+                          setSelectedSerpUrls([]);
+                        }}
+                        className="w-full pl-8 pr-3 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none border border-slate-200 dark:border-white/10 focus:border-emerald-500 cursor-pointer"
+                      >
+                        <option value="us">United States (US)</option>
+                        <option value="in">India (IN)</option>
+                        <option value="gb">United Kingdom (UK)</option>
+                        <option value="ca">Canada (CA)</option>
+                        <option value="au">Australia (AU)</option>
+                        <option value="de">Germany (DE)</option>
+                        <option value="sg">Singapore (SG)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional Your Page URL */}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <label htmlFor="kw-mode-your-url" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Your Page URL <span className="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Leave blank for a New Content Blueprint &amp; Starter Draft
+                    </span>
+                  </div>
+                  <input
+                    id="kw-mode-your-url"
+                    type="text"
+                    aria-invalid={Boolean(kwYourUrlError)}
+                    placeholder="https://yourdomain.com/your-page (optional)"
+                    value={kwYourUrl}
+                    onChange={(e) => {
+                      setKwYourUrl(e.target.value);
+                      if (kwYourUrlError) setKwYourUrlError(null);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    onBlur={() => {
+                      const val = kwYourUrl.trim();
+                      if (!val) return;
+                      if (isValidUrl(val)) {
+                        setKwYourUrl(normalizeUrl(val));
+                        setKwYourUrlError(null);
+                      } else {
+                        setKwYourUrlError('Invalid URL format (e.g. https://example.com/page)');
+                      }
+                    }}
+                    className={`w-full px-4 py-3 rounded-xl glass-input text-xs sm:text-sm focus:outline-none font-mono transition-all border border-slate-200 dark:border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 ${
+                      kwYourUrlError ? 'border-red-500/80 focus:border-red-500 focus:ring-red-500' : ''
+                    }`}
+                  />
+                  {kwYourUrlError && (
+                    <p role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{kwYourUrlError}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Inline SERP Selector once results arrive */}
+                {serpData && (
+                  <SerpCompetitorSelector
+                    serpData={serpData}
+                    selectedUrls={selectedSerpUrls}
+                    onToggleUrl={handleToggleSerpUrl}
+                    onReset={() => {
+                      setSerpData(null);
+                      setSelectedSerpUrls([]);
+                    }}
+                  />
+                )}
+
+                {errorMsg && (
+                  <div id="audit-error" role="alert" aria-live="polite" className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-600 dark:text-red-400 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{errorMsg}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInputMode('urls');
+                        setErrorMsg(null);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-red-500/25 text-[11px] font-semibold text-red-700 dark:text-red-300 cursor-pointer shrink-0"
+                    >
+                      Use By URLs
+                    </button>
+                  </div>
+                )}
+
+                {/* Action Button */}
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isFetchingSerp || isSubmitting}
+                    className="w-full py-3.5 sm:py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all duration-200 shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-[0.99] cursor-pointer disabled:opacity-50 group"
+                  >
+                    {isFetchingSerp ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Finding Top Google Competitors...</span>
+                      </>
+                    ) : isSubmitting ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Opening Workspace...</span>
+                      </>
+                    ) : serpData ? (
+                      <>
+                        <Search className="w-4 h-4" />
+                        <span>
+                          {kwYourUrl.trim()
+                            ? `Compare With Selected (${selectedSerpUrls.length})`
+                            : `Generate Content Blueprint & Draft (${selectedSerpUrls.length} Rivals)`}
+                        </span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4 transition-transform group-hover:scale-110" />
+                        <span>Find Top Competitors</span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </button>
+
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
+                    No login required &bull; 5 free keyword searches/day &bull; Auto-discovers Top 10 Google competitors &amp; PAA
+                  </p>
+                </div>
+              </form>
+            ) : (
             <form onSubmit={handleAuditSubmit} className="space-y-4">
               <div className="space-y-3.5">
                 {/* 1. Target URL (Your Page) */}
@@ -731,99 +905,43 @@ export default function Home() {
                 )}
               </div>
             </form>
+            )}
           </div>
         </div>
 
-        {/* Immediate Static Sample Report Preview */}
-        <SampleComparisonPreview onTrySample={handleTrySample} />
+        {/* Immediate Static Sample Report Preview (spaced comfortably below input dock) */}
+        <div className="pt-6 sm:pt-8">
+          <SampleComparisonPreview onTrySample={handleTrySample} />
+        </div>
 
         {/* Competitor SERP Intelligence Landing Content */}
-        <div className="max-w-5xl mx-auto space-y-16 pt-12 border-t border-slate-200/80 dark:border-white/[0.08]">
-            {/* 1. How It Works & Target Personas */}
-            <section className="space-y-6">
-              <div className="space-y-2 text-center max-w-2xl mx-auto">
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 [letter-spacing:-0.025em]">
-                  Why Benchmark Multi-URL Competitor Signals?
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  The pages ranking on Page 1 demonstrate exactly what Google expects for a search query. By extracting real-time DOM differences across competitors, you isolate actionable content and technical gaps with zero guesswork.
-                </p>
-              </div>
+        <div className="max-w-5xl mx-auto space-y-12 pt-10 border-t border-slate-200/80 dark:border-white/[0.08]">
+            {/* Compact Audience & Value Strip */}
+            <div className="px-4 py-3 rounded-xl glass-panel border border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>Built for SEO Consultants, Content Teams &amp; SaaS Founders</span>
+              </span>
+              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">&bull;</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>Live HTML Parsing (Zero Hallucinations)</span>
+              </span>
+              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">&bull;</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <span>Markdown Brief &amp; White-Label PDF Export</span>
+              </span>
+            </div>
 
-              {/* Persona Chip Bar */}
-              <div className="p-3.5 sm:p-4 rounded-xl glass-panel border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
-                  <Users className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Engineered for High-Output Search Teams:</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-slate-300 font-medium">
-                  <span>Technical SEOs</span>
-                  <span className="text-slate-300 dark:text-slate-700">•</span>
-                  <span>Content Directors</span>
-                  <span className="text-slate-300 dark:text-slate-700">•</span>
-                  <span>Agency Consultants</span>
-                  <span className="text-slate-300 dark:text-slate-700">•</span>
-                  <span>Growth Founders</span>
-                </div>
-              </div>
-
-              {/* 3 Step Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
-                  <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      STEP 01
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-                      Input Up to 5 Competitor URLs
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Enter your own target page alongside up to 4 ranking competitors, product review pages, or category hubs into the input dock above.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
-                  <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      STEP 02
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-                      Real-Time Signal &amp; Gap Extraction
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Our fast crawler inspects live HTML across all pages in parallel—pinpointing title pixel limits, missing headings, keyword gaps, and site speed.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
-                  <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      STEP 03
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-                      Export Roadmap &amp; Briefs
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Review missing keywords and phrases, prioritize quick-win content fixes, and export an unbranded executive Markdown brief or White-Label client PDF report.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 2. Interactive Before vs After SERP Simulator */}
-            <SerpComparisonToggle />
-
-            {/* 3. 4-Pillar Competitor Intelligence Bento Grid (with Magnetic Spotlight) */}
+            {/* Core Capabilities (2x2 Grid aligned with /audit workspace) */}
             <section id="features" className="space-y-6 scroll-mt-24">
               <div className="space-y-2 text-center max-w-2xl mx-auto">
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-                  The 4 Pillars of Live Competitor Analysis
+                  Everything You Get in Every Competitor Audit
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Every metric is measured against authoritative Google Search Central standards and W3C specifications.
+                  Clear gaps, prioritized actions, and exportable outlines — built directly from top-ranking competitor pages.
                 </p>
               </div>
 
@@ -841,11 +959,11 @@ export default function Home() {
                     Keyword &amp; Topic Gaps
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Compare phrase frequencies and uncover high-impact search terms top-ranking competitors target that your page is missing.
+                    Compare 1-gram, 2-gram, and 3-gram usage across pages to pinpoint exact terms ranking competitors cover that your page misses.
                   </p>
                 </SpotlightCard>
 
-                {/* Pillar 2: Heading Structure (H1–H6) */}
+                {/* Pillar 2: Heading & Subtopic Blueprint */}
                 <SpotlightCard
                   variant="cyan"
                   className="h-full"
@@ -855,50 +973,50 @@ export default function Home() {
                     <BookOpen className="w-4 h-4" />
                   </div>
                   <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
-                    Heading Structure (H1–H6)
+                    Heading &amp; Subtopic Blueprint
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Map outline hierarchies side-by-side to fix skipped levels, resolve duplicate H1s, and match competitor content depth.
+                    Inspect H1&ndash;H6 hierarchies, FAQ sections, and word count depth side by side so your page answers every expected user question.
                   </p>
                 </SpotlightCard>
 
-                {/* Pillar 3: Google SERP Pixel Preview */}
+                {/* Pillar 3: Prioritized Action Roadmap */}
                 <SpotlightCard
                   variant="emerald"
                   className="h-full"
                   innerClassName="p-5 sm:p-6 flex flex-col justify-start space-y-3 flex-1"
                 >
                   <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center border border-violet-500/20 group-hover:scale-105 transition-transform">
-                    <Compass className="w-4 h-4" />
+                    <ListChecks className="w-4 h-4" />
                   </div>
                   <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                    Google SERP Pixel Preview
+                    Prioritized Action Roadmap
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Simulate desktop and mobile SERP title boundaries in real time to prevent truncated headlines and awkward ellipses.
+                    Skip generic 100-warning dumps. Get fixes sorted by Impact &times; Effort (&ldquo;Do First&rdquo;) plus a safeguard list of what is already working.
                   </p>
                 </SpotlightCard>
 
-                {/* Pillar 4: Page Speed & Technical Health */}
+                {/* Pillar 4: Content Outline & Client PDFs */}
                 <SpotlightCard
                   variant="purple"
                   className="h-full"
                   innerClassName="p-5 sm:p-6 flex flex-col justify-start space-y-3 flex-1"
                 >
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 group-hover:scale-105 transition-transform">
-                    <Gauge className="w-4 h-4" />
+                    <FileText className="w-4 h-4" />
                   </div>
                   <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                    Page Speed &amp; Technical Health
+                    Content Outline &amp; Client PDFs
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Benchmark server latency (TTFB), document size, canonical directives, and Core Web Vitals against rival pages.
+                    Turn audit findings into a ready-to-write Markdown brief, draft in the live scratchpad, or export unbranded White-Label PDF reports.
                   </p>
                 </SpotlightCard>
               </div>
             </section>
 
-            {/* 3. Frequently Asked Questions (Accordion) */}
+            {/* Frequently Asked Questions (Accordion) */}
             <section className="space-y-6 max-w-4xl mx-auto">
               <div className="space-y-2 text-center">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
@@ -909,7 +1027,7 @@ export default function Home() {
                   Frequently Asked Questions
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Answers to common questions about competitor SEO analysis and multi-URL benchmarks.
+                  Quick answers on competitor audits, keyword gap scoring, and exports.
                 </p>
               </div>
 
@@ -920,93 +1038,20 @@ export default function Home() {
                   __html: JSON.stringify({
                     '@context': 'https://schema.org',
                     '@type': 'FAQPage',
-                    mainEntity: [
-                      {
-                        '@type': 'Question',
-                        name: 'What makes AnalyzeSERP faster and more accurate than AI scraper tools?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'Unlike generative AI tools that synthesize approximate summaries, AnalyzeSERP inspects real-time source code directly in under 500 milliseconds—returning exact structural tags, heading hierarchies, and word counts with zero synthetic guesswork.',
-                        },
+                    mainEntity: HOME_FAQS.map((faq) => ({
+                      '@type': 'Question',
+                      name: faq.question,
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: faq.answer,
                       },
-                      {
-                        '@type': 'Question',
-                        name: 'Can I compare multiple competitor URLs side by side?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'Yes. You can paste up to 5 URLs to benchmark title tag pixel widths, heading hierarchy depth, word volume, Flesch reading levels, and Core Web Vitals side by side in a synchronized comparison matrix.',
-                        },
-                      },
-                      {
-                        '@type': 'Question',
-                        name: 'How does the keyword gap matrix calculate missing phrases?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'Our engine analyzes full text from all audited URLs and extracts single words, two-word combinations, and three-word phrases. It calculates keyword frequency across all competitor pages and highlights terms that appear repeatedly across top-ranking rivals but are missing or underutilized on your page.',
-                        },
-                      },
-                      {
-                        '@type': 'Question',
-                        name: 'What are the daily audit limits during the Public Beta?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'During our Public Beta, AnalyzeSERP is 100% free! You can run batches of up to 5 URLs at a time with a quick 120-second cooldown reset. There are no paywalls or credit card requirements.',
-                        },
-                      },
-                      {
-                        '@type': 'Question',
-                        name: 'Do I need an account or credit card to run competitor audits?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'No account or credit card is required to perform audits. You can immediately paste competitor URLs and generate instant audit reports. Creating a free account enables persistent audit logging.',
-                        },
-                      },
-                      {
-                        '@type': 'Question',
-                        name: 'Can I export the competitor audit results into a client-ready brief?',
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: 'Yes. You can export a comprehensive Markdown content brief (.md) or generate a 3-page unbranded Executive White-Label Vector PDF report customized with your agency name, client URL, and consultant notes.',
-                        },
-                      },
-                    ],
+                    })),
                   }),
                 }}
               />
 
               <div className="space-y-2.5">
-                {[
-                  {
-                    question: 'What makes AnalyzeSERP faster and more accurate than AI scraper tools?',
-                    answer:
-                      'Unlike generative AI tools that synthesize approximate summaries, AnalyzeSERP inspects real-time source code directly in under 500 milliseconds—returning exact structural tags, heading hierarchies, and word counts with zero synthetic guesswork.',
-                  },
-                  {
-                    question: 'Can I compare multiple competitor URLs side by side?',
-                    answer:
-                      'Yes. You can paste up to 5 URLs (your page plus 4 competitors) to benchmark title tag pixel widths, heading hierarchy depth, word volume, Flesch reading levels, and Core Web Vitals side by side in a synchronized comparison matrix.',
-                  },
-                  {
-                    question: 'How does the keyword gap matrix calculate missing phrases?',
-                    answer:
-                      'Our engine analyzes full text from all audited URLs and extracts single words, two-word combinations, and three-word phrases. It calculates the frequency across all competitor pages and highlights terms that appear repeatedly across top-ranking rivals but are absent or underutilized on your page.',
-                  },
-                  {
-                    question: 'What are the daily audit limits during the Public Beta?',
-                    answer:
-                      'During our Public Beta, AnalyzeSERP is 100% free! You can run batches of up to 5 URLs at a time with a quick 120-second cooldown reset. There are no paywalls or credit card requirements.',
-                  },
-                  {
-                    question: 'Do I need an account or credit card to run competitor audits?',
-                    answer:
-                      'No account or credit card is required to perform audits. You can immediately paste competitor URLs and generate instant audit reports. Creating a free account enables persistent audit logging and workspace history.',
-                  },
-                  {
-                    question: 'Can I export the competitor audit results into a client-ready brief?',
-                    answer:
-                      'Yes. You can export a comprehensive Markdown content brief (.md) or generate a 3-page unbranded Executive White-Label Vector PDF report customized with your agency name, client URL, and consultant notes.',
-                  },
-                ].map((faq, index) => {
+                {HOME_FAQS.map((faq, index) => {
                   const isOpen = openFaqIndex === index;
                   return (
                     <div
@@ -1047,102 +1092,26 @@ export default function Home() {
               </div>
             </section>
 
-            {/* 4. Standalone Micro-Diagnostics Suite */}
-            <section className="p-6 sm:p-8 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200/70 dark:border-white/[0.06]">
-                <div className="space-y-1.5 max-w-2xl">
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-                    Zero-Latency Single-Purpose Diagnostic Utilities
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Need an isolated check without executing a full multi-competitor SERP crawl? Launch dedicated micro-engines engineered for immediate, deterministic verification.
-                  </p>
-                </div>
-                <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 bg-slate-100 dark:bg-white/[0.03] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/[0.06]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{STANDALONE_TOOLS.length} Dedicated Utilities</span>
-                </div>
+            {/* 4. Compact Free Utilities Hub Bridge (keeps Homepage laser-focused on Flagship) */}
+            <section className="p-4 sm:p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
+                  Single-Check Utilities
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+                  Need a quick isolated check instead of a full competitor audit?
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Run standalone tools for Redirect Chains, SERP Snippet Width, TTFB Speed, Readability, and Contrast Studio.
+                </p>
               </div>
-
-              {/* Segmented Filter Tabs */}
-              <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Tool Categories">
-                {TOOL_CATEGORIES.map((tab) => {
-                  const isSelected = selectedToolCategory === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setSelectedToolCategory(tab.id as ToolCategory)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                        isSelected
-                          ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-semibold shadow-xs'
-                          : 'bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200/80 dark:border-white/[0.06] hover:bg-slate-200/60 dark:hover:bg-white/[0.08]'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                          isSelected
-                            ? 'bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 font-bold'
-                            : 'bg-slate-200/70 dark:bg-white/10 text-slate-500 dark:text-slate-400'
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                {filteredTools.map((tool) => {
-                  const Icon = tool.icon;
-                  return (
-                    <Link
-                      key={tool.id}
-                      href={tool.href}
-                      className={`p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] ${tool.hoverBorder} hover:bg-white dark:hover:bg-white/[0.04] transition-all flex flex-col justify-between space-y-3 group shadow-xs hover:shadow-md`}
-                    >
-                      <div className="space-y-2">
-                        <div
-                          className={`w-8 h-8 rounded-lg ${tool.iconBg} ${tool.iconText} flex items-center justify-center border ${tool.iconBorder} group-hover:scale-105 transition-transform`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4
-                            className={`text-xs font-bold text-slate-800 dark:text-slate-100 ${tool.hoverText} transition-colors`}
-                          >
-                            {tool.title}
-                          </h4>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-1">
-                            {tool.description}
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        className={`pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400 ${tool.hoverText} transition-colors`}
-                      >
-                        <span>{tool.actionText}</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Bottom Reassurance Ribbon */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200/70 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
-                <div className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Fast, live HTML analysis &bull; Zero third-party telemetry &bull; 100% Free Public Beta</span>
-                </div>
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                  <ExternalLink className="w-3 h-3" />
-                  <span>W3C &amp; Google Search Central Compliant</span>
-                </div>
-              </div>
+              <Link
+                href="/tools"
+                className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 border border-slate-200/80 dark:border-white/10 transition-colors shrink-0 self-start sm:self-center"
+              >
+                <span>Browse Free Tools (10)</span>
+                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
+              </Link>
             </section>
           </div>
       </main>

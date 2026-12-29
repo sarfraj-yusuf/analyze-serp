@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { SinglePageAudit, KeywordGapItem } from '@/types/seo';
+import { SinglePageAudit, KeywordGapItem, AuditWorkspaceMode } from '@/types/seo';
 import { analyzeKeywordGaps } from '@/lib/keyword-gap';
 import {
   Target,
@@ -28,6 +28,7 @@ interface KeywordGapMatrixProps {
   results: SinglePageAudit[];
   targetUrl?: string;
   targetKeyword?: string;
+  auditMode?: AuditWorkspaceMode;
 }
 
 type GapStatusTab = 'yourGaps' | 'common' | 'allGaps' | 'all';
@@ -37,6 +38,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   results,
   targetUrl: initialTargetUrl,
   targetKeyword,
+  auditMode = 'compare',
 }) => {
   const validResults = useMemo(
     () => (results || []).filter((r) => r.status === 'success'),
@@ -46,7 +48,9 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   const [targetUrl, setTargetUrl] = useState<string>(
     initialTargetUrl || validResults[0]?.url || ''
   );
-  const [activeTab, setActiveTab] = useState<GapStatusTab>('yourGaps');
+  const [activeTab, setActiveTab] = useState<GapStatusTab>(
+    auditMode === 'blueprint' ? 'common' : 'yourGaps'
+  );
   const [activeGram, setActiveGram] = useState<NGramFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedWords, setCopiedWords] = useState(false);

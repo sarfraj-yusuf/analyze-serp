@@ -146,68 +146,79 @@ interface CompactToolDockProps {
 }
 
 export function CompactToolDock({ currentTool, className = '' }: CompactToolDockProps) {
-  // Filter out the current tool so the page never links to itself
-  const visibleTools = ALL_TOOLS.filter((t) => t.id !== currentTool);
+  // Filter out the current tool and separate flagship hub from secondary utilities
+  const secondaryTools = ALL_TOOLS.filter((t) => t.id !== currentTool && t.id !== 'home');
 
   return (
     <section
-      aria-label="Related Diagnostic Tools"
-      className={`p-4 sm:p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-3 ${className}`}
+      aria-label="Competitor Audit & Related Tools"
+      className={`p-4 sm:p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-4 ${className}`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/5">
+      {/* Spoke -> Hub Flagship Conversion Bridge */}
+      {currentTool !== 'home' && (
+        <div className="p-4 rounded-xl bg-emerald-500/[0.07] dark:bg-emerald-500/[0.08] border border-emerald-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <Layers className="w-3.5 h-3.5" />
+              <span>Flagship Platform</span>
+            </div>
+            <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              See why ranking competitors beat your page
+            </h4>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Run a side-by-side Competitor SERP Audit to uncover missing keywords, heading gaps, and prioritized fixes in ~30s.
+            </p>
+          </div>
+
+          <Link
+            href="/"
+            className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition-all shadow-xs shrink-0 self-start sm:self-center active:scale-[0.98]"
+          >
+            <span>Compare With Competitors</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
+
+      {/* Secondary Standalone Utilities */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-white/5">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
-            <Zap className="w-3.5 h-3.5" />
+          <div className="w-6 h-6 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 flex items-center justify-center border border-slate-200/80 dark:border-white/10 shrink-0">
+            <Zap className="w-3.5 h-3.5 text-emerald-500" />
           </div>
           <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-            Complementary Diagnostic Engines
-          </span>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 hidden md:inline">
-            &bull; Run zero-latency isolated audits across the AnalyzeSERP utility suite
+            Other Free SEO Utilities
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>10 Standalone Utilities</span>
-        </div>
+        <Link
+          href="/tools"
+          className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+        >
+          <span>View all tools</span>
+          <ArrowRight className="w-3 h-3" />
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
-        {visibleTools.map((tool) => {
-          const isHome = tool.id === 'home';
-          return (
-            <Link
-              key={tool.id}
-              href={tool.href}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium transition-all group shadow-2xs hover:shadow-xs border ${
-                isHome
-                  ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 hover:border-emerald-500 hover:bg-emerald-100/50 dark:hover:bg-emerald-900/30'
-                  : 'bg-slate-50/90 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-200 hover:border-emerald-500/40 hover:bg-white dark:hover:bg-white/[0.06]'
-              }`}
+        {secondaryTools.map((tool) => (
+          <Link
+            key={tool.id}
+            href={tool.href}
+            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all group shadow-2xs hover:shadow-xs border bg-slate-50/90 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-200 hover:border-emerald-500/40 hover:bg-white dark:hover:bg-white/[0.06]"
+          >
+            <div
+              className={`w-5 h-5 rounded-md ${tool.bgClass} flex items-center justify-center border shrink-0 group-hover:scale-105 transition-transform`}
             >
-              <div
-                className={`w-5 h-5 rounded-md ${tool.bgClass} flex items-center justify-center border shrink-0 group-hover:scale-105 transition-transform`}
-              >
-                <tool.icon className={`w-3 h-3 ${tool.colorClass}`} />
-              </div>
-              <span className="group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                {tool.name}
-              </span>
-              <span
-                className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold transition-colors ${
-                  isHome
-                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-slate-200/60 dark:bg-white/5 text-slate-500 dark:text-slate-400 group-hover:bg-emerald-500/10 group-hover:text-emerald-700 dark:group-hover:text-emerald-300'
-                }`}
-              >
-                {tool.badge}
-              </span>
-              {isHome && (
-                <ArrowRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
-              )}
-            </Link>
-          );
-        })}
+              <tool.icon className={`w-3 h-3 ${tool.colorClass}`} />
+            </div>
+            <span className="group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              {tool.name}
+            </span>
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold transition-colors bg-slate-200/60 dark:bg-white/5 text-slate-500 dark:text-slate-400 group-hover:bg-emerald-500/10 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+              {tool.badge}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );

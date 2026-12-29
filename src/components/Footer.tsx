@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
             </Link>
 
             <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
-              <strong>AnalyzeSERP.com</strong> is a fast, accurate competitor SEO auditor with an on-demand AI writing co-pilot. Built for content writers, SEO specialists, developers, and digital marketing agencies.
+              <strong>AnalyzeSERP.com</strong> is a competitor SERP gap &amp; on-page optimization workspace. Compare your page against ranking rivals, isolate missing topics, and ship prioritized SEO fixes faster.
             </p>
 
             {/* Live Operational Status Badge */}
@@ -34,10 +34,10 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: SERP & Content Intelligence */}
+          {/* Column 2: Core Product */}
           <div className="space-y-3">
             <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-              SERP &amp; Content
+              Core Product
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -45,31 +45,15 @@ export const Footer: React.FC = () => {
                   href="/"
                   className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
                 >
-                  Competitor Audit Suite
+                  Competitor SERP Audit
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/serp-snippet-preview"
+                  href="/audit"
                   className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
                 >
-                  SERP Snippet Simulator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/readability"
-                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
-                >
-                  Readability &amp; Tone Analyzer
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/featured-snippet-optimizer"
-                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
-                >
-                  Snippet Optimizer
+                  Audit Workspace
                 </Link>
               </li>
               <li>
@@ -82,21 +66,45 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/affiliate-link-checker"
+                  href="/featured-snippet-optimizer"
                   className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
                 >
-                  Affiliate Link Validator
+                  Snippet Optimizer
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/serp-snippet-preview"
+                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
+                >
+                  SERP Snippet Simulator
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/pdf-reports"
+                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
+                >
+                  White-Label PDF Reports
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Technical Health & Core Web Vitals */}
+          {/* Column 3: Free SEO Utilities */}
           <div className="space-y-3">
             <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-              Technical Health
+              Free SEO Utilities
             </h4>
             <ul className="space-y-2 text-xs">
+              <li>
+                <Link
+                  href="/tools"
+                  className="text-emerald-600 dark:text-emerald-400 hover:underline transition-colors inline-block py-0.5 font-semibold"
+                >
+                  All Free Tools (10)
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/technical-health"
@@ -123,18 +131,34 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/contrast-checker"
-                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
-                >
-                  Color Contrast Studio
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/internal-link-mapper"
                   className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
                 >
                   Internal Link Checker
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/readability"
+                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
+                >
+                  Readability &amp; Tone
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/affiliate-link-checker"
+                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
+                >
+                  Affiliate Link Validator
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contrast-checker"
+                  className="text-slate-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors inline-block py-0.5 font-medium"
+                >
+                  Color Contrast Studio
                 </Link>
               </li>
             </ul>
