@@ -12,6 +12,7 @@ export interface MetaData {
   ogDescription: string | null;
   ogImage: string | null;
   hasJsonLdSchema: boolean;
+  schemaTypes?: string[];
 }
 
 export interface HeadingItem {
@@ -146,12 +147,42 @@ export interface TopicalEntity {
   densityPercent: number;
 }
 
+export type PageFormatType =
+  | 'LISTICLE_COMPARISON'
+  | 'HOW_TO_GUIDE'
+  | 'PRODUCT_LANDING'
+  | 'TOOL_INTERACTIVE'
+  | 'REFERENCE_ARTICLE';
+
 export interface SearchIntentData {
   primaryIntent: 'INFORMATIONAL' | 'COMMERCIAL' | 'TRANSACTIONAL' | 'NAVIGATIONAL';
+  pageFormat?: PageFormatType;
   confidencePercent: number; // 0 - 100
   intentSignalsFound: string[];
   topicalEntities: TopicalEntity[];
   recommendations: string[];
+}
+
+export interface ContentFormatSignals {
+  tableCount: number;
+  listCount: number;
+  tocDetected: boolean;
+  videoEmbedCount: number;
+  hasAuthorSignal: boolean;
+  freshnessDate: string | null;
+}
+
+export interface DomainAuthorityInfo {
+  domain: string;
+  evaluatedHost?: string;
+  isSubdomainScore?: boolean;
+  pageRank: number; // 0 - 10 (OpenPageRank decimal)
+  globalRank: number | null;
+  referringDomains?: number | null;
+  momentum6m?: number | null;
+  momentum12m?: number | null;
+  trendDirection?: 'rising' | 'stable' | 'declining';
+  source: 'openpagerank';
 }
 
 export interface SpaDiagnostic {
@@ -191,6 +222,7 @@ export interface SinglePageAudit {
   fetchTimeMs: number;
   status: 'success' | 'error';
   errorMessage?: string;
+  serpRank?: number;
   wordCount: number;
   characterCount: number;
   readingTimeMinutes: number;
@@ -205,6 +237,8 @@ export interface SinglePageAudit {
   technicalAudit: TechnicalAudit;
   robotsValidation?: RobotsValidationResult;
   searchIntent?: SearchIntentData;
+  contentFormat?: ContentFormatSignals;
+  domainAuthority?: DomainAuthorityInfo;
   spaDiagnostic?: SpaDiagnostic;
 }
 
@@ -282,6 +316,22 @@ export interface SerpAlignmentReport {
   targetKeyword?: string;
   auditMode?: AuditWorkspaceMode;
   peopleAlsoAsk?: SerpPaaItem[];
+  wordCountBenchmark?: {
+    median: number;
+    q1: number;
+    q3: number;
+    targetMin: number;
+    targetMax: number;
+  };
+  authorityComparison?: {
+    targetPageRank?: number;
+    competitorMedianPageRank: number;
+    targetReferringDomains?: number | null;
+    competitorMedianReferringDomains?: number | null;
+    hasSignificantAuthorityGap: boolean;
+    risingCompetitors?: Array<{ domain: string; momentum6m: number }>;
+    summary: string;
+  };
   targetKeywordBreakdown?: TargetKeywordPageAnalysis;
   competitorKeywordCoverage?: {
     keyword: string;

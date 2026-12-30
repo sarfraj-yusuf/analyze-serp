@@ -18,6 +18,7 @@ import {
   getAdminActionLogs,
 } from '@/lib/db';
 import { getDetectedSuspiciousBots } from '@/lib/rate-limiter';
+import { fetchOpenPageRankUsage, isAuthorityLookupConfigured } from '@/lib/authority-client';
 
 import { verifyAdminSession } from '@/lib/auth-admin';
 
@@ -48,6 +49,7 @@ export async function GET(req: Request) {
       dailyGlobalAiUsage,
       apiErrorSpike,
       adminAuditLogs,
+      openPageRankUsage,
     ] = await Promise.all([
       getAllFeedback(),
       getActivityLogs(),
@@ -62,6 +64,7 @@ export async function GET(req: Request) {
       getDailyGlobalAiUsageToday(),
       getApiErrorSpikeStats(),
       getAdminActionLogs(200),
+      fetchOpenPageRankUsage(),
     ]);
 
     const gscOverview = await getAdminGscOverview(siteConfig.featureFlags.gscIntegration);
@@ -230,6 +233,8 @@ export async function GET(req: Request) {
       apiErrorSpike,
       gscOverview,
       adminAuditLogs,
+      openPageRankConfigured: isAuthorityLookupConfigured(),
+      openPageRankUsage,
       suspiciousBots: (() => {
         const liveBots = getDetectedSuspiciousBots();
         const bannedIpSet = new Set(bannedIps.map((b) => b.ip_address));

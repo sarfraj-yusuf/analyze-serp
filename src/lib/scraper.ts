@@ -1,5 +1,14 @@
 import * as cheerio from 'cheerio';
-import { MetaData, HeadingItem, ImageAudit, ImageItem, LinkAudit, LinkItem, SpaDiagnostic } from '@/types/seo';
+import {
+  MetaData,
+  HeadingItem,
+  ImageAudit,
+  ImageItem,
+  LinkAudit,
+  LinkItem,
+  SpaDiagnostic,
+  ContentFormatSignals,
+} from '@/types/seo';
 import { enhanceLinkAudit } from './link-inspector';
 import { validateUrlSafety, safeFetchWithSsrf } from './ssrf-protection';
 import { performSpaFallbackExtraction } from './spa-extractor';
@@ -25,7 +34,125 @@ export interface ScrapedRawDOM {
   linkAudit: LinkAudit;
   cleanBodyText: string;
   cheerioDom: cheerio.CheerioAPI;
+  contentFormat?: ContentFormatSignals;
   spaDiagnostic?: SpaDiagnostic;
+}
+
+/**
+ * Recursively collects @type names from parsed JSON-LD nodes (including @graph).
+ */
+function collectJsonLdTypes(node: any, out: Set<string>): void {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectJsonLdTypes(item, out);
+    return;
+  }
+  const rawType = node['@type'];
+  if (typeof rawType === 'string' && rawType.trim()) {
+    out.add(rawType.trim());
+  } else if (Array.isArray(rawType)) {
+    for (const t of rawType) {
+      if (typeof t === 'string' && t.trim()) out.add(t.trim());
+    }
+  }
+  if (Array.isArray(node['@graph'])) {
+    collectJsonLdTypes(node['@graph'], out);
+  }
+}
+
+function extractJsonLdDetails($: cheerio.CheerioAPI): {
+  schemaTypes: string[];
+  hasAuthorInJsonLd: boolean;
+  freshnessFromJsonLd: string | null;
+} {
+  const types = new Set<string>();
+  let hasAuthorInJsonLd = false;
+  let freshnessFromJsonLd: string | null = null;
+
+  const inspectMeta = (node: any) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach(inspectMeta);
+      return;
+    }
+    if (node.author) hasAuthorInJsonLd = true;
+    const rawDate = node.dateModified || node.datePublished;
+    if (!freshnessFromJsonLd && typeof rawDate === 'string' && rawDate.trim().length >= 8) {
+      freshnessFromJsonLd = rawDate.trim().slice(0, 10);
+    }
+    if (Array.isArray(node['@graph'])) inspectMeta(node['@graph']);
+  };
+
+  $('script[type="application/ld+json"]').each((_, el) => {
+    const raw = $(el).html()?.trim();
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      collectJsonLdTypes(parsed, types);
+      inspectMeta(parsed);
+    } catch {
+      // Ignore malformed JSON-LD blocks
+    }
+  });
+
+  return {
+    schemaTypes: Array.from(types).slice(0, 15),
+    hasAuthorInJsonLd,
+    freshnessFromJsonLd,
+  };
+}
+
+function extractContentFormatSignals(
+  $: cheerio.CheerioAPI,
+  hasAuthorInJsonLd: boolean,
+  freshnessFromJsonLd: string | null
+): ContentFormatSignals {
+  const contentScope = $('article').length > 0 ? $('article') : $('main').length > 0 ? $('main') : $('body');
+
+  const tableCount = contentScope
+    .find('table')
+    .filter((_, el) => $(el).find('tr').length >= 2)
+    .length;
+
+  const listCount = contentScope
+    .find('ul, ol')
+    .filter((_, el) => $(el).children('li').length >= 3)
+    .length;
+
+  const anchorJumpCount = contentScope.find('a[href^="#"]').filter((_, el) => {
+    const href = $(el).attr('href') || '';
+    return href.length > 1 && href !== '#top';
+  }).length;
+  const hasTocContainer =
+    $('[id*="toc" i], [class*="toc" i], [class*="table-of-contents" i], [aria-label*="table of contents" i]').length > 0;
+  const tocDetected = hasTocContainer || anchorJumpCount >= 3;
+
+  const videoEmbedCount = $(
+    'iframe[src*="youtube.com"], iframe[src*="youtu.be"], iframe[src*="vimeo.com"], video'
+  ).length;
+
+  const hasAuthorDom =
+    $('meta[name="author"]').length > 0 ||
+    $('a[rel="author"]').length > 0 ||
+    $('[itemprop="author"], [class*="author-name" i], [class*="byline" i]').length > 0;
+
+  const metaDate =
+    $('meta[property="article:modified_time"]').attr('content')?.trim() ||
+    $('meta[property="article:published_time"]').attr('content')?.trim() ||
+    $('meta[name="last-modified"]').attr('content')?.trim() ||
+    $('time[datetime]').first().attr('datetime')?.trim() ||
+    null;
+
+  const freshnessDate = freshnessFromJsonLd || (metaDate ? metaDate.slice(0, 10) : null);
+
+  return {
+    tableCount,
+    listCount,
+    tocDetected,
+    videoEmbedCount,
+    hasAuthorSignal: hasAuthorInJsonLd || hasAuthorDom,
+    freshnessDate,
+  };
 }
 
 /**
@@ -361,6 +488,12 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
   const ogDescription = $('meta[property="og:description"]').attr('content')?.trim() || null;
   const ogImage = resolveAssetUrl($('meta[property="og:image"]').attr('content'), effectiveBaseUrl);
   const hasJsonLdSchema = $('script[type="application/ld+json"]').length > 0;
+  const jsonLdDetails = extractJsonLdDetails($);
+  const contentFormat = extractContentFormatSignals(
+    $,
+    jsonLdDetails.hasAuthorInJsonLd,
+    jsonLdDetails.freshnessFromJsonLd
+  );
 
   const meta: MetaData = {
     title,
@@ -376,6 +509,7 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     ogDescription,
     ogImage,
     hasJsonLdSchema,
+    schemaTypes: jsonLdDetails.schemaTypes,
   };
 
   // 2. Heading Tree Extraction (H1 - H6)
@@ -446,7 +580,9 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
 
   // 5. DOM Sanitization & Clean Body Text Isolation
   const cleanDom = cheerio.load(html);
-  cleanDom('script, style, nav, footer, header, iframe, aside, noscript, svg, form, meta[name="next-size-adjust"]').remove();
+  cleanDom(
+    'script, style, nav, footer, header, iframe, aside, noscript, svg, form, meta[name="next-size-adjust"], [aria-hidden="true"], [data-nosnippet], [role="complementary"], .sidebar, #sidebar, .comments, #comments, .comment-list, .related-posts, .cookie-banner, #cookie-banner'
+  ).remove();
 
   let primaryContainer = cleanDom('article');
   if (primaryContainer.length === 0) primaryContainer = cleanDom('main');
@@ -509,6 +645,7 @@ export async function scrapePage(targetUrl: string, profileIndex?: number): Prom
     linkAudit,
     cleanBodyText,
     cheerioDom: $,
+    contentFormat,
     spaDiagnostic,
   };
 }

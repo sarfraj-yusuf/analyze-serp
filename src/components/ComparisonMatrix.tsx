@@ -1165,6 +1165,91 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                     );
                   })}
                 </tr>
+
+                {/* 14. Domain Authority & Referring Domains (when Open PageRank is available) */}
+                {sortedResults.some((r) => Boolean(r.domainAuthority)) && (
+                  <>
+                    <tr className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-100 sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-white/10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                        <div className="flex items-center gap-1.5">
+                          <Trophy className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Domain Authority</span>
+                          <SEOExplanationTooltip text="Open PageRank (0–10 domain strength scale) and 6-month authority momentum." />
+                        </div>
+                      </td>
+                      {sortedResults.map((r, idx) => {
+                        const auth = r.domainAuthority;
+                        const isTarget = r.url === effectiveTargetUrl;
+                        return (
+                          <td
+                            key={idx}
+                            className={`py-3 px-4 font-mono border-r border-slate-200/60 dark:border-white/5 ${
+                              isTarget ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : ''
+                            }`}
+                          >
+                            {auth ? (
+                              <div>
+                                <div className="font-bold text-slate-800 dark:text-slate-100 tabular-nums flex items-center gap-1.5">
+                                  <span>{auth.pageRank}/10</span>
+                                  {typeof auth.momentum6m === 'number' && Math.abs(auth.momentum6m) >= 0.05 && (
+                                    <span
+                                      className={`text-[10px] px-1.5 py-0.5 rounded ${
+                                        auth.momentum6m > 0
+                                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                          : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                      }`}
+                                    >
+                                      {auth.momentum6m > 0 ? '+' : ''}{auth.momentum6m} (6m)
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                  {auth.isSubdomainScore ? `Subdomain (${auth.evaluatedHost})` : 'Root Domain'}
+                                  {auth.globalRank ? ` • #${auth.globalRank.toLocaleString()} global` : ''}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 text-[11px]">Unavailable</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+
+                    <tr className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-100 sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-white/10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                        <div className="flex items-center gap-1.5">
+                          <Link2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Referring Domains</span>
+                          <SEOExplanationTooltip text="Authority-weighted count of external domains (or hosts for subdomains) linking to this site." />
+                        </div>
+                      </td>
+                      {sortedResults.map((r, idx) => {
+                        const auth = r.domainAuthority;
+                        const isTarget = r.url === effectiveTargetUrl;
+                        return (
+                          <td
+                            key={idx}
+                            className={`py-3 px-4 font-mono border-r border-slate-200/60 dark:border-white/5 ${
+                              isTarget ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : ''
+                            }`}
+                          >
+                            {typeof auth?.referringDomains === 'number' ? (
+                              <div className="font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                                {auth.referringDomains.toLocaleString()}{' '}
+                                <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                                  {auth.isSubdomainScore ? 'hosts' : 'domains'}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 text-[11px]">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  </>
+                )}
               </>
             )}
           </tbody>

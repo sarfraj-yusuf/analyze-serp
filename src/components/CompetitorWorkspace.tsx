@@ -69,6 +69,7 @@ import {
   RefreshCw,
   HelpCircle,
   FileEdit,
+  TrendingUp,
 } from 'lucide-react';
 
 export type WorkspaceTab = 'overview' | 'keywords' | 'matrix' | 'inspector' | 'brief';
@@ -237,7 +238,9 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
     validResults.length > 0
       ? Math.round(validResults.reduce((acc, r) => acc + (r.wordCount || 0), 0) / validResults.length)
       : 1200;
-  const blueprintTargetWords = Math.round(avgCompetitorWords * 1.15);
+  const blueprintTargetWords = report.wordCountBenchmark?.median
+    ? Math.round(report.wordCountBenchmark.median * 1.05)
+    : Math.round(avgCompetitorWords * 1.15);
   const bestCompetitor = competitorAudits.length > 0
     ? competitorAudits.reduce((best, curr) => {
         const scoreAudit = (a: SinglePageAudit) => {
@@ -544,6 +547,24 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                             ({compAudit.wordCount.toLocaleString()}w)
                           </span>
                         ) : null}
+                        {compAudit?.domainAuthority ? (
+                          <span
+                            className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold"
+                            title={`Open PageRank: ${compAudit.domainAuthority.pageRank}/10${
+                              typeof compAudit.domainAuthority.referringDomains === 'number'
+                                ? ` • ${compAudit.domainAuthority.referringDomains.toLocaleString()} referring ${
+                                    compAudit.domainAuthority.isSubdomainScore ? 'hosts' : 'domains'
+                                  }`
+                                : ''
+                            }${
+                              typeof compAudit.domainAuthority.momentum6m === 'number'
+                                ? ` • 6m trend: ${compAudit.domainAuthority.momentum6m >= 0 ? '+' : ''}${compAudit.domainAuthority.momentum6m}`
+                                : ''
+                            }`}
+                          >
+                            &bull; Auth {compAudit.domainAuthority.pageRank}
+                          </span>
+                        ) : null}
                         <ExternalLink className="size-3 text-slate-400 group-hover:text-emerald-500 shrink-0 transition-colors" />
                       </a>
                     );
@@ -557,11 +578,19 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
                   <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
-                    Target Length
+                    Target Length (Median)
                   </span>
                   <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-100">
                     ~{blueprintTargetWords.toLocaleString()}w
                   </span>
+                  {report.wordCountBenchmark && (
+                    <span
+                      className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 font-mono"
+                      title="Middle 50% (IQR) competitor word-count range — excludes extreme outliers"
+                    >
+                      Typical: {report.wordCountBenchmark.q1.toLocaleString()}–{report.wordCountBenchmark.q3.toLocaleString()}w
+                    </span>
+                  )}
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
                   <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
@@ -572,6 +601,36 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                   </span>
                 </div>
               </div>
+              {report.authorityComparison && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                  <span
+                    className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
+                    title="Median Open PageRank (0–10 domain strength scale)"
+                  >
+                    Median Authority: {report.authorityComparison.competitorMedianPageRank}/10
+                  </span>
+                  {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
+                    <span
+                      className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
+                      title="Median authority-weighted linking domains"
+                    >
+                      Linking Sites: {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()}
+                    </span>
+                  )}
+                  {report.authorityComparison.risingCompetitors?.[0] && (
+                    <span
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                      title="Competitor gaining authority over the last 6 months"
+                    >
+                      <TrendingUp className="size-3" />
+                      <span>
+                        Rising: {report.authorityComparison.risingCompetitors[0].domain} (+
+                        {report.authorityComparison.risingCompetitors[0].momentum6m})
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
 
               {onEditUrls && (
                 <button
@@ -658,6 +717,24 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         {compAudit?.wordCount ? (
                           <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             ({compAudit.wordCount.toLocaleString()}w)
+                          </span>
+                        ) : null}
+                        {compAudit?.domainAuthority ? (
+                          <span
+                            className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold"
+                            title={`Open PageRank: ${compAudit.domainAuthority.pageRank}/10${
+                              typeof compAudit.domainAuthority.referringDomains === 'number'
+                                ? ` • ${compAudit.domainAuthority.referringDomains.toLocaleString()} referring ${
+                                    compAudit.domainAuthority.isSubdomainScore ? 'hosts' : 'domains'
+                                  }`
+                                : ''
+                            }${
+                              typeof compAudit.domainAuthority.momentum6m === 'number'
+                                ? ` • 6m trend: ${compAudit.domainAuthority.momentum6m >= 0 ? '+' : ''}${compAudit.domainAuthority.momentum6m}`
+                                : ''
+                            }`}
+                          >
+                            &bull; Auth {compAudit.domainAuthority.pageRank}
                           </span>
                         ) : null}
                         {compAudit?.technicalAudit?.ttfbMs ? (
@@ -763,6 +840,64 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2" title={report.verdictHeadline}>
               {report.verdictHeadline || 'Your page has been compared against top-ranking competitors.'}
             </p>
+
+            {/* Tier 1 Authority & Word-Count Benchmark Strip */}
+            {(report.authorityComparison || report.wordCountBenchmark) && (
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
+                {report.wordCountBenchmark && (
+                  <div
+                    className="font-mono"
+                    title="Middle 50% (IQR) competitor word-count range — excludes extreme outliers"
+                  >
+                    SERP Median:{' '}
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                      {report.wordCountBenchmark.median.toLocaleString()}w
+                    </span>{' '}
+                    &bull; Typical Range: {report.wordCountBenchmark.q1.toLocaleString()}–{report.wordCountBenchmark.q3.toLocaleString()}w
+                  </div>
+                )}
+                {report.authorityComparison && (
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                      <span
+                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
+                        title="Open PageRank (0–10 domain strength scale)"
+                      >
+                        Authority: {report.authorityComparison.targetPageRank ?? '—'} vs {report.authorityComparison.competitorMedianPageRank}/10
+                      </span>
+                      {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
+                        <span
+                          className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
+                          title="Authority-weighted linking domains (Referring Domains)"
+                        >
+                          Linking Sites: {typeof report.authorityComparison.targetReferringDomains === 'number'
+                            ? `${report.authorityComparison.targetReferringDomains.toLocaleString()} vs `
+                            : ''}
+                          {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()}
+                        </span>
+                      )}
+                      {report.authorityComparison.risingCompetitors?.[0] && (
+                        <span
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                          title="Competitor gaining authority over the last 6 months"
+                        >
+                          <TrendingUp className="size-2.5" />
+                          <span>
+                            {report.authorityComparison.risingCompetitors[0].domain} (+
+                            {report.authorityComparison.risingCompetitors[0].momentum6m} in 6m)
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    {report.authorityComparison.hasSignificantAuthorityGap && (
+                      <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
+                        Lower authority than SERP rivals — prioritize People Also Ask &amp; deeper subtopics.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Interactive Jump to Roadmap */}
             <button

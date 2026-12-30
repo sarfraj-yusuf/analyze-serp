@@ -180,7 +180,7 @@ export async function fetchGooglePageSpeedData(
   strategy: 'mobile' | 'desktop' = 'mobile'
 ): Promise<CoreWebVitalsData | null> {
   try {
-    const apiKey = process.env.PAGESPEED_API_KEY || '';
+    const apiKey = process.env.PAGESPEED_API_KEY || process.env.GOOGLE_PAGESPEED_API_KEY || '';
     const encodedUrl = encodeURIComponent(url);
     const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodedUrl}&strategy=${strategy}&category=performance&category=seo&category=accessibility&category=best-practices${
       apiKey ? `&key=${apiKey}` : ''
@@ -421,7 +421,7 @@ export async function fetchLighthouseContrastAudit(
   url: string
 ): Promise<LighthouseContrastAudit> {
   try {
-    const apiKey = process.env.PAGESPEED_API_KEY || '';
+    const apiKey = process.env.PAGESPEED_API_KEY || process.env.GOOGLE_PAGESPEED_API_KEY || '';
     const encodedUrl = encodeURIComponent(url);
     const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodedUrl}&strategy=mobile&category=accessibility${
       apiKey ? `&key=${apiKey}` : ''

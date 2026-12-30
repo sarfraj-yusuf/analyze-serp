@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { SinglePageAudit, AuditWorkspaceMode, SerpPaaItem, KeywordGapItem } from '@/types/seo';
 import { analyzeKeywordGaps } from '@/lib/keyword-gap';
+import { computeDistributionStats } from '@/lib/math-stats';
 import {
   FileCode,
   Copy,
@@ -196,11 +197,10 @@ export const ContentBriefGenerator: React.FC<ContentBriefGeneratorProps> = ({
 
   const topGaps: string[] = gapPool.slice(0, 14).map((g) => g.phrase);
 
-  // Aggregate word count benchmark
-  const avgWordCount = Math.round(
-    validResults.reduce((acc, r) => acc + r.wordCount, 0) / (validResults.length || 1)
-  );
-  const targetWordCount = Math.round(avgWordCount * 1.15); // Recommend 15% longer than average
+  // Aggregate word count benchmark (outlier-resistant Median)
+  const wcStats = computeDistributionStats(validResults.map((r) => r.wordCount || 0));
+  const avgWordCount = Math.round(wcStats.median || validResults[0]?.wordCount || 1200);
+  const targetWordCount = Math.round(avgWordCount * 1.05); // Recommend 5% deeper than SERP median
 
   // Recommended primary keyword mentions range (1.0% to 2.0% density)
   const minMentions = Math.max(3, Math.round(targetWordCount * 0.01));

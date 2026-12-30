@@ -1,4 +1,4 @@
-import { SinglePageAudit, SerpLookupPayload } from '@/types/seo';
+import { SinglePageAudit, SerpLookupPayload, DomainAuthorityInfo } from '@/types/seo';
 
 interface CacheEntry<T> {
   value: T;
@@ -70,3 +70,5 @@ export const auditCache = new LRUCache<SinglePageAudit>(500, 24 * 60 * 60 * 1000
 export const bodyTextCache = new LRUCache<string>(500, 24 * 60 * 60 * 1000);
 // Global SERP query cache: max 500 entries, 24h RAM TTL (backed by 72h MySQL serp_query_cache)
 export const serpCache = new LRUCache<SerpLookupPayload>(500, 24 * 60 * 60 * 1000);
+// Domain authority cache (Open PageRank): max 2000 domains, 7-day TTL
+export const domainAuthorityCache = new LRUCache<DomainAuthorityInfo>(2000, 7 * 24 * 60 * 60 * 1000);

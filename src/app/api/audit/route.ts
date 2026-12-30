@@ -25,6 +25,7 @@ import {
 import { verifySameOrigin } from '@/lib/csrf';
 import { computeCanonicalSeoScore } from '@/lib/seo-score';
 import { isValidUrl, normalizeUrl } from '@/lib/url-utils';
+import { fetchDomainAuthorityBatch } from '@/lib/authority-client';
 
 function canonicalizeAuditUrl(rawUrl: string): string {
   const normalized = normalizeUrl(rawUrl);
@@ -67,10 +68,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid JSON request payload' }, { status: 400 });
     }
 
-    const { urls, keyword, forceRefresh = false } = body as {
+    const { urls, keyword, forceRefresh = false, ranks } = body as {
       urls: string[];
       keyword?: string;
       forceRefresh?: boolean;
+      ranks?: (number | null)[];
     };
 
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
@@ -247,6 +249,12 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedTargetKeyword = typeof keyword === 'string' && keyword.trim() ? keyword.trim() : '';
+    const parsedRanks: (number | undefined)[] = Array.isArray(ranks)
+      ? ranks.map((r) => (typeof r === 'number' && Number.isFinite(r) && r > 0 ? Math.round(r) : undefined))
+      : [];
+
+    // Fetch domain authority (Open PageRank if configured) concurrently with page scraping
+    const authorityPromise = fetchDomainAuthorityBatch(targetUrls).catch(() => new Map());
 
     let uncachedFailedCount = 0;
     const auditPromises = targetUrls.map(async (normalizedUrl, idx): Promise<SinglePageAudit> => {
@@ -365,7 +373,22 @@ export async function POST(req: NextRequest) {
       }
     });
 
-    const results = await Promise.all(auditPromises);
+    const [rawResults, authorityMap] = await Promise.all([
+      Promise.all(auditPromises),
+      authorityPromise,
+    ]);
+
+    const results: SinglePageAudit[] = rawResults.map((res, idx) => {
+      if (res.status !== 'success') return res;
+      const serpRank = parsedRanks[idx];
+      const domainAuthority = authorityMap.get(targetUrls[idx]) || authorityMap.get(res.url);
+      if (serpRank === undefined && !domainAuthority) return res;
+      return {
+        ...res,
+        ...(serpRank !== undefined ? { serpRank } : {}),
+        ...(domainAuthority ? { domainAuthority } : {}),
+      };
+    });
 
     // If verified DB user, persist unified audit session history and full multi-URL snapshot with canonical score
     if (isDbUser && userEmail) {

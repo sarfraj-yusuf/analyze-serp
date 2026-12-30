@@ -313,6 +313,15 @@ interface AdminData {
   apiErrorSpike?: ApiErrorSpikeStats;
   gscOverview?: AdminGscOverview;
   adminAuditLogs?: DbAdminAuditLog[];
+  openPageRankConfigured?: boolean;
+  openPageRankUsage?: {
+    tier: string;
+    monthlyDomainLimit: number;
+    domainsUsed: number;
+    domainsRemaining: number;
+    resetsAt: string;
+    requestsPerMinute: number;
+  } | null;
   suspiciousBots?: SuspiciousBotInfo[];
 }
 
@@ -3250,7 +3259,7 @@ export default function AdminPage() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-1">
                       {/* Service 1: MySQL Database */}
                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2">
                         <div className="flex items-center justify-between">
@@ -3336,7 +3345,39 @@ export default function AdminPage() {
                         </div>
                       </div>
 
-                      {/* Service 4: Auth & Admin Guard */}
+                      {/* Service 4: Open PageRank (Keywords Everywhere) */}
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Open PageRank</span>
+                          <span
+                            className={`size-2 rounded-full ${
+                              adminData.openPageRankUsage
+                                ? 'bg-emerald-500'
+                                : adminData.openPageRankConfigured
+                                ? 'bg-amber-500'
+                                : 'bg-slate-400'
+                            }`}
+                          />
+                        </div>
+                        <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                          Authority, Ref Domains &amp; Trend
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                          <span className="text-slate-400">Monthly Quota:</span>
+                          {adminData.openPageRankUsage ? (
+                            <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                              {adminData.openPageRankUsage.domainsRemaining.toLocaleString()}/
+                              {adminData.openPageRankUsage.monthlyDomainLimit.toLocaleString()}
+                            </span>
+                          ) : adminData.openPageRankConfigured ? (
+                            <span className="font-bold text-amber-600 dark:text-amber-400">Key Set (Check IP)</span>
+                          ) : (
+                            <span className="text-slate-400">Optional (Add Key)</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Service 5: Auth & Admin Guard */}
                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Auth &amp; Secrets</span>

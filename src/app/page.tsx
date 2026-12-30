@@ -261,6 +261,7 @@ export default function Home() {
       }
 
       setIsSubmitting(true);
+      const rankMap = new Map(serpData.organic.map((item) => [item.link, item.position]));
       const queryParams = new URLSearchParams();
       if (trimmedYourUrl) {
         const normYour = normalizeUrl(trimmedYourUrl);
@@ -268,9 +269,20 @@ export default function Home() {
           (u) => u.toLowerCase() !== normYour.toLowerCase()
         );
         const finalUrls = [normYour, ...dedupedComps].slice(0, 5);
+        const finalRanks = finalUrls.map((u, idx) =>
+          idx === 0 ? '' : String(rankMap.get(u) ?? '')
+        );
         queryParams.set('urls', finalUrls.join(','));
+        if (finalRanks.some(Boolean)) {
+          queryParams.set('ranks', finalRanks.join(','));
+        }
       } else {
-        queryParams.set('urls', selectedSerpUrls.slice(0, 4).join(','));
+        const finalUrls = selectedSerpUrls.slice(0, 4);
+        const finalRanks = finalUrls.map((u) => String(rankMap.get(u) ?? ''));
+        queryParams.set('urls', finalUrls.join(','));
+        if (finalRanks.some(Boolean)) {
+          queryParams.set('ranks', finalRanks.join(','));
+        }
         queryParams.set('mode', 'blueprint');
       }
       queryParams.set('keyword', serpData.keyword);

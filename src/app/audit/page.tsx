@@ -104,9 +104,23 @@ function AuditWorkspaceClient() {
     };
   }, [queryKeyword, targetKeyword, queryGl]);
 
+  const getQueryRanks = useCallback((): (number | null)[] => {
+    const rawRanks = searchParams.get('ranks');
+    if (!rawRanks) return [];
+    return rawRanks.split(',').map((r) => {
+      const n = Number(r.trim());
+      return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+    });
+  }, [searchParams]);
+
   // Core audit execution function
   const runAudit = useCallback(
-    async (urlsToAudit: string[], keyword: string = '', forceRefresh: boolean = false) => {
+    async (
+      urlsToAudit: string[],
+      keyword: string = '',
+      forceRefresh: boolean = false,
+      ranks?: (number | null)[]
+    ) => {
       const rawUrls = urlsToAudit.map((u) => u.trim()).filter(Boolean);
       if (rawUrls.length === 0) {
         setErrorMsg('Please enter at least 1 valid URL to run the audit.');
@@ -140,6 +154,7 @@ function AuditWorkspaceClient() {
             urls: normalizedUrls,
             keyword: keyword.trim() || undefined,
             forceRefresh,
+            ranks: ranks && ranks.length > 0 ? ranks : undefined,
           }),
         });
 
@@ -306,7 +321,8 @@ function AuditWorkspaceClient() {
       } catch (e) {}
 
       // Otherwise, execute fresh audit
-      runAudit(normalizedQueryUrls, queryKw);
+      const queryRanks = getQueryRanks();
+      runAudit(normalizedQueryUrls, queryKw, false, queryRanks);
     } else {
       // No query params: check if active session exists in localStorage
       try {
@@ -326,7 +342,7 @@ function AuditWorkspaceClient() {
       setRestoredMode(null);
       setViewingSnapshotInfo(null);
     }
-  }, [searchParams, getQueryUrls, queryKeyword, runAudit]);
+  }, [searchParams, getQueryUrls, getQueryRanks, queryKeyword, runAudit]);
 
   const handleUrlChange = (index: number, val: string) => {
     const updated = [...urls];

@@ -97,7 +97,21 @@ function calculateNGrams(
  * Main Analyzer function: processes clean DOM text into comprehensive SEO audit metrics
  */
 export function analyzePage(scrapedData: ScrapedRawDOM): SinglePageAudit {
-  const { url, finalUrl, fetchTimeMs, ttfbMs, html, meta, headings, imageAudit, linkAudit, cleanBodyText, cheerioDom, spaDiagnostic } = scrapedData;
+  const {
+    url,
+    finalUrl,
+    fetchTimeMs,
+    ttfbMs,
+    html,
+    meta,
+    headings,
+    imageAudit,
+    linkAudit,
+    cleanBodyText,
+    cheerioDom,
+    contentFormat,
+    spaDiagnostic,
+  } = scrapedData;
 
   // Segment cleanBodyText into sentences first to prevent cross-sentence N-gram bleeding
   const rawSentences = cleanBodyText.split(/[.!?\n\r]+\s*/).filter((s) => s.trim().length > 0);
@@ -151,8 +165,13 @@ export function analyzePage(scrapedData: ScrapedRawDOM): SinglePageAudit {
     scrapedData.responseHeaders
   );
 
-  // Compute Search Intent & Topical Entity Analysis
-  const searchIntent = analyzeSearchIntentAndEntities(meta.title, headings, keywords);
+  // Compute Search Intent, Page Format & Topical Entity Analysis
+  const searchIntent = analyzeSearchIntentAndEntities(meta.title, headings, keywords, {
+    url: finalUrl || url,
+    contentFormat,
+    cleanBodyText,
+    schemaTypes: meta.schemaTypes,
+  });
 
   // Preserve compact opening copy (~first 110 words) for intro keyword prominence checks
   const openingText = cleanBodyText.trim().split(/\s+/).slice(0, 110).join(' ').slice(0, 750);
@@ -173,6 +192,7 @@ export function analyzePage(scrapedData: ScrapedRawDOM): SinglePageAudit {
     readability,
     technicalAudit,
     searchIntent,
+    contentFormat,
     spaDiagnostic,
   };
 }
