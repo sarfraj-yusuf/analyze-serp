@@ -260,7 +260,7 @@ export function BlogMdxRenderer({ content }: BlogMdxRendererProps) {
           className="my-8 overflow-x-auto rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 shadow-xs not-prose"
         >
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead className="bg-slate-100 dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-100 font-bold uppercase text-[11px] tracking-wider">
+            <thead className="bg-slate-100 dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-100 font-bold uppercase text-xs tracking-wider">
               <tr>
                 {headerCells.map((cell, ci) => (
                   <th key={ci} className="px-5 py-3.5 font-bold text-slate-800 dark:text-slate-100 shrink-0">

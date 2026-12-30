@@ -32,6 +32,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Tooltip } from './Tooltip';
+import { SEOExplanationTooltip } from './SEOExplanationTooltip';
 
 interface DetailedMatrixTabViewerProps {
   audits: SinglePageAudit[];
@@ -116,22 +117,14 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.01] p-5 sm:p-7 space-y-6">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs p-6 sm:p-7 space-y-6">
       {/* Header & 1-Click Multi-Format Export Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-white/[0.08]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-white/[0.08]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              Granular Signal Inspector
-            </span>
-          </div>
-          <h4 className="text-base sm:text-lg font-bold tracking-tight text-slate-800 dark:text-slate-100 mt-1">
-            Facet-by-Facet Deep Signal Comparison
+          <h4 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <span>Facet-by-Facet Deep Signal Comparison</span>
+            <SEOExplanationTooltip text={`Compare titles, meta descriptions, heading trees, keywords, and speed signals side-by-side across all ${audits.length} URLs.`} />
           </h4>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-            Compare titles, meta descriptions, heading trees, keywords, and speed signals side-by-side across all{' '}
-            <strong className="text-slate-800 dark:text-slate-100">{audits.length} URLs</strong>.
-          </p>
         </div>
 
         {/* Compact Unified Export Action */}
@@ -167,7 +160,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span className="font-medium">Export CSV</span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
+                <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
                   CSV
                 </span>
               </button>
@@ -191,7 +184,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                     {copiedStatus ? 'Copied Table!' : 'Copy Markdown'}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 px-1 py-0.5 rounded bg-slate-100 dark:bg-white/5">
+                <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5">
                   MD
                 </span>
               </button>
@@ -209,7 +202,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   <FileJson className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                   <span className="font-medium">Export JSON</span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-indigo-700 dark:text-indigo-300 px-1 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40">
+                <span className="text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40">
                   JSON
                 </span>
               </button>
@@ -302,21 +295,21 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   key={index}
                   className={`p-5 rounded-xl border transition-all flex flex-col justify-between space-y-4 ${
                     isTarget
-                      ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 shadow-2xs'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                      : 'bg-slate-50/60 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/10 shadow-xs'
                   }`}
                 >
                   <div className="space-y-3.5">
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                       {isTarget ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                          <Target className="w-2.5 h-2.5" />
-                          <span>Target (You)</span>
+                        <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 flex items-center gap-1">
+                          <Target className="w-3 h-3" />
+                          <span>You</span>
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                          Competitor #{index}
+                        <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                          {targetUrl ? `Competitor #${index}` : `Page #${index + 1}`}
                         </span>
                       )}
 
@@ -328,32 +321,38 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                         title={audit.url}
                       >
                         <span className="truncate">{host}</span>
-                        <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                        <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>
 
                     {/* Title Section */}
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                        <span>Title Tag</span>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+                        <span className="inline-flex items-center">
+                          Title Tag
+                          <SEOExplanationTooltip text="Ideal Google title tag stays under 580px (~60 chars) so it does not truncate in search results." />
+                        </span>
                         <span className="font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {meta.titlePixelEstimate || 0}px ({(meta.title || '').length} chars)
                         </span>
                       </div>
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/5 font-bold text-xs text-slate-800 dark:text-slate-100 leading-snug">
+                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 font-bold text-[13px] text-slate-900 dark:text-slate-100 leading-snug">
                         {meta.title || <span className="text-rose-600 dark:text-rose-400 italic">Missing Title Tag</span>}
                       </div>
                     </div>
 
                     {/* Meta Description Section */}
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
-                        <span>Meta Description</span>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+                        <span className="inline-flex items-center">
+                          Meta Description
+                          <SEOExplanationTooltip text="Ideal meta description length is 140–155 characters for clear SERP previews." />
+                        </span>
                         <span className="font-mono text-cyan-700 dark:text-cyan-400 tabular-nums">
                           {(meta.description || '').length} chars
                         </span>
                       </div>
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed min-h-[75px]">
+                      <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed min-h-[75px]">
                         {meta.description || (
                           <span className="text-rose-600 dark:text-rose-400 italic">Missing Meta Description Tag</span>
                         )}
@@ -361,14 +360,14 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                     </div>
 
                     {/* Google SERP Snippet Box */}
-                    <div className="p-3 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-2xs">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-2xs">
+                      <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                         Google Search Preview
                       </div>
-                      <div className="text-xs text-blue-600 dark:text-blue-400 font-bold truncate">
+                      <div className="text-[13px] text-blue-600 dark:text-blue-400 font-bold truncate">
                         {meta.title || audit.url}
                       </div>
-                      <div className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-tight">
+                      <div className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                         {meta.description || 'No meta description snippet provided for Google search indexing.'}
                       </div>
                     </div>
@@ -391,20 +390,20 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   key={index}
                   className={`p-5 rounded-xl border transition-all flex flex-col justify-between space-y-4 ${
                     isTarget
-                      ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 shadow-2xs'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                      : 'bg-slate-50/60 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/10 shadow-xs'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                       {isTarget ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                          <Target className="w-2.5 h-2.5" />
-                          <span>Target (You)</span>
+                        <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 flex items-center gap-1">
+                          <Target className="w-3 h-3" />
+                          <span>You</span>
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                          Competitor #{index}
+                        <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                          {targetUrl ? `Competitor #${index}` : `Page #${index + 1}`}
                         </span>
                       )}
                       <span className="text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
@@ -419,10 +418,10 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                           return (
                             <div
                               key={idx}
-                              className="p-2 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/5 text-xs flex items-start gap-2"
+                              className="p-2.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 text-xs flex items-start gap-2"
                               style={{ marginLeft: `${Math.max(0, (levelNum - 1) * 10)}px` }}
                             >
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-extrabold font-mono text-[9px] shrink-0 uppercase border border-emerald-300 dark:border-emerald-800">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold font-mono text-xs shrink-0 uppercase border border-emerald-300 dark:border-emerald-800">
                                 {h.level}
                               </span>
                               <span className="font-semibold text-slate-800 dark:text-slate-200 leading-snug break-words">
@@ -456,19 +455,19 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   key={index}
                   className={`p-5 rounded-xl border transition-all space-y-4 ${
                     isTarget
-                      ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 shadow-2xs'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                      : 'bg-slate-50/60 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/10 shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                        <Target className="w-2.5 h-2.5" />
-                        <span>Target (You)</span>
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 flex items-center gap-1">
+                        <Target className="w-3 h-3" />
+                        <span>You</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                        Competitor #{index}
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                        {targetUrl ? `Competitor #${index}` : `Page #${index + 1}`}
                       </span>
                     )}
                     <span className="text-xs font-mono font-medium text-slate-600 dark:text-slate-400 truncate max-w-[160px]">
@@ -477,34 +476,34 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   </div>
 
                   <div className="space-y-3">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div className="text-xs font-bold text-slate-600 dark:text-slate-400">
                       Top 1-Gram Keywords
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {(audit.keywords?.oneGram || []).slice(0, 5).map((kw, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between text-xs p-1.5 px-2 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5"
+                          className="flex items-center justify-between text-xs p-2 px-2.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10"
                         >
                           <span className="font-bold text-slate-800 dark:text-slate-100">{kw.phrase}</span>
-                          <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
+                          <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
                             {kw.count}x ({kw.density.toFixed(2)}%)
                           </span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 pt-1">
+                    <div className="text-xs font-bold text-slate-600 dark:text-slate-400 pt-1">
                       Top 2-Gram &amp; 3-Gram Phrases
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {(audit.keywords?.twoGram || []).slice(0, 3).map((kw, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between text-xs p-1.5 px-2 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5"
+                          className="flex items-center justify-between text-xs p-2 px-2.5 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10"
                         >
                           <span className="font-bold text-slate-800 dark:text-slate-100">{kw.phrase}</span>
-                          <span className="font-mono text-[11px] text-cyan-700 dark:text-cyan-400 font-bold tabular-nums">
+                          <span className="font-mono text-xs text-cyan-700 dark:text-cyan-400 font-bold tabular-nums">
                             {kw.count}x ({kw.density.toFixed(2)}%)
                           </span>
                         </div>
@@ -529,19 +528,19 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   key={index}
                   className={`p-5 rounded-xl border transition-all space-y-4 ${
                     isTarget
-                      ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 shadow-2xs'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                      : 'bg-slate-50/60 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/10 shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                        <Target className="w-2.5 h-2.5" />
-                        <span>Target (You)</span>
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 flex items-center gap-1">
+                        <Target className="w-3 h-3" />
+                        <span>You</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                        Competitor #{index}
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                        {targetUrl ? `Competitor #${index}` : `Page #${index + 1}`}
                       </span>
                     )}
                     <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
@@ -549,31 +548,32 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                     </span>
                   </div>
 
-                  <div className="space-y-2 text-xs">
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                  <div className="space-y-2.5 text-xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Response TTFB Speed</span>
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                         {audit.technicalAudit?.ttfbMs || 0}ms
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">HTML Document Weight</span>
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                         {(audit.technicalAudit?.htmlSizeKb || 0).toFixed(1)} KB
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 space-y-0.5">
-                      <div className="text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold">
-                        Canonical URL
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 space-y-1">
+                      <div className="text-slate-500 dark:text-slate-400 text-xs font-semibold flex items-center">
+                        <span>Canonical URL</span>
+                        <SEOExplanationTooltip text="Declares the main preferred URL so Google does not split ranking signals across duplicate URLs." />
                       </div>
-                      <div className="font-mono font-bold text-slate-800 dark:text-slate-100 truncate text-[11px]" title={audit.meta?.canonicalUrl || ''}>
+                      <div className="font-mono font-bold text-slate-800 dark:text-slate-100 truncate text-xs" title={audit.meta?.canonicalUrl || ''}>
                         {audit.meta?.canonicalUrl || 'Missing Canonical Tag'}
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Robots.txt Indexability</span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400">
                         {audit.robotsValidation?.status || 'ALLOWED'}
@@ -600,19 +600,19 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                   key={index}
                   className={`p-5 rounded-xl border transition-all space-y-4 ${
                     isTarget
-                      ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                      : 'bg-white dark:bg-slate-900/60 border-slate-200/90 dark:border-white/10 shadow-2xs'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 shadow-xs'
+                      : 'bg-slate-50/60 dark:bg-white/[0.03] border-slate-200/90 dark:border-white/10 shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                     {isTarget ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                        <Target className="w-2.5 h-2.5" />
-                        <span>Target (You)</span>
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 flex items-center gap-1">
+                        <Target className="w-3 h-3" />
+                        <span>You</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                        Competitor #{index}
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                        {targetUrl ? `Competitor #${index}` : `Page #${index + 1}`}
                       </span>
                     )}
                     <span className="text-xs font-mono font-medium text-slate-600 dark:text-slate-400 truncate max-w-[160px]">
@@ -620,40 +620,40 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
                     </span>
                   </div>
 
-                  <div className="space-y-2 text-xs">
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                  <div className="space-y-2.5 text-xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Total Page Images</span>
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                         {imgs.totalImages}
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Images Missing Alt Tag</span>
                       <span className="font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                         {imgs.missingAltCount}
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                       <span className="text-slate-600 dark:text-slate-400">Total Links Found</span>
                       <span className="font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                         {links.totalLinks}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono pt-0.5">
-                      <div className="p-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5">
-                        <div className="text-slate-500 dark:text-slate-400 uppercase">Internal</div>
-                        <div className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{links.internalCount}</div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono pt-0.5">
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">Internal</div>
+                        <div className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-0.5">{links.internalCount}</div>
                       </div>
-                      <div className="p-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5">
-                        <div className="text-slate-500 dark:text-slate-400 uppercase">External</div>
-                        <div className="font-bold text-cyan-700 dark:text-cyan-400 tabular-nums">{links.externalCount}</div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">External</div>
+                        <div className="font-bold text-cyan-700 dark:text-cyan-400 tabular-nums mt-0.5">{links.externalCount}</div>
                       </div>
-                      <div className="p-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/5">
-                        <div className="text-slate-500 dark:text-slate-400 uppercase">Affiliate</div>
-                        <div className="font-bold text-amber-700 dark:text-amber-400 tabular-nums">{links.affiliateCount}</div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10">
+                        <div className="text-slate-500 dark:text-slate-400 font-medium">Affiliate</div>
+                        <div className="font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-0.5">{links.affiliateCount}</div>
                       </div>
                     </div>
                   </div>

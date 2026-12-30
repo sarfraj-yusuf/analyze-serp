@@ -128,16 +128,16 @@ export const ActionMatrixRoadmap: React.FC<ActionMatrixRoadmapProps> = ({
   const doNextCount = actions.filter((a) => a.quadrant === 'DO_NEXT').length;
 
   return (
-    <div id="action-plan-section" className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-5">
+    <div id="action-plan-section" className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
           <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Target className="size-4 text-emerald-500" />
             <span>What to Fix First</span>
             <SEOExplanationTooltip text="Sorted from easiest, highest-impact fixes down to longer-term improvements." />
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1">
             Step-by-step improvements ranked by how much they can help your page.
           </p>
         </div>
@@ -264,13 +264,13 @@ export const ActionMatrixRoadmap: React.FC<ActionMatrixRoadmapProps> = ({
               {/* Top Tag Row */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {item.category}
                   </span>
                   {activeFilter === 'ALL' && indicatorTag}
                 </div>
 
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                   Effort: <strong className="text-slate-700 dark:text-slate-300 font-medium">{item.effort}</strong>
                 </div>
               </div>

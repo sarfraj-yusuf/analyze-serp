@@ -15,16 +15,16 @@ export const DontTouchStrengthsCard: React.FC<DontTouchStrengthsCardProps> = ({ 
   if (!strengths || strengths.length === 0) return null;
 
   return (
-    <div className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-5 h-full flex flex-col justify-between">
+    <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-5 h-full flex flex-col justify-between">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
           <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <ShieldCheck className="size-4 text-emerald-500 shrink-0" />
             <span>What&apos;s Already Working</span>
             <SEOExplanationTooltip text="Areas where your page is already as strong or stronger than competitors. Keep these as they are." />
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1">
             Don&apos;t waste time changing these—focus your effort on the gaps above.
           </p>
         </div>
@@ -38,17 +38,17 @@ export const DontTouchStrengthsCard: React.FC<DontTouchStrengthsCardProps> = ({ 
       </div>
 
       {/* Lightweight Dividers List of Strengths - No Nested Boxes, No Heavy Left Borders */}
-      <div className="divide-y divide-slate-100 dark:divide-white/[0.04] flex-1">
+      <div className="divide-y divide-slate-100 dark:divide-white/[0.06] flex-1">
         {strengths.map((s, idx) => (
           <div
             key={idx}
-            className="py-2.5 first:pt-0 last:pb-0 space-y-0.5"
+            className="py-3 first:pt-0 last:pb-0 space-y-1"
           >
-            <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-              <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{s.title}</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pl-5.5 font-normal">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed pl-6 font-normal">
               {s.reason}
             </p>
           </div>

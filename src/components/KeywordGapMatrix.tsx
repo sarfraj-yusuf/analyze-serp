@@ -239,15 +239,15 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   const targetHost = getHostname(currentTargetUrl);
 
   return (
-    <div className="rounded-2xl border border-slate-200/60 dark:border-white/[0.06] bg-white dark:bg-slate-900/60 shadow-2xs p-5 sm:p-6 space-y-5">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs p-6 sm:p-7 space-y-5">
       {/* 1. Control & Action Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
-        <div className="space-y-0.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
+        <div className="space-y-1">
           <h4 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Target className="size-4 text-emerald-600 dark:text-emerald-400" />
             <span>Missing Keywords</span>
           </h4>
-          <p className="text-[13px] text-slate-500 dark:text-slate-400">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300">
             Comparing {targetHost} against {validResults.length - 1} competitor{validResults.length - 1 > 1 ? 's' : ''}
           </p>
         </div>
@@ -263,7 +263,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             >
               <Sparkles className="size-3.5" />
               <span>Topical Gap Blueprint</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/15 text-slate-950 font-bold">
+              <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-950/15 text-slate-950 font-bold">
                 1 Credit
               </span>
             </button>
@@ -304,7 +304,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                     <FileSpreadsheet className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span className="font-medium">Export CSV</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
                     CSV
                   </span>
                 </button>
@@ -328,7 +328,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                       {copiedMarkdown ? 'Copied Table!' : 'Copy Markdown'}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400 px-1 py-0.5 rounded bg-slate-100 dark:bg-white/5">
+                  <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5">
                     MD
                   </span>
                 </button>
@@ -352,7 +352,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                       {copiedWords ? 'Copied Phrases!' : 'Copy Phrases Only'}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-purple-700 dark:text-purple-300 px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40">
+                  <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40">
                     TXT
                   </span>
                 </button>
@@ -370,7 +370,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               <Target className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Primary Target Keyword: &ldquo;{targetKeywordSummary.keyword}&rdquo;</span>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300">
               Your page: <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.targetPageCount}</strong> mentions ({targetKeywordSummary.targetPageDensity}% density) &bull; Competitors avg <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.competitorAvgDensity}%</strong> (max {targetKeywordSummary.competitorMaxDensity}%).
             </p>
           </div>
@@ -577,7 +577,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             </button>
           </div>
 
-          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+          <div className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
             Showing <strong>{Math.min(filteredList.length, 60)}</strong> of{' '}
             <strong>{filteredList.length}</strong> terms
           </div>
@@ -590,7 +590,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
           <SlidersHorizontal className="size-3.5 text-emerald-500" />
           <span>Swipe horizontally to view competitor frequencies</span>
         </span>
-        <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+        <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
           {results.length} URLs &rarr;
         </span>
       </div>
@@ -727,7 +727,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                               }`}
                             >
                               {density.toFixed(2)}%{' '}
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
+                              <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                                 ({count}x)
                               </span>
                             </span>
@@ -757,22 +757,22 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                   {/* Target Status Indicator */}
                   <td className="py-2.5 px-4 text-center">
                     {item.isTargetPageMissing ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                         <span>Missing (0%)</span>
                       </span>
                     ) : item.isTargetPageUnderOptimized ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                         <span>Used Less</span>
                       </span>
                     ) : item.isCommonCore ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                         <span>Shared</span>
                       </span>
                     ) : (
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                         Covered
                       </span>
                     )}

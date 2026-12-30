@@ -105,7 +105,7 @@ export default function LoginPage() {
           </Link>
 
           {process.env.NEXT_PUBLIC_SHOW_PRICING === 'true' && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/30 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/30 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
               <span>Public Beta &bull; 100% Free</span>
             </div>
@@ -115,7 +115,7 @@ export default function LoginPage() {
         {/* Left Side: Central Narrative & Interactive Mockup */}
         <div className="relative z-10 space-y-5 my-auto py-6 sm:py-8 max-w-xl">
           <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-white dark:bg-white/[0.05] text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-white/10 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-white dark:bg-white/[0.05] text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-white/10 shadow-xs">
               <Terminal className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Sub-500ms Deterministic Crawler</span>
             </div>
@@ -140,11 +140,11 @@ export default function LoginPage() {
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 ml-2 truncate max-w-[150px] sm:max-w-none">
+                <span className="text-xs font-mono text-slate-400 dark:text-slate-500 ml-2 truncate max-w-[150px] sm:max-w-none">
                   analyzeserp.com/audit
                 </span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-mono font-bold">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span>DOM AST: 342ms</span>
               </div>
@@ -153,12 +153,12 @@ export default function LoginPage() {
             {/* Mockup Competitor Comparison Cards */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Target URL</span>
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Score 94</span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Target URL</span>
+                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">94</span>
                 </div>
                 <p className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate">yoursite.com/seo-guide</p>
-                <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
                   <span>2,480 words</span>
                   <span>&bull;</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">100% H-Tree</span>
@@ -166,15 +166,15 @@ export default function LoginPage() {
               </div>
 
               <div className="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">Competitor</span>
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">Score 78</span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Competitor</span>
+                  <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">78</span>
                 </div>
                 <p className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate">rivalrank.io/seo-guide</p>
-                <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
                   <span>1,820 words</span>
                   <span>&bull;</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-medium">Gap: 3 Keywords</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-medium">Gap: 3</span>
                 </div>
               </div>
             </div>
@@ -182,15 +182,15 @@ export default function LoginPage() {
             {/* Mockup 3 Metrics Row */}
             <div className="grid grid-cols-3 gap-2 text-center pt-0.5">
               <div className="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-500/5 border border-emerald-200/60 dark:border-emerald-500/20">
-                <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Keyword Overlap</div>
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">86.4% Matched</div>
+                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">Keywords</div>
+                <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">86.4% Match</div>
               </div>
               <div className="p-2 rounded-lg bg-cyan-50/70 dark:bg-cyan-500/5 border border-cyan-200/60 dark:border-cyan-500/20">
-                <div className="text-[10px] text-cyan-700 dark:text-cyan-400 font-medium">Snippet Target</div>
+                <div className="text-xs text-cyan-700 dark:text-cyan-400 font-medium">Snippet</div>
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">Pos 0 Ready</div>
               </div>
               <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/5 border border-indigo-200/60 dark:border-indigo-500/20">
-                <div className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium">Speed Ratio</div>
+                <div className="text-xs text-indigo-700 dark:text-indigo-400 font-medium">Speed Ratio</div>
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono mt-0.5">+4.2x Faster</div>
               </div>
             </div>
@@ -202,10 +202,10 @@ export default function LoginPage() {
               SY
             </div>
             <div className="space-y-0.5 min-w-0">
-              <p className="text-[11px] text-slate-700 dark:text-slate-300 italic leading-relaxed [text-wrap:pretty]">
+              <p className="text-xs text-slate-700 dark:text-slate-300 italic leading-relaxed [text-wrap:pretty]">
                 &ldquo;We engineered AnalyzeSERP for SEO specialists who value verifiable DOM facts over generative AI guesswork.&rdquo;
               </p>
-              <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                 Sarfraj Yusuf &bull; <span className="text-slate-500 dark:text-slate-400 font-normal">Founder &amp; Senior SEO Strategist</span>
               </p>
             </div>
@@ -213,7 +213,7 @@ export default function LoginPage() {
         </div>
 
         {/* Left Side: Bottom Trust Signals */}
-        <div className="relative z-10 pt-4 border-t border-slate-200/90 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="relative z-10 pt-4 border-t border-slate-200/90 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
             <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -222,7 +222,7 @@ export default function LoginPage() {
             <span className="text-slate-400 dark:text-slate-600">&bull;</span>
             <span>No Third-Party Ad Trackers</span>
           </div>
-          <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">99.9% Uptime SLA</span>
+          <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">99.9% Uptime SLA</span>
         </div>
       </aside>
 
@@ -268,7 +268,7 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                   <Lock className="w-3 h-3" />
                   <span>Secure Workspace Access</span>
                 </div>
@@ -310,7 +310,7 @@ export default function LoginPage() {
                         <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                           {session.user.name || 'User'}
                         </p>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300">
                           Suspended
                         </span>
                       </div>
@@ -354,7 +354,7 @@ export default function LoginPage() {
                         <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                           {session.user.name || 'Signed In User'}
                         </p>
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                           Active
                         </span>
                       </div>
@@ -456,22 +456,22 @@ export default function LoginPage() {
                 {/* Passwordless 1-Click Divider */}
                 <div className="relative flex items-center justify-center py-1">
                   <div className="w-full border-t border-slate-200 dark:border-slate-800" />
-                  <span className="absolute px-3 bg-white dark:bg-slate-900 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <span className="absolute px-3 bg-white dark:bg-slate-900 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Passwordless &bull; 1-Click Access
                   </span>
                 </div>
 
                 {/* Security & Zero Friction Trust Points */}
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span>Immediate access to 10+ standalone tools, SERP audit &amp; snapshots</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span>256-bit encrypted authentication. No passwords stored.</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span>5 daily AI credits renewed automatically every 24 hours</span>
                   </div>
@@ -482,7 +482,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right Side: Bottom Legal Navigation */}
-        <div className="w-full max-w-[460px] mx-auto pt-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+        <div className="w-full max-w-[460px] mx-auto pt-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
           <div>
             &copy; {new Date().getFullYear()} AnalyzeSERP.com. All rights reserved.
           </div>

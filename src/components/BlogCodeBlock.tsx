@@ -53,11 +53,11 @@ export const BlogCodeBlock: React.FC<BlogCodeBlockProps> = ({
             <span className="size-2.5 rounded-full bg-emerald-500/80" />
           </div>
           {filename ? (
-            <span className="font-mono text-[11px] text-slate-400 pl-2 font-medium">
+            <span className="font-mono text-xs text-slate-400 pl-2 font-medium">
               {filename}
             </span>
           ) : (
-            <div className="flex items-center gap-1.5 text-slate-400 pl-2 font-mono text-[11px]">
+            <div className="flex items-center gap-1.5 text-slate-400 pl-2 font-mono text-xs">
               <Terminal className="size-3" />
               <span>{langLabel || 'TERMINAL'}</span>
             </div>
@@ -69,7 +69,7 @@ export const BlogCodeBlock: React.FC<BlogCodeBlockProps> = ({
           type="button"
           onClick={handleCopy}
           aria-label="Copy code to clipboard"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-100 hover:bg-white/10 transition-colors cursor-pointer"
         >
           {copied ? (
             <>

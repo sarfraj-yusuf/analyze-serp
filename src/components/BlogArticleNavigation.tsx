@@ -32,7 +32,7 @@ export const BlogArticleNavigation: React.FC<BlogArticleNavigationProps> = ({
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
             {prevPost.title}
           </h4>
-          <div className="mt-3 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+          <div className="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{prevPost.category}</span>
             <span>•</span>
             <span>{prevPost.readingTimeMinutes} min</span>
@@ -55,7 +55,7 @@ export const BlogArticleNavigation: React.FC<BlogArticleNavigationProps> = ({
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
             {nextPost.title}
           </h4>
-          <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+          <div className="mt-3 flex items-center justify-end gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{nextPost.category}</span>
             <span>•</span>
             <span>{nextPost.readingTimeMinutes} min</span>

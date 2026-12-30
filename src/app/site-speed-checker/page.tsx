@@ -180,7 +180,7 @@ function SiteSpeedCheckerContent() {
 
         {/* Compact App-First Header */}
         <header className="space-y-2.5 max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <Zap className="w-3 h-3" />
             <span>Google PageSpeed &amp; Core Web Vitals Suite</span>
           </div>
@@ -230,9 +230,9 @@ function SiteSpeedCheckerContent() {
             </form>
 
             {/* One-Click Quick Demo Sites */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] uppercase font-mono font-semibold tracking-wider text-slate-400">
+                <span className="text-xs uppercase font-mono font-semibold tracking-wider text-slate-400">
                   Quick Demo:
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -242,7 +242,7 @@ function SiteSpeedCheckerContent() {
                       type="button"
                       onClick={() => runAuditForUrl(demo)}
                       disabled={isLoading}
-                      className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/60 dark:border-white/5 text-[10px] font-mono transition-all cursor-pointer disabled:opacity-50"
+                      className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/10 text-xs font-mono transition-all cursor-pointer disabled:opacity-50"
                     >
                       {demo}
                     </button>
@@ -250,7 +250,7 @@ function SiteSpeedCheckerContent() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 font-mono text-[10px]">
+              <div className="flex items-center gap-1.5 font-mono text-xs">
                 <Lock className="w-3 h-3 text-emerald-500 shrink-0" />
                 <span>Live Diagnostics &bull; No Ad Trackers</span>
               </div>
@@ -277,13 +277,13 @@ function SiteSpeedCheckerContent() {
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Analyzing Server Latency &amp; DOM Infrastructure...
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs text-slate-400">
                   Measuring direct TTFB, payload size, and script density.
                 </p>
               </div>
             ) : pageAudit?.technicalAudit ? (
               <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/60 dark:border-white/5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/10">
                   <div>
                     <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                       Server-Side DOM &amp; Latency Infrastructure Scorecard
@@ -315,7 +315,7 @@ function SiteSpeedCheckerContent() {
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Usage &amp; Workflow</span>
               </div>
@@ -333,7 +333,7 @@ function SiteSpeedCheckerContent() {
                   key={idx}
                   className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-2 relative shadow-xs"
                 >
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                     STEP 0{idx + 1}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -352,7 +352,7 @@ function SiteSpeedCheckerContent() {
                 <Users className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Who Uses This:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
                   <strong>E-Commerce Stores:</strong> Eliminate checkout abandonment from lag
                 </span>
@@ -369,7 +369,7 @@ function SiteSpeedCheckerContent() {
           {/* 2. Educational Deep-Dive on Core Web Vitals */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <Gauge className="w-3.5 h-3.5" />
                 <span>Technical Specifications</span>
               </div>
@@ -432,7 +432,7 @@ function SiteSpeedCheckerContent() {
           {/* 3. Comprehensive FAQs Accordion */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Frequently Asked Questions</span>
               </div>
@@ -463,7 +463,7 @@ function SiteSpeedCheckerContent() {
                   </button>
 
                   {openFaqIndex === idx && (
-                    <div className="px-4 sm:px-5 pb-5 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-white/[0.05] animate-in fade-in duration-150">
+                    <div className="px-4 sm:px-5 pb-5 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-white/[0.06] animate-in fade-in duration-150">
                       {faq.answer}
                     </div>
                   )}

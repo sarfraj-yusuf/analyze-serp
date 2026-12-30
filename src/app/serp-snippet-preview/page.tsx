@@ -98,7 +98,7 @@ export default function SerpSnippetPreviewPage() {
 
         {/* Compact Centered App-First Header */}
         <header className="space-y-2 max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <Share2 className="w-3 h-3" />
             <span>SERP &amp; Social Simulator</span>
           </div>
@@ -124,7 +124,7 @@ export default function SerpSnippetPreviewPage() {
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Usage & Workflow</span>
               </div>
@@ -142,7 +142,7 @@ export default function SerpSnippetPreviewPage() {
                   key={idx}
                   className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-2 relative shadow-xs"
                 >
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                     STEP 0{idx + 1}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -161,7 +161,7 @@ export default function SerpSnippetPreviewPage() {
                 <Users className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Who Uses This:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
                   <strong>Content Publishers:</strong> Front-load target keywords within the 580px mobile cut
                 </span>
@@ -178,7 +178,7 @@ export default function SerpSnippetPreviewPage() {
           {/* 2. 4-Pillar SERP & Snippet Architecture (2x2 Bento Grid) */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <Lightbulb className="w-3.5 h-3.5" />
                 <span>Snippet Science</span>
               </div>
@@ -203,7 +203,7 @@ export default function SerpSnippetPreviewPage() {
                         Pixel Precision
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
                       600px / 580px Cap
                     </span>
                   </div>
@@ -216,7 +216,7 @@ export default function SerpSnippetPreviewPage() {
                     Google renders titles in Arial 20px proportional font. Because "W" takes 18px and "i" takes 4px, character counts fail. Google truncates titles that exceed 600px on desktop or 580px on mobile.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Desktop Title Max Width:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">600 Pixels</span>
@@ -255,7 +255,7 @@ export default function SerpSnippetPreviewPage() {
                         Algorithm Insight
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
                       62.6% Rewrite Rate
                     </span>
                   </div>
@@ -268,7 +268,7 @@ export default function SerpSnippetPreviewPage() {
                     An industry study of 1.2M queries revealed Google rewrites meta descriptions 62.6% of the time if they fail to address search intent. Front-loading keywords ensures Google displays your crafted copy.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Query Alignment:</span>
                       <span className="font-bold text-cyan-600 dark:text-cyan-400">Matches User Intent</span>
@@ -307,7 +307,7 @@ export default function SerpSnippetPreviewPage() {
                         Social Signals
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
                       1.91:1 Social Ratio
                     </span>
                   </div>
@@ -320,7 +320,7 @@ export default function SerpSnippetPreviewPage() {
                     Social feeds require specific meta tag formats. Verify that <code>og:title</code>, <code>og:description</code>, and <code>og:image</code> render without clipping on LinkedIn, Facebook, and X.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>OG Image Optimal Size:</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">1200 &times; 630px</span>
@@ -359,7 +359,7 @@ export default function SerpSnippetPreviewPage() {
                         CTR Formula
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
                       +28% CTR Uplift
                     </span>
                   </div>
@@ -372,7 +372,7 @@ export default function SerpSnippetPreviewPage() {
                     Extensive search studies demonstrate that incorporating numbers, current year brackets (e.g. <em>[2026]</em>), and active solution verbs directly drives higher organic click-through rates.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Brackets / Parentheses:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">+28% CTR Uplift</span>
@@ -404,7 +404,7 @@ export default function SerpSnippetPreviewPage() {
           {/* 3. Frequently Asked Questions (Accordion) */}
           <section className="space-y-6 max-w-4xl mx-auto">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Common Questions</span>
               </div>
@@ -424,8 +424,8 @@ export default function SerpSnippetPreviewPage() {
                     key={index}
                     className={`rounded-xl border transition-colors duration-150 ${
                       isOpen
-                        ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                        : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                        ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                        : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                     }`}
                   >
                     <button

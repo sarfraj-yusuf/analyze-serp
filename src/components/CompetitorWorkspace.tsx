@@ -16,6 +16,7 @@ import { SingleAuditCard } from './SingleAuditCard';
 import { ExportDropdown } from './ExportDropdown';
 import { Tooltip } from './Tooltip';
 import { QuickComparisonStrip } from './QuickComparisonStrip';
+import { SEOExplanationTooltip } from './SEOExplanationTooltip';
 
 const ContentBriefGenerator = dynamic(
   () => import('./ContentBriefGenerator').then((mod) => mod.ContentBriefGenerator),
@@ -326,7 +327,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
   };
 
   return (
-    <div id="competitor-workspace" className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div id="competitor-workspace" className="space-y-8 sm:space-y-10 animate-in fade-in duration-300">
       
       {/* Competitor Offline / Error Alert Banner */}
       {failedResults.length > 0 && (
@@ -364,19 +365,19 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
       )}
 
       {/* 1. EXECUTIVE SERP PARITY COCKPIT */}
-      <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs relative z-40">
+      <div className="rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-sm relative z-40">
         
         {/* Tier 1: Top Context Strip & Command Toolbar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-white/[0.06]">
           {/* Left Context: Status & Focus Keyword */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Live Audit
             </span>
             {targetKeyword && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs bg-slate-50 dark:bg-white/[0.03] border border-slate-200/50 dark:border-white/[0.05] text-slate-700 dark:text-slate-300">
-                <Target className="size-3 text-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300">
+                <Target className="size-3.5 text-emerald-500" />
                 <span className="text-slate-500 dark:text-slate-400">Keyword:</span>
                 <strong className="font-semibold text-slate-900 dark:text-slate-100">&ldquo;{targetKeyword}&rdquo;</strong>
               </span>
@@ -494,35 +495,35 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
         {/* Tier 2: Balanced 2-Column Cockpit Body */}
         {isBlueprint ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5 items-stretch">
             {/* Left Column (7 Cols): Blueprint Context & Benchmarked Rivals */}
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-4 min-w-0">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center gap-1.5">
-                    <FileEdit className="size-3" />
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-5 min-w-0">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center gap-1.5">
+                    <FileEdit className="size-3.5" />
                     <span>Content Blueprint &amp; Starter Draft</span>
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     &bull; No target URL entered yet
                   </span>
                 </div>
 
-                <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                   {targetKeyword
                     ? `Ranking Blueprint for “${targetKeyword}”`
                     : 'SERP Content Blueprint & Starter Draft'}
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+                <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                   Built from {competitorCount} top-ranking competitor{competitorCount > 1 ? 's' : ''}. Use the starter draft, subheadings, and People Also Ask questions below to write a page engineered to rank.
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <span className="text-xs text-slate-500 dark:text-slate-400 block">
+              <div className="space-y-2">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">
                   Benchmarked {competitorCount} ranking page{competitorCount > 1 ? 's' : ''}:
                 </span>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   {competitorUrls.map((cUrl, cIdx) => {
                     let host = '';
                     try {
@@ -537,19 +538,19 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         href={cUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05] border border-slate-200/50 dark:border-white/[0.05] text-slate-700 dark:text-slate-300 font-mono text-xs flex items-center gap-1.5 transition-colors group max-w-[260px]"
+                        className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 font-mono text-xs flex items-center gap-2 transition-colors group max-w-[290px]"
                         title={cUrl}
                       >
                         <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
                         <span className="truncate font-medium">{host}</span>
                         {compAudit?.wordCount ? (
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             ({compAudit.wordCount.toLocaleString()}w)
                           </span>
                         ) : null}
                         {compAudit?.domainAuthority ? (
                           <span
-                            className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold"
+                            className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold"
                             title={`Open PageRank: ${compAudit.domainAuthority.pageRank}/10${
                               typeof compAudit.domainAuthority.referringDomains === 'number'
                                 ? ` • ${compAudit.domainAuthority.referringDomains.toLocaleString()} referring ${
@@ -574,61 +575,71 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             </div>
 
             {/* Right Column (5 Cols): Blueprint Targets */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-3 lg:border-l lg:border-slate-100 dark:lg:border-white/5 lg:pl-6 pt-3 lg:pt-0">
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
-                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
+            <div className="lg:col-span-5 flex flex-col justify-between gap-4 lg:border-l lg:border-slate-200/70 dark:lg:border-white/10 lg:pl-6 pt-4 lg:pt-0">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1">
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
                     Target Length (Median)
                   </span>
-                  <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-100">
+                  <span className="text-base font-bold font-mono text-slate-900 dark:text-slate-100 block">
                     ~{blueprintTargetWords.toLocaleString()}w
                   </span>
                   {report.wordCountBenchmark && (
                     <span
-                      className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 font-mono"
+                      className="text-xs text-slate-500 dark:text-slate-400 block font-mono"
                       title="Middle 50% (IQR) competitor word-count range — excludes extreme outliers"
                     >
                       Typical: {report.wordCountBenchmark.q1.toLocaleString()}–{report.wordCountBenchmark.q3.toLocaleString()}w
                     </span>
                   )}
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06]">
-                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1">
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
                     SERP PAA Questions
                   </span>
-                  <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 block">
                     {peopleAlsoAsk.length > 0 ? `${peopleAlsoAsk.length} captured` : 'From headings'}
                   </span>
                 </div>
-              </div>
-              {report.authorityComparison && (
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-                  <span
-                    className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
-                    title="Median Open PageRank (0–10 domain strength scale)"
-                  >
-                    Median Authority: {report.authorityComparison.competitorMedianPageRank}/10
-                  </span>
-                  {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
-                    <span
-                      className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
-                      title="Median authority-weighted linking domains"
+                {report.authorityComparison && (
+                  <>
+                    <div
+                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1"
+                      title="Median Open PageRank (0–10 domain strength scale)"
                     >
-                      Linking Sites: {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()}
-                    </span>
-                  )}
-                  {report.authorityComparison.risingCompetitors?.[0] && (
-                    <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-                      title="Competitor gaining authority over the last 6 months"
-                    >
-                      <TrendingUp className="size-3" />
-                      <span>
-                        Rising: {report.authorityComparison.risingCompetitors[0].domain} (+
-                        {report.authorityComparison.risingCompetitors[0].momentum6m})
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                        Median Authority
                       </span>
-                    </span>
-                  )}
+                      <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-100 block">
+                        {report.authorityComparison.competitorMedianPageRank}/10
+                      </span>
+                    </div>
+                    {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
+                      <div
+                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1"
+                        title="Median authority-weighted linking domains"
+                      >
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                          Median Linking Sites
+                        </span>
+                        <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-100 block">
+                          {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              {report.authorityComparison?.risingCompetitors?.[0] && (
+                <div
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-700 dark:text-emerald-400 self-start"
+                  title="Competitor gaining authority over the last 6 months"
+                >
+                  <TrendingUp className="size-3.5 shrink-0" />
+                  <span>
+                    Rising: {report.authorityComparison.risingCompetitors[0].domain} (+
+                    {report.authorityComparison.risingCompetitors[0].momentum6m} in 6m)
+                  </span>
                 </div>
               )}
 
@@ -636,33 +647,33 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={onEditUrls}
-                  className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1 transition-colors self-start cursor-pointer group"
+                  className="text-xs sm:text-[13px] font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors self-start cursor-pointer group"
                 >
                   <span>Have your own URL? Add it to compare</span>
-                  <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
               )}
             </div>
           </div>
         ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5 items-stretch">
           
           {/* Left Column (7 Cols): Benchmark Arena (Target Page vs Competitors) */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-4 min-w-0">
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-5 min-w-0">
             {/* Target Page Details */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 shrink-0">
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shrink-0">
                   Your Page
                 </span>
                 {targetAudit?.wordCount ? (
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                     &bull; {targetAudit.wordCount.toLocaleString()} words
                   </span>
                 ) : null}
               </div>
 
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+              <div className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                 <a
                   href={effectiveTargetUrl}
                   target="_blank"
@@ -676,19 +687,19 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               </div>
 
               {targetAudit?.meta?.title && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-xl" title={targetAudit.meta.title}>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate max-w-xl" title={targetAudit.meta.title}>
                   {targetAudit.meta.title}
                 </p>
               )}
             </div>
 
             {/* Competitor Domain Row without heavy line clutter */}
-            <div className="space-y-1.5">
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">
+            <div className="space-y-2">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">
                 Compared with {competitorCount} competitor{competitorCount > 1 ? 's' : ''}:
               </span>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {competitorUrls.length > 0 ? (
                   competitorUrls.map((cUrl, cIdx) => {
                     let host = '';
@@ -704,24 +715,24 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         href={cUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/[0.05] border border-slate-200/50 dark:border-white/[0.05] text-slate-700 dark:text-slate-300 font-mono text-xs flex items-center gap-1.5 transition-colors group max-w-[260px]"
+                        className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 font-mono text-xs flex items-center gap-2 transition-colors group max-w-[290px]"
                         title={cUrl}
                       >
                         <span className="size-1.5 rounded-full bg-amber-500 shrink-0" />
                         {cUrl === bestCompetitor?.url && competitorUrls.length > 1 && (
                           <span title="Top Benchmark Competitor" className="inline-flex items-center">
-                            <Trophy className="size-3 text-amber-500 shrink-0" />
+                            <Trophy className="size-3.5 text-amber-500 shrink-0" />
                           </span>
                         )}
                         <span className="truncate font-medium">{host}</span>
                         {compAudit?.wordCount ? (
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             ({compAudit.wordCount.toLocaleString()}w)
                           </span>
                         ) : null}
                         {compAudit?.domainAuthority ? (
                           <span
-                            className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold"
+                            className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold"
                             title={`Open PageRank: ${compAudit.domainAuthority.pageRank}/10${
                               typeof compAudit.domainAuthority.referringDomains === 'number'
                                 ? ` • ${compAudit.domainAuthority.referringDomains.toLocaleString()} referring ${
@@ -738,7 +749,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                           </span>
                         ) : null}
                         {compAudit?.technicalAudit?.ttfbMs ? (
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             &bull; {(compAudit.technicalAudit.ttfbMs / 1000).toFixed(1)}s
                           </span>
                         ) : null}
@@ -754,7 +765,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           </div>
 
           {/* Right Column (5 Cols): Clean Executive Parity Scorecard */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-3 lg:border-l lg:border-slate-100 dark:lg:border-white/5 lg:pl-6 pt-3 lg:pt-0">
+          <div className="lg:col-span-5 flex flex-col justify-between gap-4 lg:border-l lg:border-slate-200/70 dark:lg:border-white/10 lg:pl-6 pt-4 lg:pt-0">
             
             {/* Score & Gauge Row */}
             {(() => {
@@ -762,8 +773,8 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               const circumference = 2 * Math.PI * 23; // ~144.513
               const dashOffset = circumference - (circumference * score) / 100;
               return (
-                <div className="flex items-center gap-3.5">
-                  <div className="relative size-14 sm:size-16 shrink-0">
+                <div className="flex items-center gap-4">
+                  <div className="relative size-16 shrink-0">
                     <svg viewBox="0 0 56 56" className="size-full -rotate-90 block">
                       <circle
                         cx="28"
@@ -794,7 +805,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                       />
                     </svg>
                     <span
-                      className={`absolute inset-0 flex items-center justify-center leading-none font-mono font-bold text-sm sm:text-base tabular-nums ${
+                      className={`absolute inset-0 flex items-center justify-center leading-none font-mono font-bold text-base tabular-nums ${
                         score >= 80
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : score >= 60
@@ -806,13 +817,13 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     </span>
                   </div>
 
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       SERP Match Score
                     </div>
-                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`inline-block size-1.5 rounded-full ${
+                        className={`inline-block size-2 rounded-full ${
                           score >= 80
                             ? 'bg-emerald-500'
                             : score >= 60
@@ -827,7 +838,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                           ? 'Room to Improve'
                           : 'Needs Work'}
                       </span>
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
+                      <span className="text-emerald-600 dark:text-emerald-400 text-xs font-medium">
                         &bull; {report.opportunityCount ?? 0} things to fix
                       </span>
                     </div>
@@ -837,64 +848,72 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             })()}
 
             {/* Verdict Takeaway */}
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2" title={report.verdictHeadline}>
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2" title={report.verdictHeadline}>
               {report.verdictHeadline || 'Your page has been compared against top-ranking competitors.'}
             </p>
 
-            {/* Tier 1 Authority & Word-Count Benchmark Strip */}
+            {/* Tier 1 Authority & Word-Count Benchmark Stat Tiles */}
             {(report.authorityComparison || report.wordCountBenchmark) && (
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
-                {report.wordCountBenchmark && (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {report.wordCountBenchmark && (
+                    <div
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-0.5"
+                      title="Middle 50% (IQR) competitor word-count range — excludes extreme outliers"
+                    >
+                      <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                        SERP Median Length
+                      </span>
+                      <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100">
+                        {report.wordCountBenchmark.median.toLocaleString()}w{' '}
+                        <span className="font-normal text-slate-500 dark:text-slate-400">
+                          (Typical {report.wordCountBenchmark.q1.toLocaleString()}–{report.wordCountBenchmark.q3.toLocaleString()}w)
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  {report.authorityComparison && (
+                    <div
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-0.5"
+                      title="Open PageRank (0–10 domain strength scale) and authority-weighted linking domains"
+                    >
+                      <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                        Authority &amp; Links
+                      </span>
+                      <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100">
+                        {report.authorityComparison.targetPageRank ?? '—'} vs {report.authorityComparison.competitorMedianPageRank}/10
+                        {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
+                          <span className="font-normal text-slate-500 dark:text-slate-400">
+                            {' '}
+                            &bull;{' '}
+                            {typeof report.authorityComparison.targetReferringDomains === 'number'
+                              ? `${report.authorityComparison.targetReferringDomains.toLocaleString()} vs `
+                              : ''}
+                            {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()} sites
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {report.authorityComparison?.risingCompetitors?.[0] && (
                   <div
-                    className="font-mono"
-                    title="Middle 50% (IQR) competitor word-count range — excludes extreme outliers"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-700 dark:text-emerald-400"
+                    title="Competitor gaining authority over the last 6 months"
                   >
-                    SERP Median:{' '}
-                    <span className="font-semibold text-slate-700 dark:text-slate-200">
-                      {report.wordCountBenchmark.median.toLocaleString()}w
-                    </span>{' '}
-                    &bull; Typical Range: {report.wordCountBenchmark.q1.toLocaleString()}–{report.wordCountBenchmark.q3.toLocaleString()}w
+                    <TrendingUp className="size-3.5 shrink-0" />
+                    <span>
+                      Rising: {report.authorityComparison.risingCompetitors[0].domain} (+
+                      {report.authorityComparison.risingCompetitors[0].momentum6m} in 6m)
+                    </span>
                   </div>
                 )}
-                {report.authorityComparison && (
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-                      <span
-                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
-                        title="Open PageRank (0–10 domain strength scale)"
-                      >
-                        Authority: {report.authorityComparison.targetPageRank ?? '—'} vs {report.authorityComparison.competitorMedianPageRank}/10
-                      </span>
-                      {typeof report.authorityComparison.competitorMedianReferringDomains === 'number' && (
-                        <span
-                          className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.06] text-slate-700 dark:text-slate-300"
-                          title="Authority-weighted linking domains (Referring Domains)"
-                        >
-                          Linking Sites: {typeof report.authorityComparison.targetReferringDomains === 'number'
-                            ? `${report.authorityComparison.targetReferringDomains.toLocaleString()} vs `
-                            : ''}
-                          {report.authorityComparison.competitorMedianReferringDomains.toLocaleString()}
-                        </span>
-                      )}
-                      {report.authorityComparison.risingCompetitors?.[0] && (
-                        <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-                          title="Competitor gaining authority over the last 6 months"
-                        >
-                          <TrendingUp className="size-2.5" />
-                          <span>
-                            {report.authorityComparison.risingCompetitors[0].domain} (+
-                            {report.authorityComparison.risingCompetitors[0].momentum6m} in 6m)
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                    {report.authorityComparison.hasSignificantAuthorityGap && (
-                      <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
-                        Lower authority than SERP rivals — prioritize People Also Ask &amp; deeper subtopics.
-                      </p>
-                    )}
-                  </div>
+
+                {report.authorityComparison?.hasSignificantAuthorityGap && (
+                  <p className="text-xs text-amber-700 dark:text-amber-300 leading-snug">
+                    Lower authority than SERP rivals — prioritize People Also Ask &amp; deeper subtopics.
+                  </p>
                 )}
               </div>
             )}
@@ -903,10 +922,10 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <button
               type="button"
               onClick={handleGoToActionPlan}
-              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1 transition-colors self-start cursor-pointer group"
+              className="text-xs sm:text-[13px] font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1.5 transition-colors self-start cursor-pointer group"
             >
               <span>See What to Fix First</span>
-              <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
 
           </div>
@@ -940,7 +959,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
         role="tablist"
         aria-label="Competitor audit workspace sections"
         onKeyDown={handleTabsKeyDown}
-        className="sticky top-[var(--navbar-height,4rem)] z-30 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] backdrop-blur-xl flex items-center gap-1 overflow-x-auto scrollbar-none shadow-2xs"
+        className="sticky top-[var(--navbar-height,4rem)] z-30 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 backdrop-blur-xl flex items-center gap-1.5 overflow-x-auto scrollbar-none shadow-xs"
       >
         {/* Tab 1: Overview (hidden in Blueprint mode where Content Blueprint & Draft leads) */}
         {!isBlueprint && (
@@ -1121,29 +1140,29 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
             {/* Live Google People Also Ask Questions */}
             {peopleAlsoAsk.length > 0 && (
-              <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-3">
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/[0.04]">
+              <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
                   <div className="flex items-center gap-2">
                     <HelpCircle className="size-4 text-emerald-500 shrink-0" />
-                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">
                       Google People Also Ask Questions
                     </h4>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                     {peopleAlsoAsk.length} live questions
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {peopleAlsoAsk.map((paa, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06] space-y-1"
+                      className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5"
                     >
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                      <p className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                         {paa.question}
                       </p>
                       {paa.snippet && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                           {paa.snippet}
                         </p>
                       )}
@@ -1191,15 +1210,15 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
 
             {/* Next Phase Quick Navigation Bridge */}
             {validResults.length >= 2 && (
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 block">
+              <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">
                     Next Step
                   </span>
-                  <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                  <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                     See which keywords your competitors use that you&apos;re missing
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl font-normal">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl font-normal">
                     Find common topics and phrases across top-ranking pages so you can add them naturally to your content.
                   </p>
                 </div>
@@ -1207,7 +1226,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => handleTabSwitch('keywords')}
-                  className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer active:scale-98 transition-all"
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shrink-0 shadow-2xs cursor-pointer active:scale-98 transition-all"
                 >
                   <span>View Missing Keywords</span>
                   <ArrowRight className="size-3.5" />
@@ -1229,14 +1248,10 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             className="space-y-4 animate-in fade-in duration-200 outline-none"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-                  Missing Keywords &amp; Topics
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Words and phrases your competitors rank with that are missing from your page.
-                </p>
-              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span>Missing Keywords &amp; Topics</span>
+                <SEOExplanationTooltip text="Words and phrases your competitors rank with that are missing from your page." />
+              </h3>
             </div>
             <KeywordGapMatrix
               results={validResults}
@@ -1259,14 +1274,10 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             className="space-y-4 animate-in fade-in duration-200 outline-none"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-                  Side-by-Side Page Comparison
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Compare word count, speed, headings, and links across every page in one table.
-                </p>
-              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span>Side-by-Side Page Comparison</span>
+                <SEOExplanationTooltip text="Compare word count, speed, authority, headings, and links across every page in one table." />
+              </h3>
             </div>
             <ComparisonMatrix
               results={validResults}
@@ -1288,22 +1299,18 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             className="space-y-5 animate-in fade-in duration-200 outline-none"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-                  Page Details
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Pick any page below to view its headings, Google preview, links, and meta tags.
-                </p>
-              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span>Page Details</span>
+                <SEOExplanationTooltip text="Pick any page below to inspect its headings, Google preview, links, and meta tags." />
+              </h3>
 
-              <span className="text-xs text-slate-600 dark:text-slate-400 font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 self-start sm:self-auto shrink-0">
+              <span className="text-xs text-slate-700 dark:text-slate-300 font-medium px-3 py-1 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 self-start sm:self-auto shrink-0">
                 {validResults.length} of {results.length} pages loaded
               </span>
             </div>
 
             {/* Interactive URL Switcher Dock */}
-            <div className="p-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] shadow-xs">
+            <div className="p-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs">
               <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
                 {results.map((audit, idx) => {
                   const isTarget = !isBlueprint && audit.url === effectiveTargetUrl;
@@ -1322,20 +1329,20 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setActiveUrlIndex(idx)}
-                      className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${
+                      className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${
                         isSelected
                           ? isFailed
                             ? 'bg-rose-600 text-white shadow-xs font-bold'
                             : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs font-bold'
                           : isFailed
                           ? 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 border border-rose-200 dark:border-rose-900/50'
-                          : 'text-slate-700 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10'
+                          : 'text-slate-700 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10'
                       }`}
                     >
                       {isFailed ? (
                         <>
                           <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                          <span className="font-mono text-[10px] uppercase tracking-wider font-bold mr-0.5">
+                          <span className="font-mono text-xs font-bold mr-0.5">
                             Offline:
                           </span>
                           <span className="truncate max-w-[180px] font-medium">{host}</span>
@@ -1343,15 +1350,15 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                       ) : isTarget ? (
                         <>
                           <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-emerald-400 dark:bg-emerald-600' : 'bg-emerald-500'}`} />
-                          <span className={`font-mono text-[10px] uppercase tracking-wider font-bold mr-0.5 ${isSelected ? 'text-emerald-300 dark:text-emerald-700' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                            Target (You):
+                          <span className={`font-mono text-xs font-bold mr-0.5 ${isSelected ? 'text-emerald-300 dark:text-emerald-700' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            You:
                           </span>
                           <span className="truncate max-w-[180px] font-bold">{host}</span>
                         </>
                       ) : (
                         <>
                           <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-slate-400 dark:bg-slate-600' : 'bg-slate-400'}`} />
-                          <span className={`font-mono text-[10px] uppercase tracking-wider font-bold mr-0.5 ${isSelected ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}>
+                          <span className={`font-mono text-xs font-bold mr-0.5 ${isSelected ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}>
                             #{idx}:
                           </span>
                           <span className="truncate max-w-[180px] font-medium">{host}</span>
@@ -1384,16 +1391,16 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             className="space-y-4 animate-in fade-in duration-200 outline-none"
           >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
-                  {isBlueprint ? 'Content Blueprint & Starter Draft' : 'Content Outline'}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  {isBlueprint
-                    ? 'A ready-to-edit starter draft, heading structure, and keyword checklist built from top-ranking competitors.'
-                    : 'A ready-to-use heading structure and word-count guide based on what ranks best.'}
-                </p>
-              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span>{isBlueprint ? 'Content Blueprint & Starter Draft' : 'Content Outline'}</span>
+                <SEOExplanationTooltip
+                  text={
+                    isBlueprint
+                      ? 'A ready-to-edit starter draft, heading structure, and keyword checklist built from top-ranking competitors.'
+                      : 'A ready-to-use heading structure and word-count guide based on what ranks best.'
+                  }
+                />
+              </h3>
             </div>
             <ContentBriefGenerator
               results={validResults}

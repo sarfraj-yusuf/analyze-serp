@@ -16,15 +16,15 @@ export const SerpConsensusBlueprint: React.FC<SerpConsensusBlueprintProps> = ({ 
   const missingCount = patterns.length - presentCount;
 
   return (
-    <div className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-4">
+    <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
           <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             What Top Competitors Include
             <SEOExplanationTooltip text="Features and page sections that most top-ranking competitors have in common." />
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1">
             Common features found on competing pages—green means you have it, red means it&apos;s missing.
           </p>
         </div>
@@ -62,14 +62,14 @@ export const SerpConsensusBlueprint: React.FC<SerpConsensusBlueprintProps> = ({ 
                 </td>
 
                 {/* Pattern Title & Description */}
-                <td className="py-3 px-3">
-                  <div className="font-semibold text-slate-900 dark:text-slate-100 text-[13px]">{p.title}</div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed font-normal">{p.description}</div>
+                <td className="py-3.5 px-3">
+                  <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{p.title}</div>
+                  <div className="text-[13px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed font-normal">{p.description}</div>
                 </td>
 
                 {/* Type Badge */}
-                <td className="py-3 px-3">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <td className="py-3.5 px-3">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {p.patternType}
                   </span>
                 </td>

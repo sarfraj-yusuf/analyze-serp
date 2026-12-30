@@ -91,15 +91,15 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
             }`}
           >
             <span className="text-2xl font-bold">{report.overallScore}%</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
-              Redirect Score
+            <span className="text-xs font-bold tracking-tight opacity-80">
+              Score
             </span>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-extrabold tracking-wider border inline-flex items-center gap-1.5 ${
+                className={`px-2.5 py-0.5 rounded-full text-xs uppercase font-extrabold tracking-wider border inline-flex items-center gap-1.5 ${
                   report.statusVerdict === 'EXCELLENT'
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                     : report.statusVerdict === 'WARNING'
@@ -152,7 +152,7 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
         <div className="flex flex-col items-end gap-2.5 shrink-0 w-full md:w-auto">
           <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
             <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
+              <div className="text-xs uppercase font-bold text-slate-500 dark:text-gray-400">
                 Total Hops
               </div>
               <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-0.5">
@@ -160,7 +160,7 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
               </div>
             </div>
             <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-gray-400">
+              <div className="text-xs uppercase font-bold text-slate-500 dark:text-gray-400">
                 Total Delay
               </div>
               <div className="text-xl font-bold text-emerald-500 font-mono mt-0.5">
@@ -249,7 +249,7 @@ export const RedirectChainVisualizer: React.FC<RedirectChainVisualizerProps> = (
                     </div>
 
                     {/* Meta Badges */}
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-gray-400">
+                    <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-gray-400">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3 text-emerald-500" /> {hop.responseTimeMs}ms
                       </span>

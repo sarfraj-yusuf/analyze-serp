@@ -160,7 +160,7 @@ export const AiFixModal: React.FC<AiFixModalProps> = ({
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
                 <span>AI Developer Fix Guide</span>
               </div>
@@ -219,10 +219,10 @@ export const AiFixModal: React.FC<AiFixModalProps> = ({
               {/* Badges & Root Cause */}
               <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
                     Impact: {result.impactScore}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/50">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/50">
                     Effort: {result.effortLevel}
                   </span>
                 </div>
@@ -244,7 +244,7 @@ export const AiFixModal: React.FC<AiFixModalProps> = ({
                       key={idx}
                       className="p-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-slate-900/30 text-xs flex items-start gap-2.5"
                     >
-                      <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
                       <span className="text-slate-700 dark:text-slate-300 leading-relaxed">{step}</span>
@@ -269,7 +269,7 @@ export const AiFixModal: React.FC<AiFixModalProps> = ({
                             )}
                             <span>{result.codeSnippet.title || (isMarkdown ? 'Recommended Editorial Copy' : 'Recommended Implementation Code')}</span>
                           </h4>
-                          <span className="text-[10px] font-mono uppercase font-bold text-slate-400">
+                          <span className="text-xs font-mono uppercase font-bold text-slate-400">
                             {result.codeSnippet.language}
                           </span>
                         </div>
@@ -281,11 +281,11 @@ export const AiFixModal: React.FC<AiFixModalProps> = ({
                               ) : (
                                 <Terminal className="w-3 h-3 text-slate-400" />
                               )}
-                              <span className="text-[11px] font-mono text-slate-400">{result.codeSnippet.language}</span>
+                              <span className="text-xs font-mono text-slate-400">{result.codeSnippet.language}</span>
                             </div>
                             <button
                               onClick={() => handleCopyCode(result.codeSnippet.code)}
-                              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
                             >
                               {codeCopied ? (
                                 <>

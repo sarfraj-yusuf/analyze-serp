@@ -32,7 +32,7 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
     <section aria-label="Related SEO Guides" className="not-prose pt-10 border-t border-slate-200/80 dark:border-white/10 space-y-6">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
             Continue Reading
           </span>
           <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -53,7 +53,7 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
         {relatedPosts.map((post) => (
           <article
             key={post.slug}
-            className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 overflow-hidden group shadow-xs hover:shadow-lg transition-all flex flex-col justify-between bg-white dark:bg-slate-900/60"
+            className="glass-panel rounded-2xl border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 overflow-hidden group shadow-xs hover:shadow-lg transition-all flex flex-col justify-between bg-white dark:bg-slate-900/95"
           >
             {/* Thumbnail */}
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
@@ -82,7 +82,7 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
                 )}
               </Link>
               <div className="absolute top-3 left-3">
-                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-950/80 text-white backdrop-blur-md border border-white/10">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-950/80 text-white backdrop-blur-md border border-white/10">
                   {post.category}
                 </span>
               </div>
@@ -91,7 +91,7 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
             {/* Content */}
             <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
                     {post.date}
@@ -112,7 +112,7 @@ export const RelatedBlogPosts: React.FC<RelatedBlogPostsProps> = ({
               </div>
 
               <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   By {post.author}
                 </span>
                 <Link

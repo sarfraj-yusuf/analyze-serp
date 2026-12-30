@@ -169,7 +169,7 @@ export default function PdfReportsPage() {
 
         {/* Compact App-First Header */}
         <header className="space-y-2 max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <FileText className="w-3 h-3" />
             <span>Agency Executive Reporting</span>
           </div>
@@ -215,12 +215,12 @@ export default function PdfReportsPage() {
               </button>
             </form>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5 font-mono">
                 <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Zero data logging · Client-side jsPDF rendering</span>
               </div>
-              <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">6-Pillar Scope · Custom Agency Branding</span>
+              <span className="font-mono text-xs text-slate-400 hidden sm:inline">6-Pillar Scope · Custom Agency Branding</span>
             </div>
 
             {error && <div className="text-xs text-red-600 dark:text-red-400 text-center font-semibold pt-1">{error}</div>}
@@ -247,7 +247,7 @@ export default function PdfReportsPage() {
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Usage & Workflow</span>
               </div>
@@ -265,7 +265,7 @@ export default function PdfReportsPage() {
                   key={idx}
                   className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-2 relative shadow-xs"
                 >
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                     STEP 0{idx + 1}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -284,7 +284,7 @@ export default function PdfReportsPage() {
                 <Users className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Who Uses This:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
                   <strong>Digital Agencies:</strong> Close new client retainer audits with branded proposals
                 </span>
@@ -301,7 +301,7 @@ export default function PdfReportsPage() {
           {/* 2. 4-Pillar PDF Reporting Architecture (2x2 Bento Grid) */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <FileText className="w-3.5 h-3.5" />
                 <span>Reporting Standards</span>
               </div>
@@ -326,7 +326,7 @@ export default function PdfReportsPage() {
                         Brand Identity
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
                       100% White-Label
                     </span>
                   </div>
@@ -339,7 +339,7 @@ export default function PdfReportsPage() {
                     Client retention and sales conversions rely heavily on presentation quality. Reports featuring your agency logo, brand color accents, and contact details position your firm as an authoritative leader.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Agency Customization:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">Custom Logo & Accent Hex</span>
@@ -378,7 +378,7 @@ export default function PdfReportsPage() {
                         Executive UX
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
                       0–100 Health Score
                     </span>
                   </div>
@@ -391,7 +391,7 @@ export default function PdfReportsPage() {
                     User experience research from the Nielsen Norman Group confirms stakeholders scan executive summaries before technical details. A unified health score accelerates client sign-offs.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Unified Scorecard:</span>
                       <span className="font-bold text-cyan-600 dark:text-cyan-400">0–100 Weighted Score</span>
@@ -430,7 +430,7 @@ export default function PdfReportsPage() {
                         Audit Breadth
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
                       6 Core Pillars
                     </span>
                   </div>
@@ -443,7 +443,7 @@ export default function PdfReportsPage() {
                     AnalyzeSERP PDF reports compile a comprehensive 360-degree audit across SERP pixel truncation, heading hierarchy, keyword distributions, SSL security, and canonical tags.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>SERP Analysis:</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">Pixel Width & Truncation</span>
@@ -482,7 +482,7 @@ export default function PdfReportsPage() {
                         Data Privacy
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
                       Client-Side jsPDF
                     </span>
                   </div>
@@ -495,7 +495,7 @@ export default function PdfReportsPage() {
                     Vector PDF generation executes client-side inside your browser via jsPDF. Agency logos, client URLs, and custom notes are never stored on external databases or shared with third parties.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Rendering Engine:</span>
                       <span className="font-bold text-amber-600 dark:text-amber-400">Client-Side jsPDF Vector</span>
@@ -527,7 +527,7 @@ export default function PdfReportsPage() {
           {/* 3. Frequently Asked Questions (Accordion) */}
           <section className="space-y-6 max-w-4xl mx-auto">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Common Questions</span>
               </div>
@@ -547,8 +547,8 @@ export default function PdfReportsPage() {
                     key={index}
                     className={`rounded-xl border transition-colors duration-150 ${
                       isOpen
-                        ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                        : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                        ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                        : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                     }`}
                   >
                     <button

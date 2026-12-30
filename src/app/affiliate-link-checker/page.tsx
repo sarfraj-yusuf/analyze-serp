@@ -153,7 +153,7 @@ export default function AffiliateLinkCheckerPage() {
 
         {/* Compact App-First Header */}
         <header className="space-y-2 max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <ShieldCheck className="w-3 h-3" />
             <span>Monetization Compliance</span>
           </div>
@@ -199,13 +199,13 @@ export default function AffiliateLinkCheckerPage() {
               </button>
             </form>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5 font-mono">
                 <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Zero data logging · Transient URL scan</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-slate-400 hidden sm:inline">
+                <span className="font-mono text-xs text-slate-400 hidden sm:inline">
                   Checks Amazon, CJ, ShareASale, Impact &amp; /go/ links
                 </span>
                 <button
@@ -241,7 +241,7 @@ export default function AffiliateLinkCheckerPage() {
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Usage & Workflow</span>
               </div>
@@ -259,7 +259,7 @@ export default function AffiliateLinkCheckerPage() {
                   key={idx}
                   className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-2 relative shadow-xs"
                 >
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                     STEP 0{idx + 1}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -278,7 +278,7 @@ export default function AffiliateLinkCheckerPage() {
                 <Users className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Who Uses This:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
                   <strong>Affiliate Publishers:</strong> Comply with Amazon, CJ, and ShareASale terms
                 </span>
@@ -295,7 +295,7 @@ export default function AffiliateLinkCheckerPage() {
           {/* 2. 4-Pillar Link Spam & Compliance Architecture (2x2 Bento Grid) */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Link Compliance</span>
               </div>
@@ -320,7 +320,7 @@ export default function AffiliateLinkCheckerPage() {
                         Mandatory Directive
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
                       rel="sponsored"
                     </span>
                   </div>
@@ -333,7 +333,7 @@ export default function AffiliateLinkCheckerPage() {
                     Google Webmaster Guidelines mandate that commercial and affiliate links carry <code>rel="sponsored"</code> or <code>rel="nofollow"</code>. Google's AI SpamBrain actively detects untagged commercial footprints.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Affiliate Referral Links:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">rel="sponsored"</span>
@@ -372,7 +372,7 @@ export default function AffiliateLinkCheckerPage() {
                         Link Equity
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
                       Zero PageRank Leak
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export default function AffiliateLinkCheckerPage() {
                     Unqualified commercial links bleed valuable PageRank equity to third-party domains. Tagging outbound links ensures internal PageRank stays focused on ranking your own authoritative content.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Unqualified Commercial Link:</span>
                       <span className="font-bold text-rose-600 dark:text-rose-400">Leaks Authority</span>
@@ -424,7 +424,7 @@ export default function AffiliateLinkCheckerPage() {
                         Legal & Compliance
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/20">
                       FTC 16 CFR § 255
                     </span>
                   </div>
@@ -437,7 +437,7 @@ export default function AffiliateLinkCheckerPage() {
                     Commercial regulations and major affiliate networks (Amazon Associates, CJ, ShareASale) require clear, conspicuous disclosure placed above the fold prior to the first affiliate interaction.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Disclosure Placement:</span>
                       <span className="font-bold text-amber-600 dark:text-amber-400">Above the Fold</span>
@@ -476,7 +476,7 @@ export default function AffiliateLinkCheckerPage() {
                         Footprint Detection
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
                       4 Top Networks
                     </span>
                   </div>
@@ -489,7 +489,7 @@ export default function AffiliateLinkCheckerPage() {
                     Commercial referral programs append distinct tracking parameter signatures. Our parser inspects raw DOM anchors to surface all monetized URLs regardless of shortener redirects.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Amazon Associates:</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">tag=, linkCode=</span>
@@ -521,7 +521,7 @@ export default function AffiliateLinkCheckerPage() {
           {/* 3. Frequently Asked Questions (Accordion) */}
           <section className="space-y-6 max-w-4xl mx-auto">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Common Questions</span>
               </div>
@@ -541,8 +541,8 @@ export default function AffiliateLinkCheckerPage() {
                     key={index}
                     className={`rounded-xl border transition-colors duration-150 ${
                       isOpen
-                        ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                        : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                        ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                        : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                     }`}
                   >
                     <button

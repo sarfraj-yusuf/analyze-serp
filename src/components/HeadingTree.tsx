@@ -92,7 +92,7 @@ export const HeadingTree: React.FC<HeadingTreeProps> = ({ headings }) => {
                 className={`flex items-start gap-2.5 py-1.5 px-2 rounded hover:bg-slate-200/50 dark:hover:bg-white/5 transition-all ${indentClass}`}
               >
                 <span
-                  className={`uppercase text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${badgeBg}`}
+                  className={`uppercase text-xs px-2 py-0.5 rounded border font-bold shrink-0 ${badgeBg}`}
                 >
                   {item.level}
                 </span>

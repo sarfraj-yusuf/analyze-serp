@@ -23,7 +23,7 @@ export const ToolGuideDivider: React.FC<ToolGuideDividerProps> = ({
     >
       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-300 dark:via-white/15 to-slate-300 dark:to-white/15" />
 
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-[11px] font-semibold text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
+      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs shrink-0">
         <BookOpen className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
         <span>{label}</span>
         <span className="text-slate-300 dark:text-white/15">|</span>

@@ -52,7 +52,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           </div>
 
           {error.digest && (
-            <p className="text-[11px] font-mono text-slate-500">
+            <p className="text-xs font-mono text-slate-500">
               Digest: {error.digest}
             </p>
           )}

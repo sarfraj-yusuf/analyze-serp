@@ -126,7 +126,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
               }`}
             >
               <span className="text-xl font-bold font-mono">{report.overallScore}%</span>
-              <span className="text-[9px] font-bold uppercase tracking-wider opacity-75">Pass</span>
+              <span className="text-xs font-bold uppercase tracking-wider opacity-80">Pass</span>
             </div>
 
             <div>
@@ -142,7 +142,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
 
           {report.brandPalette.length > 0 && (
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1">Palette:</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 mr-1">Palette:</span>
               {report.brandPalette.slice(0, 6).map((hex, idx) => (
                 <button
                   type="button"
@@ -189,12 +189,12 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
 
               <div className="flex items-center gap-2">
                 {lh.score !== null && (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
                     Accessibility: {lh.score}/100
                   </span>
                 )}
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                  className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border ${
                     lh.status === 'pass'
                       ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
                       : lh.status === 'fail'
@@ -228,16 +228,16 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                 {lh.items.map((item, i) => (
                   <div
                     key={i}
-                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-rose-200/80 dark:border-rose-500/20 space-y-1 text-xs"
+                    className="p-3 rounded-xl bg-white dark:bg-slate-900/95 border border-rose-200/80 dark:border-rose-500/20 space-y-1 text-xs"
                   >
-                    <div className="font-mono text-[11px] font-semibold text-rose-700 dark:text-rose-300 truncate" title={item.selector}>
+                    <div className="font-mono text-xs font-semibold text-rose-700 dark:text-rose-300 truncate" title={item.selector}>
                       {item.selector}
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       {item.explanation}
                     </p>
                     {item.snippet && (
-                      <code className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate bg-slate-100 dark:bg-black/30 px-2 py-1 rounded">
+                      <code className="block text-xs font-mono text-slate-500 dark:text-slate-400 truncate bg-slate-100 dark:bg-black/30 px-2 py-1 rounded">
                         {item.snippet}
                       </code>
                     )}
@@ -268,14 +268,14 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
               return (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] space-y-3 shadow-xs"
+                  className="p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-3 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">
                       {pair.element}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0 ${
+                      className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase shrink-0 ${
                         passed
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
                           : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
@@ -285,7 +285,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
                     <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10">
                       {thresholdLabel}
                     </span>
@@ -316,7 +316,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                   </div>
 
                   {!passed && pair.suggestedFgColor && (
-                    <div className="p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
+                    <div className="p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5 truncate">
                         <Info className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span className="truncate">
@@ -327,7 +327,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                     <span>
                       Text <strong className="text-slate-800 dark:text-slate-200">{pair.fgColor}</strong> &middot; BG{' '}
                       <strong className="text-slate-800 dark:text-slate-200">{pair.bgColor}</strong>
@@ -363,7 +363,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
             <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
               <label htmlFor="contrast-fg-hex" className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
                 <span>Text Color (Foreground)</span>
-                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{customFg}</span>
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{customFg}</span>
               </label>
               <div className="flex items-center gap-2.5">
                 <input
@@ -400,7 +400,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
             <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
               <label htmlFor="contrast-bg-hex" className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
                 <span>Background Color</span>
-                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">{customBg}</span>
+                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{customBg}</span>
               </label>
               <div className="flex items-center gap-2.5">
                 <input
@@ -438,7 +438,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
 
           {/* Quick Presets */}
           <div className="space-y-1.5 pt-1">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
               Presets:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -451,7 +451,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
                     setCustomBg(preset.bg);
                     setPreviewText(preset.text);
                   }}
-                  className="px-2 py-1 rounded-md text-[11px] font-medium border border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.03] hover:border-emerald-500/40 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.03] hover:border-emerald-500/40 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span
                     className="w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-white/20"
@@ -469,7 +469,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
           {/* Score & WCAG Status Header */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Contrast Ratio
               </div>
               <div className="text-3xl font-bold font-mono tabular-nums text-slate-800 dark:text-slate-100 leading-tight">
@@ -485,7 +485,7 @@ export const ContrastPreviewController: React.FC<ContrastPreviewControllerProps>
               ].map((badge) => (
                 <span
                   key={badge.label}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 border ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 border ${
                     badge.pass
                       ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
                       : 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-400'

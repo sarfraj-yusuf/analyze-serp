@@ -227,7 +227,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
       >
         
         {/* Header Bar */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-slate-900/60">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-slate-900/95">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
               <GitCompare className="w-5 h-5" />
@@ -237,7 +237,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                 <h3 id="audit-diff-modal-title" className="text-base font-bold text-slate-800 dark:text-slate-100">
                   Audit Progress Tracker &amp; Delta Diff
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800">
+                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800">
                   Before vs After
                 </span>
               </div>
@@ -404,7 +404,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                             : 'Score Maintained'}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${
+                          className={`px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider ${
                             diffReport.scoreDelta > 0
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                               : diffReport.scoreDelta < 0
@@ -517,7 +517,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                   {/* Fixed Issues List */}
                   {(activeTab === 'ALL' || activeTab === 'FIXED') && diffReport.fixedIssues.length > 0 && (
                     <div className="space-y-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Resolved SEO Optimizations ({diffReport.fixedIssues.length})</span>
                       </div>
@@ -532,21 +532,21 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                               <span className="font-bold text-xs text-emerald-900 dark:text-emerald-200">
                                 {issue.title}
                               </span>
-                              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
                                 FIXED
                               </span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                              <div className="p-2 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/60 dark:border-white/5 space-y-0.5">
-                                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase font-semibold">
+                              <div className="p-2 rounded-lg bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-white/10 space-y-0.5">
+                                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase font-semibold">
                                   Before (Baseline):
                                 </span>
                                 <p className="text-slate-700 dark:text-slate-300 font-medium">{issue.beforeDetail}</p>
                               </div>
 
                               <div className="p-2 rounded-lg bg-emerald-100/60 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-0.5">
-                                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 uppercase font-semibold">
+                                <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 uppercase font-semibold">
                                   After (Current):
                                 </span>
                                 <p className="text-emerald-900 dark:text-emerald-200 font-bold">{issue.afterDetail}</p>
@@ -561,7 +561,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                   {/* Regressed Issues List */}
                   {(activeTab === 'ALL' || activeTab === 'REGRESSED') && diffReport.regressedIssues.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         <span>New Regressions Detected ({diffReport.regressedIssues.length})</span>
                       </div>
@@ -576,21 +576,21 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                               <span className="font-bold text-xs text-rose-900 dark:text-rose-200">
                                 {issue.title}
                               </span>
-                              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">
+                              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">
                                 REGRESSED
                               </span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                              <div className="p-2 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-slate-200/60 dark:border-white/5 space-y-0.5">
-                                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase font-semibold">
+                              <div className="p-2 rounded-lg bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-white/10 space-y-0.5">
+                                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase font-semibold">
                                   Before (Baseline):
                                 </span>
                                 <p className="text-slate-700 dark:text-slate-300 font-medium">{issue.beforeDetail}</p>
                               </div>
 
                               <div className="p-2 rounded-lg bg-rose-100/60 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 space-y-0.5">
-                                <span className="text-[10px] font-mono text-rose-700 dark:text-rose-400 uppercase font-semibold">
+                                <span className="text-xs font-mono text-rose-700 dark:text-rose-400 uppercase font-semibold">
                                   After (Current):
                                 </span>
                                 <p className="text-rose-900 dark:text-rose-200 font-bold">{issue.afterDetail}</p>
@@ -605,7 +605,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                   {/* Pre-existing Unchanged Issues (shown if hideUnchanged is false) */}
                   {!hideUnchanged && diffReport.unchangedIssues.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Pre-existing Issues Requiring Action ({diffReport.unchangedIssues.length})</span>
                       </div>
@@ -620,11 +620,11 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
                               <span className="font-semibold text-slate-800 dark:text-slate-200">
                                 {issue.title}
                               </span>
-                              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                                 UNCHANGED
                               </span>
                             </div>
-                            <p className="text-slate-500 dark:text-slate-400 text-[11px]">{issue.explanation}</p>
+                            <p className="text-slate-500 dark:text-slate-400 text-xs">{issue.explanation}</p>
                           </div>
                         ))}
                       </div>
@@ -662,7 +662,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
 
                             {fd.deltaValue && (
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                className={`px-2 py-0.5 rounded text-xs font-bold ${
                                   fd.isPositiveChange
                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                                     : fd.isNegativeChange
@@ -686,7 +686,7 @@ export const AuditDiffModal: React.FC<AuditDiffModalProps> = ({
 
         {/* Footer Actions */}
         <div className="p-3.5 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
             {snapshots.length} snapshot{snapshots.length === 1 ? '' : 's'} recorded for this URL
           </div>
 

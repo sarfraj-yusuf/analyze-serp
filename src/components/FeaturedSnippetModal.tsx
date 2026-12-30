@@ -318,7 +318,7 @@ export function FeaturedSnippetModal({
                 <h2 id="snippet-modal-title" className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                   Google Featured Snippet (Position 0) Optimizer
                 </h2>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider hidden sm:inline">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider hidden sm:inline">
                   Position 0 Studio
                 </span>
               </div>
@@ -354,9 +354,9 @@ export function FeaturedSnippetModal({
               <div className="flex items-center justify-between">
                 <label htmlFor="snippet-target-query" className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <span>Target Search Query</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px] font-normal">(The exact term triggering the snippet)</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-xs font-normal">(The exact term triggering the snippet)</span>
                 </label>
-                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">Intent: {classification.format}</span>
+                <span className="text-xs font-mono text-slate-600 dark:text-slate-400">Intent: {classification.format}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export function FeaturedSnippetModal({
               </div>
 
               {/* Format Intent Rationale Bar */}
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <Info className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>{classification.rationale}</span>
@@ -438,7 +438,7 @@ export function FeaturedSnippetModal({
                       </div>
                       <div className="mt-2">
                         <div className="text-xs font-bold">{tab.label}</div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{tab.desc}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400">{tab.desc}</div>
                       </div>
                     </button>
                   );
@@ -451,12 +451,12 @@ export function FeaturedSnippetModal({
               <div className="flex items-center justify-between">
                 <label htmlFor="snippet-heading-input" className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                   <span>Preceding Question Heading (H2 / H3)</span>
-                  <span className="text-slate-500 dark:text-slate-400 text-[11px] font-normal">(Crucial anchor Google extracts from)</span>
+                  <span className="text-slate-500 dark:text-slate-400 text-xs font-normal">(Crucial anchor Google extracts from)</span>
                 </label>
                 <button
                   type="button"
                   onClick={handleApplyRecommendedHeading}
-                  className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                  className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
                 >
                   Auto-Align with Query
                 </button>
@@ -478,7 +478,7 @@ export function FeaturedSnippetModal({
                   <label htmlFor="snippet-paragraph-text" className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Paragraph Snippet Bait (Inverted Pyramid)
                   </label>
-                  <div className="flex items-center gap-2 font-mono text-[11px]">
+                  <div className="flex items-center gap-2 font-mono text-xs">
                     <span
                       className={`px-2 py-0.5 rounded font-bold ${
                         readiness.wordCount >= 40 && readiness.wordCount <= 58
@@ -510,7 +510,7 @@ export function FeaturedSnippetModal({
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Filler detected: <strong>&quot;{readiness.detectedFluff.join('&quot;, &quot;')}&quot;</strong></span>
                     </div>
-                    <span className="text-[10px] font-mono">Remove for higher Position 0 CTR</span>
+                    <span className="text-xs font-mono">Remove for higher Position 0 CTR</span>
                   </div>
                 )}
               </div>
@@ -535,7 +535,7 @@ export function FeaturedSnippetModal({
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {listItems.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
-                      <span className="w-5 text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 text-center shrink-0">
+                      <span className="w-5 text-xs font-mono font-bold text-slate-500 dark:text-slate-400 text-center shrink-0">
                         {format === 'NUMBERED_LIST' ? `${idx + 1}.` : '•'}
                       </span>
                       <input
@@ -628,7 +628,7 @@ export function FeaturedSnippetModal({
                                 value={cell}
                                 aria-label={`Table cell row ${rowIdx + 1}, column ${colIdx + 1}`}
                                 onChange={(e) => handleUpdateTableCell(rowIdx, colIdx, e.target.value)}
-                                className="w-full bg-transparent focus:outline-none focus:bg-white dark:focus:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-[11px]"
+                                className="w-full bg-transparent focus:outline-none focus:bg-white dark:focus:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-xs"
                               />
                             </td>
                           ))}
@@ -737,7 +737,7 @@ export function FeaturedSnippetModal({
               {/* Tab 1: Live Google SERP Position 0 Preview */}
               {activeRightTab === 'preview' && (
                 <div id="panel-snippet-preview" role="tabpanel" aria-labelledby="tab-snippet-preview" className="space-y-3">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
                     <span>Google SERP · Position 0 Simulation</span>
                     <span>{previewDevice === 'desktop' ? '600px Desktop' : '360px Mobile'}</span>
                   </div>
@@ -755,7 +755,7 @@ export function FeaturedSnippetModal({
                       </div>
                       <div className="truncate">
                         <div className="font-medium text-[12px] text-slate-900 dark:text-[#dadce0] truncate">AnalyzeSERP</div>
-                        <div className="text-[11px] text-slate-500 dark:text-[#bdc1c6] font-mono truncate">
+                        <div className="text-xs text-slate-500 dark:text-[#bdc1c6] font-mono truncate">
                           {targetUrl.replace(/^https?:\/\//, '')}
                         </div>
                       </div>
@@ -800,7 +800,7 @@ export function FeaturedSnippetModal({
                       )}
 
                       {format === 'TABLE' && (
-                        <div className="border border-slate-200 dark:border-[#3c4043] rounded-lg overflow-hidden text-[11px]">
+                        <div className="border border-slate-200 dark:border-[#3c4043] rounded-lg overflow-hidden text-xs">
                           <table className="w-full">
                             <thead className="bg-slate-50 dark:bg-[#303134] border-b border-slate-200 dark:border-[#3c4043]">
                               <tr>
@@ -839,13 +839,13 @@ export function FeaturedSnippetModal({
                   {/* Summary Metric Strip */}
                   <div className="grid grid-cols-2 gap-2 pt-2 text-center text-xs">
                     <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-mono">Readiness</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 uppercase font-mono">Readiness</div>
                       <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                         {readiness.score} / 100
                       </div>
                     </div>
                     <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-mono">Volume</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 uppercase font-mono">Volume</div>
                       <div className="text-base font-bold text-slate-800 dark:text-slate-100 font-mono">
                         {format === 'PARAGRAPH' ? `${readiness.wordCount} words` : `${readiness.itemCount} items`}
                       </div>
@@ -861,7 +861,7 @@ export function FeaturedSnippetModal({
                     <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
                       Position 0 Checklist
                     </h3>
-                    <span className="text-[11px] font-mono text-emerald-600 font-bold">
+                    <span className="text-xs font-mono text-emerald-600 font-bold">
                       {readiness.checks.filter((c) => c.status === 'pass').length} / {readiness.checks.length} Passed
                     </span>
                   </div>
@@ -888,11 +888,11 @@ export function FeaturedSnippetModal({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{check.label}</span>
-                            <span className="text-[10px] font-mono font-semibold text-slate-500">
+                            <span className="text-xs font-mono font-semibold text-slate-500">
                               {check.score}/{check.maxScore}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-normal">
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-normal">
                             {check.description}
                           </p>
                         </div>
@@ -902,8 +902,8 @@ export function FeaturedSnippetModal({
 
                   {readiness.feedback.length > 0 && (
                     <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-1.5 text-left">
-                      <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">Recommended Next Steps:</div>
-                      <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                      <div className="text-xs font-bold text-slate-700 dark:text-slate-200">Recommended Next Steps:</div>
+                      <ul className="list-disc pl-4 space-y-1 text-xs text-slate-600 dark:text-slate-400">
                         {readiness.feedback.map((fb, idx) => (
                           <li key={idx}>{fb}</li>
                         ))}
@@ -947,11 +947,11 @@ export function FeaturedSnippetModal({
                     </button>
                   </div>
 
-                  <div className="relative rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900 text-slate-100 p-4 font-mono text-[11px] overflow-x-auto max-h-72">
+                  <div className="relative rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto max-h-72">
                     <pre className="whitespace-pre-wrap">{generatedCode}</pre>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+                  <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 space-y-1">
                     <div className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                       <ExternalLink className="w-3 h-3 text-emerald-500" />
                       <span>CMS Implementation Guide:</span>
@@ -968,7 +968,7 @@ export function FeaturedSnippetModal({
 
         {/* Modal Footer Bar */}
         <div className="px-6 py-3 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shrink-0">
-          <div className="text-slate-500 dark:text-slate-400 text-[11px] flex items-center gap-2">
+          <div className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>Calibrated to Google Search Central Featured Snippet Extraction Rules</span>
           </div>

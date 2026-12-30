@@ -151,7 +151,7 @@ export default function NotFound() {
                       <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 group-hover:bg-emerald-500/10 text-slate-600 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         <IconComp className="size-4" />
                       </div>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                      <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
                         {tool.badge}
                       </span>
                     </div>
@@ -163,7 +163,7 @@ export default function NotFound() {
                     </p>
                   </div>
 
-                  <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform pt-1">
+                  <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform pt-1">
                     <span>Launch tool</span>
                     <ArrowRight className="size-3" />
                   </div>

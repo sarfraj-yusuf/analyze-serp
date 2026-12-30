@@ -9,7 +9,7 @@ export const MonetizationBanner: React.FC<MonetizationBannerProps> = ({ type }) 
   if (type === 'adsense') {
     return (
       <div className="w-full my-6 p-4 rounded-xl glass-panel border border-dashed border-slate-300 dark:border-white/20 text-center relative overflow-hidden shadow-sm">
-        <div className="text-[10px] uppercase font-bold tracking-widest text-slate-400 dark:text-gray-500 mb-1">
+        <div className="text-xs uppercase font-bold tracking-widest text-slate-400 dark:text-gray-500 mb-1">
           Advertisement Placeholder
         </div>
         <div className="text-xs text-slate-600 dark:text-gray-400 py-3 bg-slate-100 dark:bg-white/5 rounded-lg border border-slate-200 dark:border-white/5">
@@ -28,10 +28,10 @@ export const MonetizationBanner: React.FC<MonetizationBannerProps> = ({ type }) 
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-800 dark:text-cyan-300">
+              <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-800 dark:text-cyan-300">
                 Partner Recommendation
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 (Sponsored)
               </span>
             </div>
@@ -41,7 +41,7 @@ export const MonetizationBanner: React.FC<MonetizationBannerProps> = ({ type }) 
             <p className="text-xs text-slate-600 dark:text-gray-300">
               Upgrade your hosting to high-speed NVMe cloud infrastructure for faster SERP rankings.
             </p>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 italic">
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 italic">
               Disclosure: We may earn a partner commission if you purchase through this link at no extra cost to you.
             </p>
           </div>
@@ -68,10 +68,10 @@ export const MonetizationBanner: React.FC<MonetizationBannerProps> = ({ type }) 
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+            <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
               Partner Recommendation
             </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               (Sponsored)
             </span>
           </div>
@@ -81,7 +81,7 @@ export const MonetizationBanner: React.FC<MonetizationBannerProps> = ({ type }) 
           <p className="text-xs text-slate-600 dark:text-gray-300">
             Generate long-form articles matching your competitor's heading structure in minutes.
           </p>
-          <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 italic">
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 italic">
             Disclosure: We may earn a partner commission if you purchase through this link at no extra cost to you.
           </p>
         </div>

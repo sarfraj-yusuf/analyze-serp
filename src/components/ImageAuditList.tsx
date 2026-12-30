@@ -80,18 +80,18 @@ export const ImageAuditList: React.FC<ImageAuditListProps> = ({ imageAudit }) =>
                     {img.hasAlt ? (
                       <span className="text-emerald-700 dark:text-emerald-400 font-sans">{img.alt}</span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded bg-red-500/20 text-red-700 dark:text-red-400 text-[10px] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-red-500/20 text-red-700 dark:text-red-400 text-xs font-bold">
                         MISSING ALT
                       </span>
                     )}
                   </td>
                   <td className="py-2.5 px-4 text-center">
                     {img.isWebpOrSvg ? (
-                      <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono font-bold">
+                      <span className="px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-mono font-bold">
                         OPTIMIZED
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-white/5 text-slate-600 dark:text-gray-400 text-[10px] font-mono">
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-200 dark:bg-white/5 text-slate-600 dark:text-gray-400 text-xs font-mono">
                         LEGACY
                       </span>
                     )}

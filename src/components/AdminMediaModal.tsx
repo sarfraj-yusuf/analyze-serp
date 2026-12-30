@@ -374,7 +374,7 @@ export function AdminMediaModal({
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                 Centralized Blog Media Library
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 All images upload to <code className="font-mono text-emerald-600 dark:text-emerald-400">/uploads/blog/</code> with Alt Text, Caption &amp; Description
               </p>
             </div>
@@ -440,7 +440,7 @@ export function AdminMediaModal({
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     {uploadFile ? uploadFile.name : 'Drop image here or click Browse'}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {uploadFile
                       ? `${formatBytes(uploadFile.size)}${uploadDims ? ` • ${uploadDims.width}×${uploadDims.height}px` : ''} • Ready to upload`
                       : 'PNG, JPG, WebP, GIF, AVIF up to 5 MB (1200×630 recommended for OG)'}
@@ -482,7 +482,7 @@ export function AdminMediaModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={optimizeWebP}
@@ -494,7 +494,7 @@ export function AdminMediaModal({
               </div>
 
               {aspectRatioWarning && (
-                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
                   <span>{aspectRatioWarning}</span>
                 </div>
@@ -537,7 +537,7 @@ export function AdminMediaModal({
                     key={tab}
                     type="button"
                     onClick={() => setUsageFilter(tab)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                       usageFilter === tab
                         ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400'
@@ -587,10 +587,10 @@ export function AdminMediaModal({
                         )}
                       </div>
                       <div className="p-2 space-y-0.5">
-                        <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 truncate">
+                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {item.alt_text || item.filename}
                         </p>
-                        <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                        <div className="flex items-center justify-between gap-1 text-xs font-mono">
                           <span className="text-slate-400 truncate">{formatBytes(item.size_bytes)}</span>
                           {(item.usedIn?.length || 0) > 0 ? (
                             <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
@@ -620,7 +620,7 @@ export function AdminMediaModal({
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10">
                   <span className="truncate">{selectedItem.url}</span>
                   <button
                     type="button"
@@ -638,7 +638,7 @@ export function AdminMediaModal({
 
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Alt Text (SEO)
                     </label>
                     <input
@@ -651,7 +651,7 @@ export function AdminMediaModal({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Caption
                     </label>
                     <input
@@ -664,7 +664,7 @@ export function AdminMediaModal({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Description
                     </label>
                     <textarea
@@ -678,17 +678,17 @@ export function AdminMediaModal({
 
                   {/* Used In Blog Posts Safety Indicator */}
                   <div className="p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                       <span className="flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-emerald-500" />
                         <span>Referenced In Blog Posts</span>
                       </span>
-                      <span className="font-mono text-[10px] text-slate-500">
+                      <span className="font-mono text-xs text-slate-500">
                         {selectedItem.usedIn?.length || 0} match{(selectedItem.usedIn?.length || 0) === 1 ? '' : 'es'}
                       </span>
                     </div>
                     {(selectedItem.usedIn?.length || 0) === 0 ? (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         Safe to delete — not currently referenced by any DB blog post.
                       </p>
                     ) : (
@@ -696,12 +696,12 @@ export function AdminMediaModal({
                         {selectedItem.usedIn!.map((ref) => (
                           <div
                             key={ref.id}
-                            className="flex items-center justify-between gap-2 text-[11px] px-2 py-1 rounded bg-slate-50 dark:bg-white/[0.03]"
+                            className="flex items-center justify-between gap-2 text-xs px-2 py-1 rounded bg-slate-50 dark:bg-white/[0.03]"
                           >
                             <span className="truncate text-slate-800 dark:text-slate-200 font-medium">
                               {ref.title}
                             </span>
-                            <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0 uppercase">
+                            <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 shrink-0 uppercase">
                               {ref.usage} • {ref.status}
                             </span>
                           </div>
@@ -711,7 +711,7 @@ export function AdminMediaModal({
                   </div>
 
                   {confirmDeleteId === selectedItem.id && (selectedItem.usedIn?.length || 0) > 0 && (
-                    <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                    <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-500" />
                       <span>
                         <strong>Caution:</strong> Deleting this image will break visuals in{' '}

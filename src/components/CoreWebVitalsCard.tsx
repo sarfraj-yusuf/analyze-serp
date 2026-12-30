@@ -73,11 +73,11 @@ function CircularScoreDial({
       {/* Top Header Label Row (Maintains identical vertical baseline across all cards) */}
       <div className="w-full flex items-center justify-center h-5">
         {isPrimary ? (
-          <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+          <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
             Primary Metric
           </span>
         ) : (
-          <span className="text-[9px] font-mono font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
             Lighthouse Pillar
           </span>
         )}
@@ -117,7 +117,7 @@ function CircularScoreDial({
           <span className={`text-2xl sm:text-3xl font-bold font-mono tracking-tight leading-none ${colorClass}`}>
             {score}
           </span>
-          <span className="text-[9px] font-mono uppercase text-slate-400 dark:text-slate-500 font-bold mt-1">
+          <span className="text-xs font-mono uppercase text-slate-400 dark:text-slate-500 font-bold mt-1">
             / 100
           </span>
         </div>
@@ -128,7 +128,7 @@ function CircularScoreDial({
         <div className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight min-h-[2.25rem] flex items-center justify-center text-center">
           {label}
         </div>
-        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border ${badgeClass}`}>
+        <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold uppercase border ${badgeClass}`}>
           {score >= 90 ? 'Good' : score >= 50 ? 'Needs Work' : 'Poor'}
         </span>
       </div>
@@ -258,26 +258,18 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-white/10">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded-md text-[10px] uppercase font-bold tracking-wider bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-cyan-500" />
-              <span>Official Google PageSpeed &amp; CrUX Field Engine</span>
-            </span>
-
             {data?.isCached && (
-              <span className="px-2 py-0.5 rounded-md text-[9px] uppercase font-bold tracking-wider bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 font-mono">
+              <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 font-mono">
                 Cached (1 hr)
               </span>
             )}
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
+          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <Gauge className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-            <span>Google Core Web Vitals &amp; Lighthouse Suite</span>
+            <span>Google Core Web Vitals &amp; Lighthouse</span>
+            <SEOExplanationTooltip text={`Live Chrome UX Report (CrUX) field performance and Lighthouse lab metrics for ${initialUrl}.`} />
           </h3>
-
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">
-            Live real-user Chrome UX Report (CrUX) field performance &amp; Lighthouse laboratory metrics for <strong className="font-mono text-slate-700 dark:text-slate-300">{initialUrl}</strong>.
-          </p>
         </div>
 
         {/* Strategy Switcher + Re-audit + Export Buttons */}
@@ -382,10 +374,10 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
           {/* 1. Multi-Pillar Score Dials Grid */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Google Lighthouse Pillar Scores ({strategy.toUpperCase()})
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center">
+                <span>Google Lighthouse Pillar Scores ({strategy.toUpperCase()})</span>
+                <SEOExplanationTooltip text="Target >= 90 across Lighthouse pillars for optimal SEO and user experience." />
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Target: &gt;= 90 for optimal SEO</span>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -436,7 +428,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                       : 'Core Web Vitals Assessment: ACTION NEEDED'}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.coreWebVitalsPassed
                         ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                         : 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
@@ -465,10 +457,10 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
           {/* 3. 6 Core Web Vitals & Loading Metrics Grid */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Core Web Vitals &amp; Page Experience Indicators
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center">
+                <span>Core Web Vitals &amp; Page Experience Indicators</span>
+                <SEOExplanationTooltip text="Color-coded by official Google Core Web Vitals thresholds (Good, Needs Work, Poor)." />
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Color-coded by Google standard thresholds</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -481,7 +473,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <SEOExplanationTooltip text="Largest Contentful Paint: Measures how long it takes for the main content image or text block to load. Good: <= 2.5s" />
                   </div>
                   {data.lcp.source && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded font-semibold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                       {data.lcp.source === 'field' ? 'CrUX Field' : data.lcp.source === 'origin' ? 'Origin CrUX' : data.lcp.source === 'lab' ? 'Lab' : 'N/A'}
                     </span>
                   )}
@@ -492,7 +484,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     {data.lcp.displayValue}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.lcp.category === 'FAST'
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                         : data.lcp.category === 'AVERAGE'
@@ -509,7 +501,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <div className="h-full bg-emerald-500 w-[62.5%]" />
                     <div className="h-full bg-amber-500 w-[37.5%]" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="flex justify-between text-xs font-mono text-slate-400">
                     <span>0s</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 2.5s (Good)</span>
                     <span>&gt; 4.0s (Poor)</span>
@@ -526,7 +518,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <SEOExplanationTooltip text="Interaction to Next Paint: Real-user field responsiveness measured from Chrome user sessions. Good: <= 200ms" />
                   </div>
                   {data.inp.source && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded font-semibold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                       {data.inp.source === 'lab' ? 'Lab TBT' : 'CrUX Field'}
                     </span>
                   )}
@@ -537,7 +529,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     {data.inp.displayValue}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.inp.category === 'FAST'
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                         : data.inp.category === 'AVERAGE'
@@ -554,7 +546,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <div className="h-full bg-emerald-500 w-[40%]" />
                     <div className="h-full bg-amber-500 w-[60%]" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="flex justify-between text-xs font-mono text-slate-400">
                     <span>0ms</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 200ms (Good)</span>
                     <span>&gt; 500ms (Poor)</span>
@@ -571,7 +563,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <SEOExplanationTooltip text="Cumulative Layout Shift: Measures visual stability of elements during page load. Good: <= 0.10" />
                   </div>
                   {data.cls.source && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded font-semibold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                       {data.cls.source === 'field' ? 'CrUX Field' : data.cls.source === 'origin' ? 'Origin CrUX' : data.cls.source === 'lab' ? 'Lab' : 'N/A'}
                     </span>
                   )}
@@ -582,7 +574,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     {data.cls.displayValue}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.cls.category === 'FAST'
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                         : data.cls.category === 'AVERAGE'
@@ -599,7 +591,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <div className="h-full bg-emerald-500 w-[40%]" />
                     <div className="h-full bg-amber-500 w-[60%]" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="flex justify-between text-xs font-mono text-slate-400">
                     <span>0.0</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 0.10 (Good)</span>
                     <span>&gt; 0.25 (Poor)</span>
@@ -616,7 +608,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <SEOExplanationTooltip text="First Contentful Paint: Time taken to render the first DOM text or image element. Good: <= 1.8s" />
                   </div>
                   {data.fcp.source && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded font-semibold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                       {data.fcp.source === 'field' ? 'CrUX Field' : data.fcp.source === 'origin' ? 'Origin CrUX' : data.fcp.source === 'lab' ? 'Lab' : 'N/A'}
                     </span>
                   )}
@@ -627,7 +619,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     {data.fcp.displayValue}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.fcp.category === 'FAST'
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                         : data.fcp.category === 'AVERAGE'
@@ -644,7 +636,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <div className="h-full bg-emerald-500 w-[60%]" />
                     <div className="h-full bg-amber-500 w-[40%]" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="flex justify-between text-xs font-mono text-slate-400">
                     <span>0s</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 1.8s (Good)</span>
                     <span>&gt; 3.0s (Poor)</span>
@@ -661,7 +653,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <SEOExplanationTooltip text="Time to First Byte: Latency of web server responding with the first byte of HTML. Good: <= 200ms" />
                   </div>
                   {data.ttfb.source && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded font-semibold bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                       {data.ttfb.source === 'field' ? 'CrUX Field' : data.ttfb.source === 'origin' ? 'Origin CrUX' : data.ttfb.source === 'lab' ? 'Lab' : 'N/A'}
                     </span>
                   )}
@@ -672,7 +664,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     {data.ttfb.displayValue}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                    className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                       data.ttfb.category === 'FAST'
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                         : data.ttfb.category === 'AVERAGE'
@@ -689,7 +681,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                     <div className="h-full bg-emerald-500 w-[33%]" />
                     <div className="h-full bg-amber-500 w-[67%]" />
                   </div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                  <div className="flex justify-between text-xs font-mono text-slate-400">
                     <span>0ms</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 200ms (Good)</span>
                     <span>&gt; 600ms (Poor)</span>
@@ -713,7 +705,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                       {data.speedIndex.displayValue}
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                         data.speedIndex.category === 'FAST'
                           ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                           : data.speedIndex.category === 'AVERAGE'
@@ -730,7 +722,7 @@ export const CoreWebVitalsCard: React.FC<CoreWebVitalsCardProps> = ({ initialUrl
                       <div className="h-full bg-emerald-500 w-[58%]" />
                       <div className="h-full bg-amber-500 w-[42%]" />
                     </div>
-                    <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                    <div className="flex justify-between text-xs font-mono text-slate-400">
                       <span>0s</span>
                       <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&lt;= 3.4s (Good)</span>
                       <span>&gt; 5.8s (Poor)</span>

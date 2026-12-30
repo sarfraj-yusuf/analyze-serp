@@ -283,19 +283,19 @@ export default function ChangelogPage() {
         {/* Metric Summary Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 text-xs">
           <div className="space-y-0.5">
-            <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Current Release</p>
+            <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">Current Release</p>
             <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{CHANGELOG_RELEASES[0].version}</p>
           </div>
           <div className="space-y-0.5">
-            <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Engine Architecture</p>
+            <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">Engine Architecture</p>
             <p className="text-base font-extrabold text-slate-800 dark:text-slate-200">Next.js 15 + Cheerio</p>
           </div>
           <div className="space-y-0.5">
-            <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Deploy Cadence</p>
+            <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">Deploy Cadence</p>
             <p className="text-base font-extrabold text-slate-800 dark:text-slate-200">Weekly Ship</p>
           </div>
           <div className="space-y-0.5">
-            <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Public Beta Status</p>
+            <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">Public Beta Status</p>
             <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">100% Free</p>
           </div>
         </div>
@@ -305,7 +305,7 @@ export default function ChangelogPage() {
           {CHANGELOG_RELEASES.map((release) => (
             <article key={release.version} className="relative group">
               {/* Timeline Beacon Node */}
-              <div className="absolute -left-[35px] sm:-left-[51px] top-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white dark:bg-slate-900 border-2 border-emerald-500 flex items-center justify-center text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shadow-sm">
+              <div className="absolute -left-[35px] sm:-left-[51px] top-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white dark:bg-slate-900 border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-600 dark:text-emerald-400 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
               </div>
 
@@ -318,7 +318,7 @@ export default function ChangelogPage() {
                       {release.version}
                     </span>
                     {release.badge && (
-                      <span className="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                      <span className="px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                         {release.badge}
                       </span>
                     )}

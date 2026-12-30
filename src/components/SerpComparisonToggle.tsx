@@ -73,19 +73,19 @@ export function SerpComparisonToggle() {
       {/* Main Comparison Area: Google Mock vs. Telemetry Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left Column: Realistic Google SERP Mock (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 shadow-xs space-y-4">
+        <div className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4">
           <div className="space-y-3">
             {/* Google Search Mock Brand & Favicon */}
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-xs">
                   AS
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[12px] font-medium text-slate-800 dark:text-slate-200">
                     AnalyzeSERP Software
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                     {mode === 'optimized'
                       ? 'https://analyzeserp.com > tools > competitor-audit'
                       : 'https://example.com/blog/2026/01/post-final-v2-draft-review'}
@@ -95,7 +95,7 @@ export function SerpComparisonToggle() {
 
               {/* Status Badge */}
               <span
-                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
                   mode === 'optimized'
                     ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
                     : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
@@ -144,7 +144,7 @@ export function SerpComparisonToggle() {
                 {['Live SERP Preview', 'Keyword Gap Analysis', 'Client PDF Briefs'].map((pill, i) => (
                   <span
                     key={i}
-                    className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/40"
+                    className="text-xs font-mono px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/40"
                   >
                     {pill}
                   </span>
@@ -182,7 +182,7 @@ export function SerpComparisonToggle() {
         {/* Right Column: Comparative Telemetry Scorecard (5 cols) */}
         <div className="lg:col-span-5 flex flex-col justify-between p-5 sm:p-6 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-4">
           <div className="space-y-3">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
               Live Diagnostic Telemetry
             </span>
 
@@ -202,7 +202,7 @@ export function SerpComparisonToggle() {
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     Server Response (TTFB)
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {mode === 'optimized' ? 'Edge-cached HTML' : 'Origin server overhead'}
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export function SerpComparisonToggle() {
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     Missing Competitor Keywords
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {mode === 'optimized' ? 'All core phrases covered' : 'Critical competitor keyword gaps'}
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export function SerpComparisonToggle() {
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     Heading Structure (H1–H3)
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {mode === 'optimized' ? 'Single H1 + nested H2/H3' : 'Multiple H1 tags + skipped levels'}
                   </div>
                 </div>
@@ -298,7 +298,7 @@ export function SerpComparisonToggle() {
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     Word Count vs. Competitors
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
                     {mode === 'optimized' ? 'Surplus vs. competitor baseline' : 'Deficit vs. top-3 competitor avg'}
                   </div>
                 </div>

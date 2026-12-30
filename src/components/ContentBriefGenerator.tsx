@@ -439,22 +439,17 @@ ${aggregatedHeadings
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-xs p-5 sm:p-7 space-y-6">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs p-6 sm:p-7 space-y-6">
       {/* 1. Control & Top Action Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-white/[0.08]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
-              Editorial Blueprint
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Synthesized across <strong className="text-slate-800 dark:text-slate-100">{validResults.length} audited URLs</strong>
-            </span>
+            <h4 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <FileCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>Evidence-Based Content Brief &amp; Outline</span>
+              <SEOExplanationTooltip text={`Editorial blueprint synthesized across ${validResults.length} audited ranking URLs.`} />
+            </h4>
           </div>
-          <h4 className="text-base sm:text-lg font-bold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <FileCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Evidence-Based Content Brief &amp; Outline Specification</span>
-          </h4>
         </div>
 
         {/* 1-Click Action Buttons */}
@@ -482,7 +477,7 @@ ${aggregatedHeadings
             >
               <Sparkles className="size-3.5" />
               <span>AI Section Drafter</span>
-              <span className="text-[10px] font-mono bg-emerald-950/15 px-1.5 py-0.5 rounded text-slate-950 font-bold">1 Credit</span>
+              <span className="text-xs font-mono bg-emerald-950/15 px-1.5 py-0.5 rounded text-slate-950 font-bold">1 Credit</span>
             </button>
           </div>
 
@@ -527,7 +522,7 @@ ${aggregatedHeadings
                       {copied ? 'Copied Brief!' : 'Copy Markdown'}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 px-1 py-0.5 rounded bg-slate-100 dark:bg-white/5">
+                  <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5">
                     MD
                   </span>
                 </button>
@@ -545,7 +540,7 @@ ${aggregatedHeadings
                     <Download className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                     <span className="font-medium">Download .MD</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-purple-700 dark:text-purple-300 px-1 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40">
+                  <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40">
                     File
                   </span>
                 </button>
@@ -563,7 +558,7 @@ ${aggregatedHeadings
                     <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span className="font-medium">Export PDF</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40">
                     PDF
                   </span>
                 </button>
@@ -611,7 +606,7 @@ ${aggregatedHeadings
         </div>
 
         {isBlueprint && (
-          <pre className="p-3.5 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/80 dark:border-white/10 text-[11.5px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed max-h-[260px] overflow-y-auto modal-scroll">
+          <pre className="p-4 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200/90 dark:border-white/10 text-xs font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed max-h-[260px] overflow-y-auto modal-scroll">
             {starterDraftMarkdown}
           </pre>
         )}
@@ -622,11 +617,11 @@ ${aggregatedHeadings
               <HelpCircle className="w-3.5 h-3.5 text-emerald-500" />
               <span>Live Google &ldquo;People Also Ask&rdquo; Questions to Answer ({peopleAlsoAsk.length})</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {peopleAlsoAsk.map((paa, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-700 dark:text-slate-300"
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200"
                 >
                   {paa.question}
                 </span>
@@ -664,7 +659,7 @@ ${aggregatedHeadings
                   key={idx}
                   type="button"
                   onClick={() => setCustomKeyword(kw)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     activeTargetKeyword === kw.toLowerCase()
                       ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-bold shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-white/10'
@@ -684,8 +679,8 @@ ${aggregatedHeadings
         <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/40 space-y-1.5">
           <div className="text-[13px] font-semibold text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
             <span>Recommended Length</span>
-            <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-              +15% Goal
+            <span className="text-xs font-medium px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              +5% Median Goal
             </span>
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-800 dark:text-emerald-300 tabular-nums">
@@ -833,28 +828,25 @@ ${aggregatedHeadings
         </div>
 
         {/* Right Column: Missing Keyword & Semantic Gaps */}
-        <div className="p-5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-2xs flex flex-col justify-between">
+        <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-xs flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+              <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Key className="w-4 h-4 text-amber-500" />
-                <span>Missing Semantic Vocabulary (SERP Evidence)</span>
+                <span>Missing Semantic Terms</span>
+                <SEOExplanationTooltip text="Repeated terms used by ranking competitors. Weave them naturally into your subheadings, paragraphs, and FAQ blocks." />
               </h5>
-              <span className="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400">
+              <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400">
                 {topGaps.length} Terms
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              These terms are used repeatedly by ranking competitors. Weave them naturally into your subheadings, explanations, and FAQ blocks:
-            </p>
-
             {topGaps.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5 pt-1 max-h-[300px] overflow-y-auto">
+              <div className="flex flex-wrap gap-2 pt-1 max-h-[300px] overflow-y-auto">
                 {topGaps.map((gap, idx) => (
                   <span
                     key={idx}
-                    className="px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 font-mono text-[11px] font-medium flex items-center gap-1"
+                    className="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 font-mono text-xs font-medium flex items-center gap-1"
                   >
                     <span>{gap}</span>
                   </span>
@@ -874,24 +866,20 @@ ${aggregatedHeadings
       </div>
 
       {/* 5. Synthesized Competitor Heading Architecture */}
-      <div className="p-5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-2xs">
+      <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
-          <div>
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-500" />
-              <span>Synthesized Competitor Heading Architecture ({aggregatedHeadings.length} Headings)</span>
-            </h5>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Extracted from Page 1 competitors. Model this structure to create the most thorough guide on the web.
-            </p>
-          </div>
+          <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Layers className="w-4 h-4 text-indigo-500" />
+            <span>Competitor Heading Outline ({aggregatedHeadings.length})</span>
+            <SEOExplanationTooltip text="Extracted from Page 1 competitors. Model this structure and click Draft on any heading to generate section copy." />
+          </h5>
 
           <div className="flex items-center gap-2">
             <Tooltip content="Convert to FAQ Schema" side="top">
               <button
                 type="button"
                 onClick={() => setIsSchemaModalOpen(true)}
-                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <FileCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>FAQ Schema</span>
@@ -905,15 +893,12 @@ ${aggregatedHeadings
                   setSnippetModalHeading(aggregatedHeadings[0]?.text ? `## ${aggregatedHeadings[0].text}` : `## What is ${activeTargetKeyword}?`);
                   setIsSnippetModalOpen(true);
                 }}
-                className="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>Position 0 Bait</span>
               </button>
             </Tooltip>
-            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
-              Click <strong>&quot;Draft with AI&quot;</strong> to generate section copy
-            </div>
           </div>
         </div>
 
@@ -923,7 +908,7 @@ ${aggregatedHeadings
             return (
               <div
                 key={idx}
-                className={`p-2.5 rounded-lg border transition-colors flex items-center justify-between gap-3 ${
+                className={`p-3 rounded-xl border transition-colors flex items-center justify-between gap-3 ${
                   isH2
                     ? 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/5'
                     : 'bg-white dark:bg-white/[0.01] border-slate-100 dark:border-white/[0.03] ml-4'
@@ -931,7 +916,7 @@ ${aggregatedHeadings
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 ${
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold uppercase shrink-0 ${
                       isH2
                         ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
                         : 'bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300'
@@ -939,15 +924,15 @@ ${aggregatedHeadings
                   >
                     {h.level}
                   </span>
-                  <span className={`text-xs truncate ${isH2 ? 'font-bold text-slate-800 dark:text-slate-100' : 'font-medium text-slate-700 dark:text-slate-300'}`} title={h.text}>
+                  <span className={`text-[13px] truncate ${isH2 ? 'font-bold text-slate-800 dark:text-slate-100' : 'font-medium text-slate-700 dark:text-slate-300'}`} title={h.text}>
                     {h.text}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline">
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline">
                     ({h.sourceHost})
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <Tooltip content="Copy heading text" side="top">
                     <button
                       type="button"
@@ -963,7 +948,7 @@ ${aggregatedHeadings
                     <button
                       type="button"
                       onClick={() => handleTriggerAiForHeading(h.text)}
-                      className="px-2 py-1 rounded-lg text-[11px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-300/60 dark:border-emerald-800/60 flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-300/60 dark:border-emerald-800/60 flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Sparkles className="size-3 text-emerald-500" />
                       <span className="hidden sm:inline">Draft</span>
@@ -977,17 +962,13 @@ ${aggregatedHeadings
       </div>
 
       {/* 6. Technical & Schema Enhancements */}
-      <div className="p-5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-2xs">
+      <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
-          <div>
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
-              <FileCode className="w-4 h-4 text-emerald-500" />
-              <span>Recommended Technical &amp; Schema Enhancements</span>
-            </h5>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Generate Schema.org structured data to enhance semantic indexing and Article rich snippet eligibility.
-            </p>
-          </div>
+          <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <FileCode className="w-4 h-4 text-emerald-500" />
+            <span>Recommended Technical &amp; Schema Enhancements</span>
+            <SEOExplanationTooltip text="Generate Schema.org structured data to help search engines and AI systems map your article entities and authorship." />
+          </h5>
 
           <button
             type="button"
@@ -999,34 +980,34 @@ ${aggregatedHeadings
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-50/60 dark:bg-white/[0.02] space-y-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-emerald-500" />
+              <span className="text-[13px] font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <CheckSquare className="w-4 h-4 text-emerald-500" />
                 <span>FAQPage Structured Data</span>
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                 Semantic Entities
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Provides structured Q&amp;A entity markup for search engines and AI search models. While Google no longer grants standard search accordion rich snippets for FAQPage, it helps search engines map topic context accurately.
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              Provides structured Q&amp;A entity markup for search engines and AI search models to map topic context accurately.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-lg border border-slate-200/80 dark:border-white/5 bg-slate-50/60 dark:bg-white/[0.02] space-y-1.5">
+          <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
+              <span className="text-[13px] font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <CheckSquare className="w-4 h-4 text-indigo-500" />
                 <span>Article / BlogPosting Schema</span>
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-bold">
+              <span className="text-xs font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
                 Discover &amp; E-E-A-T
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Signals author identity, publication timestamp, and verified organization publisher data to Googlebot for stronger topical authority and Google Discover eligibility.
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              Signals author identity, publish timestamp, and publisher data to Googlebot for stronger topical authority.
             </p>
           </div>
         </div>

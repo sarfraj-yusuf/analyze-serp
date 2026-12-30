@@ -117,7 +117,7 @@ export const KeywordTable: React.FC<KeywordTableProps> = ({ keywords }) => {
                   <td className="py-2.5 px-4 font-sans font-medium text-slate-800 dark:text-slate-100 flex items-center gap-2">
                     <span>{item.phrase}</span>
                     {item.isStuffing && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-400 border border-amber-500/40 font-mono font-bold">
+                      <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-400 border border-amber-500/40 font-mono font-bold">
                         High Density
                       </span>
                     )}

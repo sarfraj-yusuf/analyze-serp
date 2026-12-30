@@ -330,7 +330,7 @@ export function ContentScratchpadModal({
       >
         
         {/* Top Header Bar */}
-        <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md gap-3">
+        <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 backdrop-blur-md gap-3">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
               <FileText className="w-4 h-4" />
@@ -340,7 +340,7 @@ export function ContentScratchpadModal({
                 <h2 id="scratchpad-modal-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                   Live SEO Content Scratchpad
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   SurferSEO Style
                 </span>
               </div>
@@ -383,7 +383,7 @@ export function ContentScratchpadModal({
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
             {lastSavedTime && (
-              <span className="hidden xl:inline-block text-[11px] text-slate-600 dark:text-slate-300 mr-1">
+              <span className="hidden xl:inline-block text-xs text-slate-600 dark:text-slate-300 mr-1">
                 {lastSavedTime}
               </span>
             )}
@@ -468,14 +468,14 @@ export function ContentScratchpadModal({
                 className="flex-1 bg-transparent text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none tracking-tight"
               />
               <div className="flex items-center gap-2 text-xs">
-                <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                   analysis.placement.inTitle
                     ? 'text-emerald-500 bg-emerald-500/10 border border-emerald-500/20'
                     : 'text-slate-400 bg-slate-100 dark:bg-slate-900'
                 }`}>
                   {analysis.placement.inTitle ? 'Keyword in Title' : 'Keyword Missing'}
                 </span>
-                <span className="text-slate-400 text-[11px] font-mono">
+                <span className="text-slate-400 text-xs font-mono">
                   {title.length} chars
                 </span>
               </div>
@@ -557,7 +557,7 @@ export function ContentScratchpadModal({
                 `code`
               </button>
 
-              <div className="ml-auto flex items-center gap-2 text-[11px] text-slate-400">
+              <div className="ml-auto flex items-center gap-2 text-xs text-slate-400">
                 <span>Markdown Supported</span>
               </div>
             </div>
@@ -608,7 +608,7 @@ export function ContentScratchpadModal({
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-[11px]">
+              <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-xs">
                 <span className="flex items-center gap-1">
                   <BookOpen className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                   {analysis.metrics.gradeLabel}
@@ -622,10 +622,10 @@ export function ContentScratchpadModal({
           </div>
 
           {/* RIGHT PANEL: Live SEO Scoring Radar & Companion Tabs (w-full lg:w-[410px] xl:w-[440px]) */}
-          <div className="w-full lg:w-[410px] xl:w-[440px] flex flex-col bg-slate-50/50 dark:bg-slate-900/40 overflow-y-auto">
+          <div className="w-full lg:w-[410px] xl:w-[440px] flex flex-col bg-slate-50 dark:bg-slate-900/95 overflow-y-auto">
             
             {/* Top Widget: Circular Content Score Gauge & Breakdown */}
-            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-slate-900/70">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900/95">
               <div className="flex items-center justify-between gap-4">
                 
                 {/* Radial Score Gauge */}
@@ -659,7 +659,7 @@ export function ContentScratchpadModal({
                     <span className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight tabular-nums">
                       {analysis.scoreBreakdown.totalScore}
                     </span>
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 -mt-0.5">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 -mt-0.5">
                       / 100
                     </span>
                   </div>
@@ -679,7 +679,7 @@ export function ContentScratchpadModal({
                   </p>
                   <button
                     onClick={() => setIsScoreDetailsOpen(!isScoreDetailsOpen)}
-                    className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    className="mt-2 flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
                   >
                     <span>{isScoreDetailsOpen ? 'Hide Score Breakdown' : 'View Score Breakdown'}</span>
                     {isScoreDetailsOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -736,7 +736,7 @@ export function ContentScratchpadModal({
 
             {/* Quick Placement Checklist */}
             <div className="px-4 py-3 border-b border-slate-200/80 dark:border-white/10 bg-slate-100/50 dark:bg-slate-900/30">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
                 Primary Keyword Placement ({focusKeyword || 'Focus'})
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -845,7 +845,7 @@ export function ContentScratchpadModal({
               <div id="panel-scratchpad-keywords" role="tabpanel" aria-labelledby="tab-scratchpad-keywords" className="flex-1 flex flex-col p-4 min-h-0">
                 
                 {/* Filter Pills */}
-                <div role="radiogroup" aria-label="Keyword coverage filter" className="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1 text-[11px]">
+                <div role="radiogroup" aria-label="Keyword coverage filter" className="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1 text-xs">
                   <button
                     type="button"
                     role="radio"
@@ -943,7 +943,7 @@ export function ContentScratchpadModal({
                                 {kw.phrase}
                               </span>
                               {kw.isPrimary && (
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1 py-0.2 bg-emerald-500/10 text-emerald-600 rounded">
+                                <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 rounded">
                                   Primary
                                 </span>
                               )}
@@ -953,7 +953,7 @@ export function ContentScratchpadModal({
                           {/* Occurrence Pill */}
                           <div className="flex items-center gap-2 shrink-0">
                             <span
-                              className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
+                              className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
                                 isOptimal
                                   ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                   : isOver
@@ -1004,7 +1004,7 @@ export function ContentScratchpadModal({
                         className="p-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 text-xs flex items-center justify-between gap-2"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">
+                          <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">
                             {h.level.toUpperCase()}
                           </span>
                           <span className="text-slate-800 dark:text-slate-200 truncate font-medium">
@@ -1015,7 +1015,7 @@ export function ContentScratchpadModal({
                           type="button"
                           onClick={() => insertAtCursor(`\n\n## ${h.text}\n\n`)}
                           aria-label={`Insert heading "${h.text}" into draft`}
-                          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors shrink-0 cursor-pointer"
+                          className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors shrink-0 cursor-pointer"
                           title="Insert heading into draft"
                         >
                           <Plus className="w-3 h-3" />
@@ -1052,7 +1052,7 @@ export function ContentScratchpadModal({
                       <div className="font-semibold text-slate-900 dark:text-slate-100">
                         Weave Missing Keywords Naturally
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Crafts 2–3 contextual sentences using top missing gap phrases ({missingKeywordsCount} missing)
                       </div>
                     </div>
@@ -1072,7 +1072,7 @@ export function ContentScratchpadModal({
                       <div className="font-semibold text-slate-900 dark:text-slate-100">
                         Generate High-CTR SEO Intro Hook
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Includes &quot;{focusKeyword || 'primary keyword'}&quot; in first 60 words to pass Google placement check
                       </div>
                     </div>
@@ -1092,7 +1092,7 @@ export function ContentScratchpadModal({
                       <div className="font-semibold text-slate-900 dark:text-slate-100">
                         Simplify Readability (Flesch &gt; 65)
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Rewrites convoluted phrases into 8th-grade plain English
                       </div>
                     </div>
@@ -1115,7 +1115,7 @@ export function ContentScratchpadModal({
                 {aiResult && (
                   <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         AI Suggestion Ready
                       </span>

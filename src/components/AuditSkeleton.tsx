@@ -18,7 +18,7 @@ export const AuditSkeleton: React.FC<AuditSkeletonProps> = ({ urls = [], targetK
   const validUrlCount = urls.filter((u) => u && u.trim()).length;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300" aria-busy="true">
+    <div className="space-y-8 sm:space-y-10 animate-in fade-in duration-300" aria-busy="true">
       {/* 1. Minimalist Status Indicator */}
       <div
         role="status"
@@ -40,7 +40,7 @@ export const AuditSkeleton: React.FC<AuditSkeletonProps> = ({ urls = [], targetK
       </div>
 
       {/* 2. Cockpit Shimmer */}
-      <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-5">
+      <div className="rounded-3xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-sm space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/[0.04]">
           <div className="flex items-center gap-2">
             <Skeleton className="h-5 w-20 rounded-md" />
@@ -79,7 +79,7 @@ export const AuditSkeleton: React.FC<AuditSkeletonProps> = ({ urls = [], targetK
       </div>
 
       {/* 3. Tabs Bar Shimmer */}
-      <div className="p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] flex items-center gap-1.5">
+      <div className="p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs flex items-center gap-1.5">
         <Skeleton className="h-8 w-24 rounded-lg" />
         <Skeleton className="h-8 w-24 rounded-lg" />
         <Skeleton className="h-8 w-24 rounded-lg" />
@@ -88,8 +88,8 @@ export const AuditSkeleton: React.FC<AuditSkeletonProps> = ({ urls = [], targetK
       </div>
 
       {/* 4. At a Glance 3-Stat Card Shimmer */}
-      <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-4">
-        <div className="space-y-1.5 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4">
+        <div className="space-y-1.5 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
           <Skeleton className="h-4 w-28 rounded" />
           <Skeleton className="h-3 w-64 rounded" />
         </div>
@@ -105,13 +105,13 @@ export const AuditSkeleton: React.FC<AuditSkeletonProps> = ({ urls = [], targetK
       </div>
 
       {/* 5. Action List Shimmer */}
-      <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-3">
-        <div className="space-y-1.5 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-3">
+        <div className="space-y-1.5 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
           <Skeleton className="h-4 w-36 rounded" />
           <Skeleton className="h-3 w-72 rounded" />
         </div>
         {[1, 2, 3].map((i) => (
-          <div key={i} className="p-4 rounded-xl bg-slate-50/40 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.05] space-y-2">
+          <div key={i} className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-2">
             <Skeleton className="h-3 w-28 rounded" />
             <Skeleton className="h-4 w-64 rounded" />
             <Skeleton className="h-3 w-full rounded" />

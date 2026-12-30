@@ -169,7 +169,7 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
                 <Sparkles className="size-3 text-emerald-500" />
                 <span>AI Topical Gap &amp; Entity Blueprint</span>
               </div>
@@ -195,14 +195,14 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
           <div className="p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 space-y-3 text-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/50 dark:border-white/5 pb-2.5">
               <div>
-                <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 block">Target Page</span>
+                <span className="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 block">Target Page</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   {targetTitle || getHostname(targetUrl)}
                 </span>
               </div>
               {searchIntent && (
                 <div className="shrink-0">
-                  <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400 block sm:text-right">Intent Focus</span>
+                  <span className="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 block sm:text-right">Intent Focus</span>
                   <span className="font-mono text-emerald-700 dark:text-emerald-400 font-medium">{searchIntent}</span>
                 </div>
               )}
@@ -212,19 +212,19 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                 <span className="font-semibold">Top Missing Competitor Gaps Clustered Together:</span>
-                <span className="font-mono text-[11px] text-slate-500">{missingKeywords.slice(0, 12).length} entities</span>
+                <span className="font-mono text-xs text-slate-500">{missingKeywords.slice(0, 12).length} entities</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {missingKeywords.slice(0, 12).map((k, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+                    className="px-2 py-0.5 rounded-md text-xs font-mono bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
                   >
                     {k}
                   </span>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
                 Rather than spending credits on individual words, this blueprint analyzes all missing entities collectively within your domain niche to craft ready-to-publish content.
               </p>
             </div>
@@ -262,12 +262,12 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
               {/* 1. Executive Gap Diagnosis */}
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                     <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Executive Gap Diagnosis</span>
                   </span>
                   {result.targetNicheIdentified && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
                       Niche: {result.targetNicheIdentified}
                     </span>
                   )}
@@ -305,9 +305,9 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
                   </button>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-900/60 space-y-3">
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 space-y-3">
                   <div className="border-b border-slate-200/70 dark:border-white/10 pb-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Suggested H2 Heading</span>
+                    <span className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Suggested H2 Heading</span>
                     <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                       {result.recommendedSection.suggestedH2}
                     </h4>
@@ -318,7 +318,7 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
                   </div>
 
                   {result.recommendedSection.entitiesIntegrated?.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 flex-wrap text-[11px]">
+                    <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 flex-wrap text-xs">
                       <span className="font-semibold text-slate-600 dark:text-slate-400">Integrated Entities:</span>
                       {result.recommendedSection.entitiesIntegrated.map((e, idx) => (
                         <span key={idx} className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono border border-emerald-200 dark:border-emerald-900">
@@ -349,7 +349,7 @@ export const AiTopicalGapModal: React.FC<AiTopicalGapModalProps> = ({
                           <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400 text-xs">
                             {item.targetEntity}
                           </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             Location: <strong>{item.suggestedPlacement}</strong>
                           </span>
                         </div>

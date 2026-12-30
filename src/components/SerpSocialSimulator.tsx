@@ -320,8 +320,8 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
               </button>
             </div>
             {fetchError && (
-              <p role="alert" className="text-[11px] text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 shrink-0" />
+              <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>{fetchError}</span>
               </p>
             )}
@@ -333,7 +333,7 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
               <label htmlFor="sim-title">
                 Title Tag (<strong className={isTitleTruncated ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>{title.length}</strong> chars)
               </label>
-              <span className={`font-mono text-[11px] ${isTitleTruncated ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-500 dark:text-gray-400'}`}>
+              <span className={`font-mono text-xs ${isTitleTruncated ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-500 dark:text-gray-400'}`}>
                 {titlePixelWidth}px / {activeTitleLimit}px
               </span>
             </div>
@@ -352,8 +352,8 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
               />
             </div>
             {isTitleTruncated && (
-              <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 shrink-0" />
+              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>Title exceeds {activeTitleLimit}px and may be truncated on Google {activePlatform === 'mobile' ? 'mobile' : 'desktop'}.</span>
               </p>
             )}
@@ -365,7 +365,7 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
               <label htmlFor="sim-description">
                 Meta Description (<strong className={isDescTruncated ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>{description.length}</strong> / 160 chars)
               </label>
-              <span className={`font-mono text-[11px] ${isDescTruncated ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-500 dark:text-gray-400'}`}>
+              <span className={`font-mono text-xs ${isDescTruncated ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-500 dark:text-gray-400'}`}>
                 {descPixelWidth}px / {DESC_MAX_PX}px
               </span>
             </div>
@@ -384,8 +384,8 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
               />
             </div>
             {isDescTruncated && (
-              <p className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 shrink-0" />
+              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>Description exceeds {DESC_MAX_PX}px (~160 chars) and will be truncated on Google SERPs.</span>
               </p>
             )}
@@ -396,11 +396,11 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label htmlFor="sim-keyword" className="text-xs font-semibold text-slate-800 dark:text-gray-200 flex items-center gap-1">
-                  <Search className="w-3 h-3 text-slate-400" />
+                  <Search className="w-3.5 h-3.5 text-slate-400" />
                   <span>Highlight Keyword</span>
                 </label>
                 {highlightKeyword.trim() && (
-                  <span className={`text-[10px] font-medium ${keywordInTitle ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                  <span className={`text-xs font-medium ${keywordInTitle ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                     {keywordInTitle ? 'In Title' : 'Missing in Title'}
                   </span>
                 )}
@@ -559,7 +559,7 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
                 </div>
 
                 <div className="p-3.5 space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">{hostname}</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">{hostname}</div>
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-100 line-clamp-1">{title}</div>
                   <div className="text-xs text-slate-600 dark:text-gray-300 line-clamp-2">{description}</div>
                 </div>
@@ -583,7 +583,7 @@ export const SerpSocialSimulator: React.FC<SerpSocialSimulatorProps> = ({ meta, 
                 <div className="p-3.5 space-y-1">
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100 line-clamp-1">{title}</div>
                   <div className="text-xs text-slate-500 dark:text-gray-400 line-clamp-2">{description}</div>
-                  <div className="text-[11px] text-slate-400 dark:text-gray-500 pt-1 flex items-center gap-1">
+                  <div className="text-xs text-slate-400 dark:text-gray-500 pt-1 flex items-center gap-1">
                     <Globe className="w-3 h-3" />
                     <span>{hostname}</span>
                   </div>

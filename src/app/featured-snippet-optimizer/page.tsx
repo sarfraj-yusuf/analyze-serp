@@ -303,7 +303,7 @@ export default function FeaturedSnippetOptimizerPage() {
 
         {/* Hero Section */}
         <div className="text-center space-y-3 max-w-3xl mx-auto pt-2 pb-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
             <Award className="w-3.5 h-3.5 text-emerald-500" />
             <span>Google Position 0 Studio</span>
           </div>
@@ -331,7 +331,7 @@ export default function FeaturedSnippetOptimizerPage() {
                 <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
                   Interactive Snippet Bait Studio
                 </h2>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   Target Intent: <strong className="text-slate-700 dark:text-slate-300">{classification.format}</strong>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
                     Target Search Query
                   </label>
-                  <span className="text-[11px] font-mono text-slate-400">
+                  <span className="text-xs font-mono text-slate-400">
                     Google Intent Match: {Math.round(classification.confidence * 100)}%
                   </span>
                 </div>
@@ -379,7 +379,7 @@ export default function FeaturedSnippetOptimizerPage() {
 
                 {/* Quick Query Format Presets */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 mr-1">Try preset:</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">Try preset:</span>
                   {[
                     { label: 'Definition', q: 'what is competitor seo analysis', fmt: 'PARAGRAPH' as SnippetFormat, h: 'What is Competitor SEO Analysis?' },
                     { label: 'How-To Steps', q: 'how to win featured snippets', fmt: 'NUMBERED_LIST' as SnippetFormat, h: 'How to Win Google Featured Snippets' },
@@ -394,14 +394,14 @@ export default function FeaturedSnippetOptimizerPage() {
                         setHeading(preset.h);
                         handleSelectFormat(preset.fmt);
                       }}
-                      className="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08] transition-colors cursor-pointer"
+                      className="px-2 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08] transition-colors cursor-pointer"
                     >
                       {preset.label}
                     </button>
                   ))}
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     <span>{classification.rationale}</span>
@@ -454,7 +454,7 @@ export default function FeaturedSnippetOptimizerPage() {
                         </div>
                         <div className="mt-2">
                           <div className="text-xs font-bold">{tab.label}</div>
-                          <div className="text-[10px] text-slate-400">{tab.desc}</div>
+                          <div className="text-xs text-slate-400">{tab.desc}</div>
                         </div>
                       </button>
                     );
@@ -471,7 +471,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   <button
                     type="button"
                     onClick={handleApplyRecommendedHeading}
-                    className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                    className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
                   >
                     Auto-Align with Query
                   </button>
@@ -492,7 +492,7 @@ export default function FeaturedSnippetOptimizerPage() {
                     <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
                       Paragraph Content (Inverted Pyramid Answer)
                     </label>
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                    <div className="flex items-center gap-2 font-mono text-xs">
                       <span
                         className={`px-2 py-0.5 rounded font-bold ${
                           readiness.wordCount >= 40 && readiness.wordCount <= 58
@@ -522,7 +522,7 @@ export default function FeaturedSnippetOptimizerPage() {
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                         <span>Filler detected: <strong>&quot;{readiness.detectedFluff.join('&quot;, &quot;')}&quot;</strong></span>
                       </div>
-                      <span className="text-[10px] font-mono">Remove for higher Position 0 CTR</span>
+                      <span className="text-xs font-mono">Remove for higher Position 0 CTR</span>
                     </div>
                   )}
                 </div>
@@ -547,7 +547,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {listItems.map((item, idx) => (
                       <div key={idx} className="flex items-center gap-1.5">
-                        <span className="w-5 text-[11px] font-mono font-bold text-slate-400 text-center shrink-0">
+                        <span className="w-5 text-xs font-mono font-bold text-slate-400 text-center shrink-0">
                           {format === 'NUMBERED_LIST' ? `${idx + 1}.` : '•'}
                         </span>
                         <input
@@ -632,7 +632,7 @@ export default function FeaturedSnippetOptimizerPage() {
                                   type="text"
                                   value={cell}
                                   onChange={(e) => handleUpdateTableCell(rowIdx, colIdx, e.target.value)}
-                                  className="w-full bg-transparent focus:outline-none focus:bg-white dark:focus:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-[11px]"
+                                  className="w-full bg-transparent focus:outline-none focus:bg-white dark:focus:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-xs"
                                 />
                               </td>
                             ))}
@@ -722,7 +722,7 @@ export default function FeaturedSnippetOptimizerPage() {
               <div className="flex-1 p-5 overflow-y-auto space-y-4">
                 {activeRightTab === 'preview' && (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
                       <span>Google SERP · Position 0 Simulation</span>
                       <span>{previewDevice === 'desktop' ? '600px Desktop' : '360px Mobile'}</span>
                     </div>
@@ -738,7 +738,7 @@ export default function FeaturedSnippetOptimizerPage() {
                         </div>
                         <div className="truncate">
                           <div className="font-medium text-[12px] text-slate-900 dark:text-[#dadce0] truncate">AnalyzeSERP</div>
-                          <div className="text-[11px] text-slate-500 dark:text-[#bdc1c6] font-mono truncate">
+                          <div className="text-xs text-slate-500 dark:text-[#bdc1c6] font-mono truncate">
                             analyzeserp.com/blog/competitor-seo-guide
                           </div>
                         </div>
@@ -782,7 +782,7 @@ export default function FeaturedSnippetOptimizerPage() {
                         )}
 
                         {format === 'TABLE' && (
-                          <div className="border border-slate-200 dark:border-[#3c4043] rounded-lg overflow-hidden text-[11px]">
+                          <div className="border border-slate-200 dark:border-[#3c4043] rounded-lg overflow-hidden text-xs">
                             <table className="w-full">
                               <thead className="bg-slate-50 dark:bg-[#303134] border-b border-slate-200 dark:border-[#3c4043]">
                                 <tr>
@@ -814,13 +814,13 @@ export default function FeaturedSnippetOptimizerPage() {
 
                     <div className="grid grid-cols-2 gap-2 pt-2 text-center text-xs">
                       <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10">
-                        <div className="text-[10px] text-slate-400 uppercase font-mono">Readiness</div>
+                        <div className="text-xs text-slate-400 uppercase font-mono">Readiness</div>
                         <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                           {readiness.score} / 100
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-white/10">
-                        <div className="text-[10px] text-slate-400 uppercase font-mono">Volume</div>
+                        <div className="text-xs text-slate-400 uppercase font-mono">Volume</div>
                         <div className="text-base font-bold text-slate-800 dark:text-slate-100 font-mono">
                           {format === 'PARAGRAPH' ? `${readiness.wordCount} words` : `${readiness.itemCount} items`}
                         </div>
@@ -835,7 +835,7 @@ export default function FeaturedSnippetOptimizerPage() {
                       <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
                         Algorithmic Checklist
                       </h3>
-                      <span className="text-[11px] font-mono text-emerald-600 font-bold">
+                      <span className="text-xs font-mono text-emerald-600 font-bold">
                         {readiness.checks.filter((c) => c.status === 'pass').length} / {readiness.checks.length} Passed
                       </span>
                     </div>
@@ -862,11 +862,11 @@ export default function FeaturedSnippetOptimizerPage() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{check.label}</span>
-                              <span className="text-[10px] font-mono font-semibold text-slate-500">
+                              <span className="text-xs font-mono font-semibold text-slate-500">
                                 {check.score}/{check.maxScore}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-normal">
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-normal">
                               {check.description}
                             </p>
                           </div>
@@ -876,8 +876,8 @@ export default function FeaturedSnippetOptimizerPage() {
 
                     {readiness.feedback.length > 0 && (
                       <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-1.5 text-left">
-                        <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">Recommended Improvements:</div>
-                        <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                        <div className="text-xs font-bold text-slate-700 dark:text-slate-200">Recommended Improvements:</div>
+                        <ul className="list-disc pl-4 space-y-1 text-xs text-slate-600 dark:text-slate-400">
                           {readiness.feedback.map((fb, idx) => (
                             <li key={idx}>{fb}</li>
                           ))}
@@ -917,11 +917,11 @@ export default function FeaturedSnippetOptimizerPage() {
                       </button>
                     </div>
 
-                    <div className="relative rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900 text-slate-100 p-4 font-mono text-[11px] overflow-x-auto max-h-72">
+                    <div className="relative rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto max-h-72">
                       <pre className="whitespace-pre-wrap">{generatedCode}</pre>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 space-y-1">
                       <div className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                         <ExternalLink className="w-3 h-3 text-emerald-500" />
                         <span>CMS Implementation Note:</span>
@@ -941,7 +941,7 @@ export default function FeaturedSnippetOptimizerPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
             <div className="space-y-2">
-              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.06]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                 STEP 01
               </span>
               <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
@@ -951,7 +951,7 @@ export default function FeaturedSnippetOptimizerPage() {
                 Determine whether Google extracts a 40–58 word Paragraph, a 5–8 step Numbered List, or a Comparison Table.
               </p>
             </div>
-            <div className="pt-2 flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="pt-2 flex items-center gap-1.5 text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Intent sniffer calibrated</span>
             </div>
@@ -959,7 +959,7 @@ export default function FeaturedSnippetOptimizerPage() {
 
           <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
             <div className="space-y-2">
-              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.06]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                 STEP 02
               </span>
               <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
@@ -969,7 +969,7 @@ export default function FeaturedSnippetOptimizerPage() {
                 Deliver the direct solution in sentence 1 immediately following your H2 question heading. Eliminate filler clichés.
               </p>
             </div>
-            <div className="pt-2 flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="pt-2 flex items-center gap-1.5 text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Zero conversational fluff</span>
             </div>
@@ -977,7 +977,7 @@ export default function FeaturedSnippetOptimizerPage() {
 
           <div className="glass-panel p-5 sm:p-6 rounded-xl border border-slate-200/80 dark:border-white/[0.08] flex flex-col justify-between space-y-3">
             <div className="space-y-2">
-              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.06]">
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                 STEP 03
               </span>
               <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">
@@ -987,7 +987,7 @@ export default function FeaturedSnippetOptimizerPage() {
                 Preview how your snippet looks in real Google Desktop/Mobile cards, then copy clean HTML or Markdown for your CMS.
               </p>
             </div>
-            <div className="pt-2 flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="pt-2 flex items-center gap-1.5 text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>1-Click CMS export</span>
             </div>
@@ -999,7 +999,7 @@ export default function FeaturedSnippetOptimizerPage() {
         {/* 4-Pillar Position 0 Algorithmic Bento Grid */}
         <section className="space-y-6 pt-4">
           <div className="space-y-2 text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
               <Layers className="w-3.5 h-3.5" />
               <span>SERP EXTRACTION ARCHITECTURE</span>
             </div>
@@ -1020,7 +1020,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">1. Paragraph Snippets (~70% of SERPs)</h3>
                 </div>
-                <span className="text-[10px] font-mono text-emerald-600 font-bold">40–58 Words</span>
+                <span className="text-xs font-mono text-emerald-600 font-bold">40–58 Words</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Triggered by &quot;what is&quot;, definitions, &quot;why&quot;, and factual questions. Sentence 1 must define the query directly using the Inverted Pyramid method.
@@ -1035,7 +1035,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">2. Numbered List Snippets (~18% of SERPs)</h3>
                 </div>
-                <span className="text-[10px] font-mono text-blue-600 font-bold">5–8 Steps</span>
+                <span className="text-xs font-mono text-blue-600 font-bold">5–8 Steps</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Triggered by &quot;how to&quot;, step-by-step processes, and tutorials. Each list item should feature bold action verbs for quick entity parsing.
@@ -1050,7 +1050,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">3. Table Snippets (~12% of SERPs)</h3>
                 </div>
-                <span className="text-[10px] font-mono text-amber-600 font-bold">3–4 Columns</span>
+                <span className="text-xs font-mono text-amber-600 font-bold">3–4 Columns</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Triggered by comparisons (&quot;X vs Y&quot;), pricing, specs, and dimensions. Requires clean HTML &lt;table&gt; structure with &lt;thead&gt;.
@@ -1065,7 +1065,7 @@ export default function FeaturedSnippetOptimizerPage() {
                   </div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">4. Bulleted Lists (Top Items)</h3>
                 </div>
-                <span className="text-[10px] font-mono text-purple-600 font-bold">5–8 Items</span>
+                <span className="text-xs font-mono text-purple-600 font-bold">5–8 Items</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Triggered by &quot;best tools&quot;, checklists, ideas, and non-chronological collections. Uses bold tags to anchor primary nouns.
@@ -1077,7 +1077,7 @@ export default function FeaturedSnippetOptimizerPage() {
         {/* FAQ Accordion */}
         <section className="space-y-6 max-w-4xl mx-auto pt-6">
           <div className="space-y-2 text-center">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Common Questions</span>
             </div>
@@ -1097,8 +1097,8 @@ export default function FeaturedSnippetOptimizerPage() {
                   key={index}
                   className={`rounded-xl border transition-colors duration-150 ${
                     isOpen
-                      ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                      : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                      ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                      : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                   }`}
                 >
                   <button

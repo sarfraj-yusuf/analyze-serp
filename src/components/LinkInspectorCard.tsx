@@ -114,7 +114,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
               <Link2 className="w-4 h-4 text-emerald-500" />
               Link Ratio Distribution
             </span>
-            <div className="flex items-center gap-3 text-[10px] font-mono">
+            <div className="flex items-center gap-3 text-xs font-mono">
               <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 Internal ({intPct}%)
@@ -179,7 +179,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
             </span>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
+          <div className="flex items-center gap-2 font-mono text-xs shrink-0">
             <span className="px-2 py-0.5 rounded bg-white/70 dark:bg-black/20 border border-current/15">
               sponsored: {sponsoredCount}
             </span>
@@ -195,7 +195,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
         <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-200/80 dark:border-white/[0.08]">
           <div className="text-xs text-slate-500 dark:text-gray-400">Total Links</div>
           <div className="text-xl font-extrabold text-slate-800 dark:text-slate-100 mt-1 tabular-nums">{totalLinks}</div>
-          <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
+          <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
             {internalCount} Internal / {externalCount} External
           </div>
         </div>
@@ -206,7 +206,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
             <span>Affiliate Links</span>
           </div>
           <div className="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 tabular-nums">{affiliateCount}</div>
-          <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
+          <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
             {affiliateNetworksDetected.length} networks &bull; {computedUntaggedCount} untagged
           </div>
         </div>
@@ -216,7 +216,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
             {anchorBreakdown.keywordRichCount}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
+          <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
             {totalLinks > 0 ? Math.round((anchorBreakdown.keywordRichCount / totalLinks) * 100) : 0}% of total
           </div>
         </div>
@@ -226,7 +226,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
           <div className="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1 tabular-nums">
             {anchorBreakdown.genericCount}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
+          <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono tabular-nums">
             {anchorBreakdown.brandedCount} Branded Anchors
           </div>
         </div>
@@ -418,7 +418,7 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                     <td className="py-2.5 px-4 text-center font-mono">
                       {statusInfo ? (
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
                             statusInfo.isBroken
                               ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                               : statusInfo.isRedirect
@@ -430,13 +430,13 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                           {statusInfo.statusCode > 0 ? statusInfo.statusCode : 'ERR'}
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">—</span>
+                        <span className="text-slate-400 dark:text-gray-500 text-xs">—</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-4 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-xs font-bold ${
                           l.anchorCategory === 'Keyword-Rich'
                             ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                             : l.anchorCategory === 'Branded'
@@ -450,42 +450,42 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
 
                     <td className="py-2.5 px-4 text-center font-mono">
                       {l.isAffiliate ? (
-                        <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 text-[10px] font-bold inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 text-xs font-bold inline-flex items-center gap-1">
                           <ShoppingBag className="w-3 h-3" />
                           <span>{l.affiliateNetwork || 'AFFILIATE'}</span>
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">Standard</span>
+                        <span className="text-slate-400 dark:text-gray-500 text-xs">Standard</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-4 text-center font-mono">
                       {l.isSponsored ? (
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold">
                           sponsored
                         </span>
                       ) : l.isNofollow ? (
-                        <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-bold">
                           nofollow
                         </span>
                       ) : isUntaggedAffiliate ? (
-                        <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-bold inline-flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" />
                           <span>{l.isUgc ? 'Missing sponsored (ugc)' : 'Missing sponsored'}</span>
                         </span>
                       ) : l.isUgc ? (
-                        <span className="px-2 py-0.5 rounded bg-slate-500/20 text-slate-700 dark:text-slate-300 border border-slate-500/30 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-slate-500/20 text-slate-700 dark:text-slate-300 border border-slate-500/30 text-xs font-bold">
                           ugc
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">dofollow</span>
+                        <span className="text-slate-400 dark:text-gray-500 text-xs">dofollow</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-4 text-center font-mono">
                       {statusInfo ? (
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
                             statusInfo.isBroken
                               ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                               : statusInfo.isRedirect
@@ -497,13 +497,13 @@ export const LinkInspectorCard: React.FC<LinkInspectorCardProps> = ({ linkAudit 
                           {statusInfo.statusCode > 0 ? statusInfo.statusCode : 'ERR'}
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-gray-500 text-[10px]">—</span>
+                        <span className="text-slate-400 dark:text-gray-500 text-xs">—</span>
                       )}
                     </td>
 
                     <td className="py-2.5 px-4 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-xs font-bold ${
                           l.isExternal
                             ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
                             : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'

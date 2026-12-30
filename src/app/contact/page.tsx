@@ -182,7 +182,7 @@ export default function ContactPage() {
                   <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                     Technical & Crawler Support
                   </h4>
-                  <div className="text-[11px] text-slate-500 dark:text-gray-400">
+                  <div className="text-xs text-slate-500 dark:text-gray-400">
                     Timeouts, DOM parsing & status code discrepancies
                   </div>
                 </div>
@@ -205,7 +205,7 @@ export default function ContactPage() {
                   <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                     Agency & Enterprise
                   </h4>
-                  <div className="text-[11px] text-slate-500 dark:text-gray-400">
+                  <div className="text-xs text-slate-500 dark:text-gray-400">
                     White-label branding, team seats & custom crawls
                   </div>
                 </div>
@@ -228,7 +228,7 @@ export default function ContactPage() {
                   <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
                     Security & Disclosure
                   </h4>
-                  <div className="text-[11px] text-slate-500 dark:text-gray-400">
+                  <div className="text-xs text-slate-500 dark:text-gray-400">
                     Zero-storage policy & responsible vulnerability reports
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export default function ContactPage() {
                 <Clock className="w-4 h-4 text-emerald-500" />
                 <span>Response SLA: &lt; 24 Hours</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 Directly overseen by <strong>Sarfraj Yusuf</strong> (Senior SEO Strategist & Creator). Mon–Fri, 9:00 AM – 6:00 PM IST (UTC +5:30).
               </p>
             </div>
@@ -443,7 +443,7 @@ export default function ContactPage() {
                   <span>White-Label PDFs</span>
                   <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
+                <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
                   Generate unbranded client reports with your custom agency name and consultant notes.
                 </p>
               </div>
@@ -461,7 +461,7 @@ export default function ContactPage() {
                   <span>Product Changelog</span>
                   <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
+                <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
                   View weekly engine releases, Cheerio DOM upgrades, and newly deployed tools.
                 </p>
               </div>
@@ -479,7 +479,7 @@ export default function ContactPage() {
                   <span>Why AnalyzeSERP</span>
                   <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
+                <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
                   Read how deterministic DOM extraction delivers verifiable, source-grounded search data.
                 </p>
               </div>
@@ -498,7 +498,7 @@ export default function ContactPage() {
                     <span>Public Beta Free ($0)</span>
                     <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
+                  <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed mt-1">
                     100% free beta access, early adopter 50% lifetime grandfathered discount details.
                   </p>
                 </div>

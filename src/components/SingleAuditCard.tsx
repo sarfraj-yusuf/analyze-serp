@@ -14,6 +14,7 @@ import { CoreWebVitalsCard } from './CoreWebVitalsCard';
 import { SearchIntentEntityCard } from './SearchIntentEntityCard';
 import dynamic from 'next/dynamic';
 import { Tooltip } from './Tooltip';
+import { SEOExplanationTooltip } from './SEOExplanationTooltip';
 
 const WhiteLabelPdfModal = dynamic(
   () => import('./WhiteLabelPdfModal').then((mod) => mod.WhiteLabelPdfModal),
@@ -130,7 +131,7 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
   const { meta, wordCount, readingTimeMinutes, headings, imageAudit, linkAudit, keywords, readability, technicalAudit } = audit;
 
   return (
-    <div className="rounded-2xl p-5 sm:p-6 border border-slate-200/60 dark:border-white/[0.06] bg-white dark:bg-slate-900/60 shadow-2xs space-y-5 my-3">
+    <div className="rounded-2xl p-6 sm:p-7 border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-5 my-3">
       {/* 1. Title & Top Metadata Header */}
       <div className="space-y-4 pb-4 border-b border-slate-200/60 dark:border-white/[0.06]">
         {/* Top Meta & Quant Stats Row */}
@@ -163,17 +164,17 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
 
           {/* Quick Metrics: Word Count & Reading Time */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="px-2.5 py-1 rounded-lg bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] flex items-center gap-1.5">
+            <div className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Words:</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Words:</span>
               <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                 {wordCount.toLocaleString()}
               </span>
             </div>
 
-            <div className="px-2.5 py-1 rounded-lg bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] flex items-center gap-1.5">
+            <div className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Read:</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Read:</span>
               <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 tabular-nums">
                 {readingTimeMinutes}m
               </span>
@@ -200,11 +201,11 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 <span className="font-bold text-slate-800 dark:text-slate-100">
                   Client-Side Rendered (SPA) Detected:
                 </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 font-semibold">
+                <span className="font-mono text-xs px-2 py-0.5 rounded-lg bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 font-semibold">
                   Extracted via {audit.spaDiagnostic.extractionMethod}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 {audit.spaDiagnostic.spaWarning}
               </p>
             </div>
@@ -362,12 +363,15 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
             {/* Title & Meta Validation Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Title Tag Analysis */}
-              <div className="p-4 rounded-xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] space-y-2.5 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-2.5 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">Title Tag Validation</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center">
+                      <span>Title Tag Validation</span>
+                      <SEOExplanationTooltip text="Recommended Google title length is 50–60 characters (~580px width) to avoid truncation." />
+                    </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold ${
                         meta.titleTruncated
                           ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
@@ -378,34 +382,36 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-1.5 border-t border-slate-200/50 dark:border-white/[0.05]">
+                  <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
                     <span>Length: <strong className="text-slate-800 dark:text-slate-100 font-mono tabular-nums">{meta.titleLength}</strong> / 60 chars</span>
                     <span>Estimated Width: <strong className="text-slate-800 dark:text-slate-100 font-mono tabular-nums">~{meta.titlePixelEstimate}px</strong> / 580px</span>
                   </div>
                 </div>
 
                 {(meta.titleTruncated || meta.titleLength === 0) && (
-                  <div className="pt-2 border-t border-slate-200/50 dark:border-white/[0.05] flex items-center justify-between">
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setIsRewriteModalOpen(true)}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Rewrite with AI</span>
                     </button>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">Target 50–60 chars</span>
                   </div>
                 )}
               </div>
 
               {/* Meta Description Analysis */}
-              <div className="p-4 rounded-xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] space-y-2.5 flex flex-col justify-between">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-2.5 flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">Meta Description Validation</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center">
+                      <span>Meta Description Validation</span>
+                      <SEOExplanationTooltip text="Recommended Google snippet length is 140–155 characters for full visibility." />
+                    </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold ${
                         meta.descriptionTruncated
                           ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                           : meta.descriptionLength === 0
@@ -418,17 +424,17 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 pt-1.5 border-t border-slate-200/50 dark:border-white/[0.05]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
                     <span>Length: <strong className="text-slate-800 dark:text-slate-100 font-mono tabular-nums">{meta.descriptionLength}</strong> / 160 chars</span>
                     <div className="flex items-center gap-2">
-                      <span>JSON-LD Schema: <strong className={`font-mono ${meta.hasJsonLdSchema ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}>{meta.hasJsonLdSchema ? 'Detected' : 'None'}</strong></span>
-                      <Tooltip content="Build or Inspect Schema" side="top">
+                      <span>Schema: <strong className={`font-mono ${meta.hasJsonLdSchema ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}`}>{meta.hasJsonLdSchema ? 'Detected' : 'None'}</strong></span>
+                      <Tooltip content="Build or Inspect JSON-LD Schema" side="top">
                         <button
                           type="button"
                           onClick={() => setIsSchemaModalOpen(true)}
-                          className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.08] hover:bg-slate-200/60 dark:hover:bg-white/10 flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1 transition-colors cursor-pointer"
                         >
-                          <FileCode className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                          <FileCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>{meta.hasJsonLdSchema ? 'Schema Tools' : 'Build Schema'}</span>
                         </button>
                       </Tooltip>
@@ -437,16 +443,15 @@ export const SingleAuditCard: React.FC<SingleAuditCardProps> = ({ audit, targetK
                 </div>
 
                 {(meta.descriptionTruncated || meta.descriptionLength === 0) && (
-                  <div className="pt-2 border-t border-slate-200/50 dark:border-white/[0.05] flex items-center justify-between">
+                  <div className="pt-2 border-t border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setIsRewriteModalOpen(true)}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Write Description with AI</span>
                     </button>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">Target 140–155 chars</span>
                   </div>
                 )}
               </div>

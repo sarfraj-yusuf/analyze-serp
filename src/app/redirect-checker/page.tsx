@@ -154,7 +154,7 @@ export default function RedirectChainCheckerPage() {
 
         {/* Compact App-First Header */}
         <header className="space-y-2 max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             <Layers className="w-3 h-3" />
             <span>HTTP Header Inspector</span>
           </div>
@@ -203,14 +203,14 @@ export default function RedirectChainCheckerPage() {
               </button>
             </form>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-white/[0.05] text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium text-slate-600 dark:text-slate-300">Bare domain scheme:</span>
                 <div className="inline-flex rounded-lg bg-slate-100 dark:bg-white/[0.05] p-0.5 border border-slate-200/80 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setBareProtocol('http')}
-                    className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2 py-0.5 rounded-md font-mono text-xs font-semibold cursor-pointer transition-colors ${
                       bareProtocol === 'http'
                         ? 'bg-emerald-500 text-slate-950'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'
@@ -221,7 +221,7 @@ export default function RedirectChainCheckerPage() {
                   <button
                     type="button"
                     onClick={() => setBareProtocol('https')}
-                    className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-2 py-0.5 rounded-md font-mono text-xs font-semibold cursor-pointer transition-colors ${
                       bareProtocol === 'https'
                         ? 'bg-emerald-500 text-slate-950'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100'
@@ -232,7 +232,7 @@ export default function RedirectChainCheckerPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between sm:justify-end gap-3">
-                <span className="font-mono text-[10px] text-slate-400 hidden md:inline">Follows 301, 302, 307, 308 headers</span>
+                <span className="font-mono text-xs text-slate-400 hidden md:inline">Follows 301, 302, 307, 308 headers</span>
                 <button
                   type="button"
                   onClick={handleTrySample}
@@ -267,7 +267,7 @@ export default function RedirectChainCheckerPage() {
           {/* 1. 3-Step How-To-Use Workflow */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Usage & Workflow</span>
               </div>
@@ -285,7 +285,7 @@ export default function RedirectChainCheckerPage() {
                   key={idx}
                   className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] space-y-2 relative shadow-xs"
                 >
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06]">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                     STEP 0{idx + 1}
                   </span>
                   <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -304,7 +304,7 @@ export default function RedirectChainCheckerPage() {
                 <Users className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Who Uses This:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 font-medium">
                   <strong>Migration Teams:</strong> Ensure 100% PageRank link equity transfer
                 </span>
@@ -321,7 +321,7 @@ export default function RedirectChainCheckerPage() {
           {/* 2. 4-Pillar Redirect & Latency Architecture (2x2 Bento Grid) */}
           <section className="space-y-6">
             <div className="space-y-2 text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <Layers className="w-3.5 h-3.5" />
                 <span>HTTP Architecture</span>
               </div>
@@ -346,7 +346,7 @@ export default function RedirectChainCheckerPage() {
                         Link Equity
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/20">
                       301 vs 302
                     </span>
                   </div>
@@ -359,7 +359,7 @@ export default function RedirectChainCheckerPage() {
                     HTTP status codes inform crawlers how to handle indexing. A 301 permanently consolidates ranking signals and PageRank, whereas 302 flags temporary routing without indexation transfer.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>301 Moved Permanently:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">Transfers PageRank</span>
@@ -398,7 +398,7 @@ export default function RedirectChainCheckerPage() {
                         Latency & Crawling
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/20">
                       5-Hop Cap
                     </span>
                   </div>
@@ -411,7 +411,7 @@ export default function RedirectChainCheckerPage() {
                     Each redirect hop requires a distinct Round-Trip Time (RTT) exchange: DNS lookup, TCP connection, TLS handshake, and TTFB. Googlebot aborts crawl chains exceeding 5 consecutive hops.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>1-Hop Baseline Latency:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">~100ms Overhead</span>
@@ -450,7 +450,7 @@ export default function RedirectChainCheckerPage() {
                         Availability Risk
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold border border-rose-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold border border-rose-500/20">
                       Loop Prevention
                     </span>
                   </div>
@@ -463,7 +463,7 @@ export default function RedirectChainCheckerPage() {
                     Circular redirects (A &rarr; B &rarr; A) cause browsers and search crawlers to abort with fatal errors, immediately de-indexing landing pages and driving bounce rates to 100%.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>Browser Crash Threshold:</span>
                       <span className="font-bold text-rose-600 dark:text-rose-400">10–20 Hops (Crash)</span>
@@ -502,7 +502,7 @@ export default function RedirectChainCheckerPage() {
                         Hygiene & Edge
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold border border-indigo-500/20">
                       Single-Hop Canonical
                     </span>
                   </div>
@@ -515,7 +515,7 @@ export default function RedirectChainCheckerPage() {
                     Prevent split redirect chains where HTTP to HTTPS, non-www to www, and trailing slashes trigger multiple cascading hops. Edge rules should route all requests to the canonical URL in a single hop.
                   </p>
 
-                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.06] space-y-1.5 text-[11px] font-mono">
+                  <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span>HTTP &rarr; HTTPS Security:</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">1 Hop Direct</span>
@@ -547,7 +547,7 @@ export default function RedirectChainCheckerPage() {
           {/* 3. Frequently Asked Questions (Accordion) */}
           <section className="space-y-6 max-w-4xl mx-auto">
             <div className="space-y-2 text-center">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>Common Questions</span>
               </div>
@@ -567,8 +567,8 @@ export default function RedirectChainCheckerPage() {
                     key={index}
                     className={`rounded-xl border transition-colors duration-150 ${
                       isOpen
-                        ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                        : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                        ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                        : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                     }`}
                   >
                     <button

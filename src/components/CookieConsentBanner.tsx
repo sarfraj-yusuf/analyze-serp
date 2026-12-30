@@ -39,7 +39,7 @@ export const CookieConsentBanner: React.FC = () => {
       <div className="p-3 sm:py-2.5 sm:px-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg shadow-black/5 flex items-center justify-between gap-3 text-xs text-slate-700 dark:text-slate-300">
         <div className="flex items-center gap-2 min-w-0">
           <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-          <p className="text-[11px] leading-tight text-slate-600 dark:text-slate-300">
+          <p className="text-xs leading-tight text-slate-600 dark:text-slate-300">
             We use anonymous analytics to optimize audit accuracy. See our{' '}
             <Link
               href="/privacy"
@@ -53,7 +53,7 @@ export const CookieConsentBanner: React.FC = () => {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={handleAccept}
-            className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[11px] transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors cursor-pointer"
           >
             Accept
           </button>

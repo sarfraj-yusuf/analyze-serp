@@ -1189,7 +1189,7 @@ export default function AdminPage() {
         {/* Admin Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 mb-2">
               <ShieldCheck className="size-3.5 text-emerald-500" />
               <span>Admin Management Hub • Live Telemetry</span>
             </div>
@@ -1236,7 +1236,7 @@ export default function AdminPage() {
                       </>
                     )}
                   </span>
-                  <span className="font-mono text-[11px] whitespace-nowrap">
+                  <span className="font-mono text-xs whitespace-nowrap">
                     Auto-Sync: <span className="font-bold">{autoSyncEnabled ? 'ON' : 'OFF'}</span>
                   </span>
                 </button>
@@ -1306,7 +1306,7 @@ export default function AdminPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-semibold">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
                       <UserCheck className="size-3.5" />
                       <span>{session.user.email}</span>
                     </div>
@@ -1374,7 +1374,7 @@ export default function AdminPage() {
                   <div className={`hidden md:flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'} pb-3 mb-2 border-b border-slate-200/80 dark:border-white/10`}>
                     {!isSidebarCollapsed ? (
                       <>
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap overflow-hidden transition-all duration-300">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap overflow-hidden transition-all duration-300">
                           Console Navigation
                         </span>
                         <Tooltip content="Collapse sidebar" side="right">
@@ -1405,7 +1405,7 @@ export default function AdminPage() {
                   {/* Sidebar Navigation Links */}
                   <div className="space-y-1">
                     {!isSidebarCollapsed && (
-                      <div className="md:hidden px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      <div className="md:hidden px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                         Console Navigation
                       </div>
                     )}
@@ -1483,7 +1483,7 @@ export default function AdminPage() {
                                   isSidebarCollapsed
                                     ? 'md:max-w-0 md:opacity-0 md:p-0 md:border-0 md:invisible'
                                     : 'md:max-w-[80px] md:opacity-100 md:visible'
-                                } overflow-hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 ${
+                                } overflow-hidden px-2 py-0.5 rounded-full text-xs font-mono font-bold shrink-0 ${
                                   isActive
                                     ? 'bg-white/20 text-white'
                                     : item.badgeVariant === 'alert'
@@ -1514,7 +1514,7 @@ export default function AdminPage() {
                 {/* Sidebar Footer System Health */}
                 <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 mt-6 space-y-3">
                   {!isSidebarCollapsed ? (
-                    <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-[11px] space-y-1">
+                    <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-xs space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500 dark:text-slate-400">Database</span>
                         <span className={`font-mono font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
@@ -1523,7 +1523,7 @@ export default function AdminPage() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500 dark:text-slate-400">Latency</span>
-                        <span className={`font-mono text-[10px] font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
+                        <span className={`font-mono text-xs font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
                           {getLatencyStatus(adminData.systemHealth?.dbPingMs).label}
                         </span>
                       </div>
@@ -1554,7 +1554,7 @@ export default function AdminPage() {
                       </Tooltip>
 
                       {/* Mobile Drawer Status (Always Expanded) */}
-                      <div className="md:hidden px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-[11px] space-y-1">
+                      <div className="md:hidden px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5 text-xs space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-slate-500 dark:text-slate-400">Database</span>
                           <span className={`font-mono font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
@@ -1563,7 +1563,7 @@ export default function AdminPage() {
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-slate-500 dark:text-slate-400">Latency</span>
-                          <span className={`font-mono text-[10px] font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
+                          <span className={`font-mono text-xs font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
                             {getLatencyStatus(adminData.systemHealth?.dbPingMs).label}
                           </span>
                         </div>
@@ -1630,7 +1630,7 @@ export default function AdminPage() {
                         {activeTab === 'waitlist' && `Pro Waitlist (${adminData.waitlistEntries?.length ?? adminData.summary.waitlistCount ?? 0})`}
                         {activeTab === 'audit_log' && `Admin Action Audit Log (${adminData.adminAuditLogs?.length || 0})`}
                       </h2>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {activeTab === 'overview' && 'Real-time performance metrics, tool breakdown, and tier distribution'}
                         {activeTab === 'users' && 'Manage user permissions, daily AI quotas, and account status'}
                         {activeTab === 'ai_usage' && 'Per-user Gemini token consumption, model routing, and 429/quota error logs'}
@@ -1762,7 +1762,7 @@ export default function AdminPage() {
                             }`}
                           />
                         </span>
-                        <span className="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                        <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
                           Infrastructure Telemetry
                         </span>
                       </div>
@@ -1773,7 +1773,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => setAutoSyncEnabled((prev) => !prev)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
                               autoSyncEnabled
                                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
                                 : 'bg-slate-100 dark:bg-white/5 text-slate-500 border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10'
@@ -1797,7 +1797,7 @@ export default function AdminPage() {
 
                         {/* MySQL Ping Chip */}
                         <Tooltip content={`Database Ping: ${adminData.systemHealth?.dbPingMs ?? -1} ms (${getLatencyStatus(adminData.systemHealth?.dbPingMs).label})`}>
-                          <div className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border ${getLatencyStatus(adminData.systemHealth?.dbPingMs).bgSoft}`}>
+                          <div className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border ${getLatencyStatus(adminData.systemHealth?.dbPingMs).bgSoft}`}>
                             <span className={`size-1.5 rounded-full ${getLatencyStatus(adminData.systemHealth?.dbPingMs).bg}`} />
                             <span>DB: {adminData.systemHealth?.dbPingMs ?? -1}ms</span>
                           </div>
@@ -1805,7 +1805,7 @@ export default function AdminPage() {
 
                         {/* Gemini Live Chip */}
                         <Tooltip content={adminData.systemHealth?.services.geminiLive ? `${formatGeminiModelLabel(adminData.systemHealth?.services.geminiModel)} Live (${adminData.systemHealth?.services.geminiPingMs}ms)` : 'Gemini AI API Key Unset or Unreachable'}>
-                          <div className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border ${
+                          <div className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border ${
                             adminData.systemHealth?.services.geminiLive
                               ? getLatencyStatus(adminData.systemHealth?.services.geminiPingMs).bgSoft
                               : 'bg-slate-100 dark:bg-white/5 text-slate-500 border-slate-200 dark:border-white/10'
@@ -1833,7 +1833,7 @@ export default function AdminPage() {
                             : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20';
                           return (
                             <Tooltip content={`Heap: ${used}MB / ${total}MB (RSS: ${adminData.systemHealth?.memory.rssMB || 0}MB)`}>
-                              <div className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border ${chipStyle}`}>
+                              <div className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border ${chipStyle}`}>
                                 <Cpu className="size-3 shrink-0" />
                                 <span>Heap: {percent}%</span>
                               </div>
@@ -1843,7 +1843,7 @@ export default function AdminPage() {
 
                         {/* Bot Radar Status */}
                         <Tooltip content={adminData.suspiciousBots && adminData.suspiciousBots.length > 0 ? `${adminData.suspiciousBots.length} High-Burst Bots Active` : 'Bot Threat Radar Normal'}>
-                          <div className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold flex items-center gap-1.5 border ${
+                          <div className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 border ${
                             adminData.suspiciousBots && adminData.suspiciousBots.length > 0
                               ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                               : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10'
@@ -1860,7 +1860,7 @@ export default function AdminPage() {
                 {/* Metric 1: Registered Accounts */}
                 <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-3 relative overflow-hidden">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Registered Users
                     </span>
                     <Users className="size-4 text-emerald-500" />
@@ -1873,7 +1873,7 @@ export default function AdminPage() {
                       {adminData.summary.proUsersCount || 0} Pro
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                     <span className="size-1.5 rounded-full bg-emerald-500" />
                     <span>{adminData.summary.activeUsersCount || 0} Active • {adminData.summary.suspendedUsersCount || 0} Suspended</span>
                   </div>
@@ -1882,7 +1882,7 @@ export default function AdminPage() {
                 {/* Metric 2: Tool Executions */}
                 <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-3">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                        Total Tool Runs
                     </span>
                     <Activity className="size-4 text-cyan-500" />
@@ -1895,7 +1895,7 @@ export default function AdminPage() {
                       ({adminData.summary.totalVisitors} unique)
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                     <TrendingUp className="size-3 text-cyan-500" />
                     <span>All 21 SEO engines online</span>
                   </div>
@@ -1904,7 +1904,7 @@ export default function AdminPage() {
                 {/* Metric 3: Top Tool */}
                 <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-3">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Top Engagement
                     </span>
                     <Zap className="size-4 text-indigo-500" />
@@ -1912,7 +1912,7 @@ export default function AdminPage() {
                   <div className="text-xl font-bold text-slate-800 dark:text-slate-100 truncate">
                     {adminData.summary.topTool}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                     <Sparkles className="size-3 text-indigo-500" />
                     <span>Highest session density</span>
                   </div>
@@ -1921,7 +1921,7 @@ export default function AdminPage() {
                 {/* Metric 4: User Rating */}
                 <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-3">
                   <div className="flex items-center justify-between text-slate-400">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       User Satisfaction
                     </span>
                     <Star className="size-4 text-amber-400 fill-amber-400" />
@@ -1930,7 +1930,7 @@ export default function AdminPage() {
                     <span>{adminData.summary.avgRating}</span>
                     <span className="text-xs font-normal text-slate-400">/ 5.0</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                     <span>{adminData.summary.totalReviews} verified community ratings</span>
                   </div>
                 </div>
@@ -1971,7 +1971,7 @@ export default function AdminPage() {
                         <div key={item.tool} className="space-y-1 text-xs">
                           <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                             <span className="font-semibold truncate max-w-[200px] sm:max-w-xs">{item.tool}</span>
-                            <div className="flex items-center gap-2 font-mono text-[11px]">
+                            <div className="flex items-center gap-2 font-mono text-xs">
                               <span className="font-bold text-slate-800 dark:text-slate-100">{item.count} runs</span>
                               <span className="text-slate-400 w-10 text-right">({item.percentage}%)</span>
                             </div>
@@ -2051,7 +2051,7 @@ export default function AdminPage() {
                         <span className="text-2xl font-bold font-mono text-slate-800 dark:text-slate-100 tracking-tight">
                           {adminData.summary.totalRegisteredUsers}
                         </span>
-                        <span className="text-[9px] uppercase font-mono text-slate-500 dark:text-slate-400 tracking-wider">
+                        <span className="text-xs uppercase font-mono text-slate-500 dark:text-slate-400 tracking-wider">
                           Users
                         </span>
                       </div>
@@ -2065,7 +2065,7 @@ export default function AdminPage() {
                           <div className="font-bold text-slate-800 dark:text-slate-200">
                             {adminData.summary.proUsersCount || 0} Pro Members
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-xs text-slate-400 font-mono">
                             {Math.round(((adminData.summary.proUsersCount || 0) / Math.max(1, adminData.summary.totalRegisteredUsers)) * 100)}% of total
                           </div>
                         </div>
@@ -2077,7 +2077,7 @@ export default function AdminPage() {
                           <div className="font-bold text-slate-800 dark:text-slate-200">
                             {adminData.summary.freeUsersCount || 0} Free Users
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">Default 5 AI credits/day</div>
+                          <div className="text-xs text-slate-400 font-mono">Default 5 AI credits/day</div>
                         </div>
                       </div>
                     </div>
@@ -2086,13 +2086,13 @@ export default function AdminPage() {
                   {/* Account Health Status Pills */}
                   <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100 dark:border-white/5 text-center text-xs">
                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                      <div className="text-[10px] uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400">Active Accounts</div>
+                      <div className="text-xs uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400">Active Accounts</div>
                       <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-300 font-mono">
                         {adminData.summary.activeUsersCount || 0}
                       </div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                      <div className="text-[10px] uppercase font-mono font-bold text-rose-700 dark:text-rose-400">Suspended</div>
+                      <div className="text-xs uppercase font-mono font-bold text-rose-700 dark:text-rose-400">Suspended</div>
                       <div className="text-base font-extrabold text-rose-600 dark:text-rose-300 font-mono">
                         {adminData.summary.suspendedUsersCount || 0}
                       </div>
@@ -2116,7 +2116,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                      className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border ${
                         adminData.gscOverview?.featureEnabled !== false
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
                           : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20'
@@ -2128,19 +2128,19 @@ export default function AdminPage() {
 
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">Connected</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">Connected</div>
                       <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
                         {adminData.gscOverview?.connectedUsersCount ?? 0}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">Fresh Tokens</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">Fresh Tokens</div>
                       <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                         {adminData.gscOverview?.activeTokensCount ?? 0}
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">OAuth Env</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">OAuth Env</div>
                       <div
                         className={`text-xs font-bold font-mono mt-1.5 ${
                           adminData.gscOverview?.oauthConfigured
@@ -2155,7 +2155,7 @@ export default function AdminPage() {
 
                   {(adminData.gscOverview?.recentConnections || []).length > 0 ? (
                     <div className="space-y-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
-                      <div className="text-[10px] font-mono uppercase text-slate-400 font-semibold">
+                      <div className="text-xs font-mono uppercase text-slate-400 font-semibold">
                         Recent Connected Accounts
                       </div>
                       <div className="space-y-1.5 max-h-36 overflow-y-auto">
@@ -2164,10 +2164,10 @@ export default function AdminPage() {
                             key={conn.user_email}
                             className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-slate-50/70 dark:bg-white/[0.02]"
                           >
-                            <span className="font-mono text-[11px] text-slate-800 dark:text-slate-100 truncate">
+                            <span className="font-mono text-xs text-slate-800 dark:text-slate-100 truncate">
                               {conn.user_email}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                            <span className="text-xs font-mono text-slate-500 shrink-0">
                               {new Date(conn.updated_at).toLocaleDateString()}
                             </span>
                           </div>
@@ -2194,7 +2194,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border ${
+                      className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase border ${
                         adminData.apiErrorSpike?.spikeDetected
                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
@@ -2206,13 +2206,13 @@ export default function AdminPage() {
 
                   <div className="grid grid-cols-4 gap-2.5 text-center">
                     <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">1h Calls</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">1h Calls</div>
                       <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
                         {adminData.apiErrorSpike?.last1hTotal ?? 0}
                       </div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">429 Quota</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">429 Quota</div>
                       <div
                         className={`text-lg font-bold font-mono mt-0.5 ${
                           (adminData.apiErrorSpike?.last1hRateLimited ?? 0) > 0
@@ -2224,14 +2224,14 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">5xx / 404</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">5xx / 404</div>
                       <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
                         {(adminData.apiErrorSpike?.last1hServiceErrors ?? 0) +
                           (adminData.apiErrorSpike?.last1hNotFoundErrors ?? 0)}
                       </div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                      <div className="text-[10px] font-mono uppercase text-slate-500">Fail Rate</div>
+                      <div className="text-xs font-mono uppercase text-slate-500">Fail Rate</div>
                       <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">
                         {adminData.apiErrorSpike?.errorRate1hPct ?? 0}%
                       </div>
@@ -2239,12 +2239,12 @@ export default function AdminPage() {
                   </div>
 
                   {adminData.apiErrorSpike?.latestError ? (
-                    <div className="p-3 rounded-xl bg-rose-500/[0.06] border border-rose-500/20 text-[11px] space-y-1">
+                    <div className="p-3 rounded-xl bg-rose-500/[0.06] border border-rose-500/20 text-xs space-y-1">
                       <div className="flex items-center justify-between font-mono text-rose-700 dark:text-rose-300 font-semibold">
                         <span>
                           Latest: {adminData.apiErrorSpike.latestError.action_type} ({adminData.apiErrorSpike.latestError.error_code ?? 'ERR'})
                         </span>
-                        <span className="text-[10px] opacity-80">
+                        <span className="text-xs opacity-80">
                           {new Date(adminData.apiErrorSpike.latestError.created_at).toLocaleTimeString()}
                         </span>
                       </div>
@@ -2281,7 +2281,7 @@ export default function AdminPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] font-mono text-slate-400 mr-1 flex items-center gap-1">
+                      <span className="text-xs font-mono text-slate-400 mr-1 flex items-center gap-1">
                         <Filter className="size-3" /> Filter:
                       </span>
                       {(['all', 'pro', 'free', 'suspended'] as const).map((filterKey) => (
@@ -2289,7 +2289,7 @@ export default function AdminPage() {
                           key={filterKey}
                           type="button"
                           onClick={() => setUserRoleFilter(filterKey)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold capitalize transition-all cursor-pointer ${
                             userRoleFilter === filterKey
                               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
                               : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
@@ -2305,7 +2305,7 @@ export default function AdminPage() {
                   {selectedUserEmails.length > 0 && (
                     <div className="px-6 py-3 bg-emerald-500/10 border-b border-emerald-500/20 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 text-xs font-medium text-slate-800 dark:text-slate-100">
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-xs">
                           {selectedUserEmails.length} selected
                         </span>
                         <button
@@ -2372,7 +2372,7 @@ export default function AdminPage() {
                   {/* Users Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                      <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                         <tr>
                           <th className="pl-6 pr-2 py-3 w-10">
                             <input
@@ -2460,7 +2460,7 @@ export default function AdminPage() {
                                       <div className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[160px]">
                                         {user.name || 'Anonymous User'}
                                       </div>
-                                      <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[180px]">
+                                      <div className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate max-w-[180px]">
                                         {user.email}
                                       </div>
                                     </div>
@@ -2469,7 +2469,7 @@ export default function AdminPage() {
 
                                 {/* Auth Provider */}
                                 <td className="px-4 py-4">
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                                  <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
                                     {user.provider}
                                   </span>
                                 </td>
@@ -2481,7 +2481,7 @@ export default function AdminPage() {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => setOpenRoleMenuEmail((prev) => prev === user.email ? null : user.email)}
-                                      className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer border ${
+                                      className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold uppercase flex items-center gap-1.5 transition-all cursor-pointer border ${
                                         user.role === 'admin'
                                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 hover:bg-rose-500/25'
                                           : isPro
@@ -2508,7 +2508,7 @@ export default function AdminPage() {
                                           onClick={() => setOpenRoleMenuEmail(null)}
                                         />
                                         <div className="absolute left-0 mt-1 w-44 rounded-xl glass-panel shadow-xl border border-slate-200/80 dark:border-white/10 p-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150 bg-white/95 dark:bg-slate-900/95">
-                                          <div className="text-[10px] font-mono font-bold uppercase px-2 py-1 text-slate-400 border-b border-slate-100 dark:border-white/5 mb-1">
+                                          <div className="text-xs font-mono font-bold uppercase px-2 py-1 text-slate-400 border-b border-slate-100 dark:border-white/5 mb-1">
                                             Assign Role
                                           </div>
                                           {(['user', 'pro', 'admin'] as const).map((r) => {
@@ -2551,7 +2551,7 @@ export default function AdminPage() {
                                 <td className="px-4 py-4">
                                   <div className="space-y-2 w-36">
                                     <div className="space-y-0.5">
-                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                      <div className="flex items-center justify-between text-xs font-mono">
                                         <span className="text-slate-500">AI:</span>
                                         <span className="font-bold text-slate-800 dark:text-slate-200">
                                           {quotaUsed}/{quotaLimit}
@@ -2572,7 +2572,7 @@ export default function AdminPage() {
                                     </div>
 
                                     <div className="space-y-0.5">
-                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                      <div className="flex items-center justify-between text-xs font-mono">
                                         <span className="text-slate-500">Audits:</span>
                                         <span className="font-bold text-slate-800 dark:text-slate-200">
                                           {auditUsed}/{auditLimit}
@@ -2593,7 +2593,7 @@ export default function AdminPage() {
                                     </div>
 
                                     <div className="space-y-0.5">
-                                      <div className="flex items-center justify-between text-[10px] font-mono">
+                                      <div className="flex items-center justify-between text-xs font-mono">
                                         <span className="text-slate-500">SERP:</span>
                                         <span className="font-bold text-slate-800 dark:text-slate-200">
                                           {serpUsed}/{serpLimit}
@@ -2624,7 +2624,7 @@ export default function AdminPage() {
                                       onClick={() =>
                                         executeUserAction(user.email, 'TOGGLE_STATUS', isSuspended ? 'active' : 'suspended')
                                       }
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
+                                      className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
                                         isSuspended
                                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
@@ -2644,7 +2644,7 @@ export default function AdminPage() {
                                         type="button"
                                         disabled={isBusy}
                                         onClick={() => executeUserAction(user.email, 'ADD_BONUS_CREDITS', 10)}
-                                        className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-[10px] border border-emerald-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                                        className="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                                       >
                                         +10
                                       </button>
@@ -2655,7 +2655,7 @@ export default function AdminPage() {
                                         type="button"
                                         disabled={isBusy}
                                         onClick={() => executeUserAction(user.email, 'ADD_BONUS_CREDITS', 50)}
-                                        className="px-2 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-[10px] border border-indigo-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                                        className="px-2 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-xs border border-indigo-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                                       >
                                         +50
                                       </button>
@@ -2666,7 +2666,7 @@ export default function AdminPage() {
                                         type="button"
                                         disabled={isBusy}
                                         onClick={() => executeUserAction(user.email, 'ADD_BONUS_SERP_CREDITS', 5)}
-                                        className="px-2 py-1 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 font-mono font-bold text-[10px] border border-violet-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                                        className="px-2 py-1 rounded-lg bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 font-mono font-bold text-xs border border-violet-500/20 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                                       >
                                         +5 SERP
                                       </button>
@@ -2707,7 +2707,7 @@ export default function AdminPage() {
                                 </td>
 
                                 {/* Joined Date */}
-                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-xs whitespace-nowrap">
                                   {new Date(user.created_at).toLocaleDateString()}
                                 </td>
                               </tr>
@@ -2734,7 +2734,7 @@ export default function AdminPage() {
                     {/* KPI 1: Unique Rival Domains */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Competitor Domains
                         </span>
                         <Globe className="size-4 text-emerald-500" />
@@ -2742,7 +2742,7 @@ export default function AdminPage() {
                       <div className="text-3xl font-bold text-slate-800 dark:text-slate-100 font-mono tracking-tight">
                         {adminData.marketIntelligence?.uniqueDomainsCount ?? 0}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <span className="size-1.5 rounded-full bg-emerald-500" />
                         <span>Tracked across user audits</span>
                       </div>
@@ -2751,7 +2751,7 @@ export default function AdminPage() {
                     {/* KPI 2: Top Audited Rival */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Top Rival Target
                         </span>
                         <Target className="size-4 text-cyan-500" />
@@ -2763,7 +2763,7 @@ export default function AdminPage() {
                           {adminData.marketIntelligence?.topDomains?.[0]?.domain || 'None yet'}
                         </div>
                       </Tooltip>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <span className="font-semibold text-cyan-600 dark:text-cyan-400">
                           {adminData.marketIntelligence?.topDomains?.[0]?.count || 0} total audits
                         </span>
@@ -2773,7 +2773,7 @@ export default function AdminPage() {
                     {/* KPI 3: Unique Keyword Niches */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Focus Keywords
                         </span>
                         <Layers className="size-4 text-indigo-500" />
@@ -2781,7 +2781,7 @@ export default function AdminPage() {
                       <div className="text-3xl font-bold text-slate-800 dark:text-slate-100 font-mono tracking-tight">
                         {adminData.marketIntelligence?.uniqueKeywordsCount ?? 0}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <Sparkles className="size-3 text-indigo-500" />
                         <span>Active target niches</span>
                       </div>
@@ -2790,7 +2790,7 @@ export default function AdminPage() {
                     {/* KPI 4: Platform Average Audit Score */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Platform Avg Score
                         </span>
                         <TrendingUp className="size-4 text-amber-500" />
@@ -2799,7 +2799,7 @@ export default function AdminPage() {
                         <span>{adminData.marketIntelligence?.platformAvgScore ?? 0}</span>
                         <span className="text-xs font-normal text-slate-400">/ 100</span>
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <span>Based on snapshot benchmarks</span>
                       </div>
                     </div>
@@ -2829,7 +2829,7 @@ export default function AdminPage() {
                           <div key={item.domain} className="space-y-1.5 text-xs">
                             <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className="w-5 text-center font-mono text-[10px] font-bold text-slate-400">
+                                <span className="w-5 text-center font-mono text-xs font-bold text-slate-400">
                                   #{idx + 1}
                                 </span>
                                 <a
@@ -2842,7 +2842,7 @@ export default function AdminPage() {
                                   <ExternalLink className="size-3 text-slate-400 hover:text-emerald-500 shrink-0" />
                                 </a>
                               </div>
-                              <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
+                              <div className="flex items-center gap-2 font-mono text-xs shrink-0">
                                 <span className="font-bold text-slate-800 dark:text-slate-100">{item.count} audits</span>
                                 <span className="text-slate-400 w-10 text-right">({item.percentage}%)</span>
                               </div>
@@ -2886,11 +2886,11 @@ export default function AdminPage() {
                                 <span className="font-bold text-slate-800 dark:text-slate-200">
                                   {bracket.label}
                                 </span>
-                                <span className="text-[10px] font-mono text-slate-400">
+                                <span className="text-xs font-mono text-slate-400">
                                   ({bracket.range})
                                 </span>
                               </div>
-                              <div className="font-mono text-[11px] flex items-center gap-1.5">
+                              <div className="font-mono text-xs flex items-center gap-1.5">
                                 <span className="font-bold text-slate-800 dark:text-slate-100">{bracket.count}</span>
                                 <span className="text-slate-400">({bracket.percentage}%)</span>
                               </div>
@@ -2909,7 +2909,7 @@ export default function AdminPage() {
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs flex items-center justify-between">
-                        <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                        <span className="text-slate-500 dark:text-slate-400 font-mono text-xs">
                           Platform Benchmark Parity
                         </span>
                         <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
@@ -2935,7 +2935,7 @@ export default function AdminPage() {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                           <tr>
                             <th className="px-6 py-3">Keyword Query</th>
                             <th className="px-6 py-3">Audits Run</th>
@@ -2952,13 +2952,13 @@ export default function AdminPage() {
                                   {item.keyword}
                                 </td>
                                 <td className="px-6 py-4">
-                                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
                                     {item.count} audits
                                   </span>
                                 </td>
                                 <td className="px-6 py-4">
                                   <span
-                                    className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                                    className={`px-2.5 py-0.5 rounded-md text-xs font-mono font-bold ${
                                       item.avgScore >= 85
                                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                                         : item.avgScore >= 70
@@ -2971,13 +2971,13 @@ export default function AdminPage() {
                                     {item.avgScore} / 100
                                   </span>
                                 </td>
-                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-xs whitespace-nowrap">
                                   {new Date(item.lastUsedAt).toLocaleDateString()}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                   <Link
                                     href={`/audit?keyword=${encodeURIComponent(item.keyword)}`}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 text-[11px] font-medium transition-all"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 text-xs font-medium transition-all"
                                   >
                                     <span>Audit Keyword</span>
                                     <ArrowUpRight className="size-3 text-slate-400" />
@@ -3016,7 +3016,7 @@ export default function AdminPage() {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                           <tr>
                             <th className="px-6 py-3">Snapshot Target</th>
                             <th className="px-6 py-3">Score</th>
@@ -3046,7 +3046,7 @@ export default function AdminPage() {
 
                                 <td className="px-6 py-4">
                                   <span
-                                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                                    className={`px-2 py-0.5 rounded-md text-xs font-mono font-bold ${
                                       snap.score >= 85
                                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                                         : snap.score >= 70
@@ -3062,22 +3062,22 @@ export default function AdminPage() {
 
                                 <td className="px-6 py-4">
                                   <div className="space-y-0.5">
-                                    <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200">
+                                    <div className="font-mono text-xs text-slate-800 dark:text-slate-200">
                                       {snap.target_keyword || <span className="text-slate-400 italic">No keyword</span>}
                                     </div>
                                     {snap.label && (
-                                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
+                                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
                                         {snap.label}
                                       </div>
                                     )}
                                   </div>
                                 </td>
 
-                                <td className="px-6 py-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[160px]">
+                                <td className="px-6 py-4 font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-[160px]">
                                   {snap.user_email}
                                 </td>
 
-                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 font-mono text-xs whitespace-nowrap">
                                   {new Date(snap.created_at).toLocaleDateString()}
                                 </td>
 
@@ -3114,7 +3114,7 @@ export default function AdminPage() {
                     {/* KPI 1: Operational Status */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           System Status
                         </span>
                         <Radio className="size-4 text-emerald-500 animate-pulse" />
@@ -3129,7 +3129,7 @@ export default function AdminPage() {
                           {adminData.systemHealth?.status === 'healthy' ? 'Healthy' : 'Degraded'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <span>Database &amp; APIs responding</span>
                       </div>
                     </div>
@@ -3137,7 +3137,7 @@ export default function AdminPage() {
                     {/* KPI 2: Active IP Blacklists */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Active IP Bans
                         </span>
                         <Ban className="size-4 text-rose-500" />
@@ -3145,7 +3145,7 @@ export default function AdminPage() {
                       <div className="text-3xl font-bold text-slate-800 dark:text-slate-100 font-mono tracking-tight">
                         {adminData.bannedIps?.length ?? 0}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         <span className="size-1.5 rounded-full bg-rose-500" />
                         <span>Blocked from crawler &amp; API</span>
                       </div>
@@ -3154,7 +3154,7 @@ export default function AdminPage() {
                     {/* KPI 3: 24h Security Incidents */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-2">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           24h Security Events
                         </span>
                         <ShieldAlert className="size-4 text-amber-500" />
@@ -3162,7 +3162,7 @@ export default function AdminPage() {
                       <div className="text-3xl font-bold text-slate-800 dark:text-slate-100 font-mono tracking-tight">
                         {adminData.systemHealth?.incidents24hCount ?? 0}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-white/5">
                         {adminData.suspiciousBots && adminData.suspiciousBots.length > 0 ? (
                           <span className="text-rose-500 font-bold flex items-center gap-1">
                             <Bot className="size-3" /> {adminData.suspiciousBots.length} bot flood{adminData.suspiciousBots.length > 1 ? 's' : ''} detected
@@ -3176,7 +3176,7 @@ export default function AdminPage() {
                     {/* KPI 4: Server Runtime & Memory Gauge */}
                     <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-3">
                       <div className="flex items-center justify-between text-slate-400">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Memory Heap &amp; Runtime
                         </span>
                         <Cpu className="size-4 text-cyan-500" />
@@ -3203,11 +3203,11 @@ export default function AdminPage() {
                                 <span className="text-2xl font-bold text-slate-800 dark:text-slate-100">
                                   {percent}%
                                 </span>
-                                <span className={`text-[10px] font-bold uppercase ${textColor}`}>
+                                <span className={`text-xs font-bold uppercase ${textColor}`}>
                                   {isWarning ? 'Critical Load' : isModerate ? 'Elevated' : 'Optimal'}
                                 </span>
                               </div>
-                              <span className="text-[11px] font-mono text-slate-400">
+                              <span className="text-xs font-mono text-slate-400">
                                 {h}h {m}m up
                               </span>
                             </div>
@@ -3221,7 +3221,7 @@ export default function AdminPage() {
                             </div>
 
                             {/* Memory Submetrics */}
-                            <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-white/5">
+                            <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-white/5">
                               <span>Heap: {used}/{total} MB</span>
                               <span>RSS: {rss} MB</span>
                             </div>
@@ -3242,7 +3242,7 @@ export default function AdminPage() {
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           Live connectivity status, latency benchmarks, and cloud credentials audit
                           {adminData.systemHealth?.healthCheckedAt && (
-                            <span className="ml-2 font-mono text-[11px] text-slate-400">
+                            <span className="ml-2 font-mono text-xs text-slate-400">
                               • Probe: {new Date(adminData.systemHealth.healthCheckedAt).toLocaleTimeString()} ({adminData.systemHealth.healthCacheHit ? '10m cache' : 'fresh'})
                             </span>
                           )}
@@ -3273,7 +3273,7 @@ export default function AdminPage() {
                         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                           {adminData.systemHealth?.dbConnected ? 'Pool Connected' : 'Memory Fallback'}
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-100 dark:border-white/5">
                           <span className="text-slate-400">Ping:</span>
                           <span className={`font-bold ${getLatencyStatus(adminData.systemHealth?.dbPingMs).color}`}>
                             {adminData.systemHealth?.dbPingMs ?? -1} ms
@@ -3300,7 +3300,7 @@ export default function AdminPage() {
                         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                           AI Diagnostics Engine
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-100 dark:border-white/5">
                           <span className="text-slate-400">Live API:</span>
                           {adminData.systemHealth?.services.geminiLive ? (
                             <span className={`font-bold ${getLatencyStatus(adminData.systemHealth?.services.geminiPingMs).color}`}>
@@ -3331,7 +3331,7 @@ export default function AdminPage() {
                         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                           CWV &amp; Performance Audit
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-100 dark:border-white/5">
                           <span className="text-slate-400">API Health:</span>
                           {adminData.systemHealth?.services.pagespeedLive ? (
                             <span className={`font-bold ${getLatencyStatus(adminData.systemHealth?.services.pagespeedPingMs).color}`}>
@@ -3362,7 +3362,7 @@ export default function AdminPage() {
                         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                           Authority, Ref Domains &amp; Trend
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-100 dark:border-white/5">
                           <span className="text-slate-400">Monthly Quota:</span>
                           {adminData.openPageRankUsage ? (
                             <span className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -3393,7 +3393,7 @@ export default function AdminPage() {
                         <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                           OAuth &amp; Timing-Safe Passkey
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-slate-100 dark:border-white/5">
+                        <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-slate-100 dark:border-white/5">
                           <span className="text-slate-400">Security:</span>
                           <span className="font-bold text-emerald-600 dark:text-emerald-400">
                             Locked &amp; Enforced
@@ -3410,7 +3410,7 @@ export default function AdminPage() {
                         <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                           <Bot className="size-4 text-rose-500" />
                           <span>Suspicious Bot &amp; Automated Scraper Radar</span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
                             Threshold: 50+ calls/min
                           </span>
                         </h3>
@@ -3425,7 +3425,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => setAutoSyncEnabled((prev) => !prev)}
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                            className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
                               autoSyncEnabled
                                 ? 'bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10'
                                 : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
@@ -3448,12 +3448,12 @@ export default function AdminPage() {
                         </Tooltip>
 
                         {adminData.suspiciousBots && adminData.suspiciousBots.length > 0 ? (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1.5">
                             <span className="size-1.5 rounded-full bg-rose-500 animate-ping" />
                             {adminData.suspiciousBots.length} High-Burst Threat{adminData.suspiciousBots.length > 1 ? 's' : ''} Detected
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
                             <span className="size-1.5 rounded-full bg-emerald-500" />
                             0 Active Bot Threats (Clean)
                           </span>
@@ -3465,7 +3465,7 @@ export default function AdminPage() {
                     <div className="overflow-x-auto">
                       {filteredSuspiciousBots.length > 0 ? (
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                             <tr>
                               <th className="px-6 py-3">Offending IP</th>
                               <th className="px-6 py-3">Burst Velocity</th>
@@ -3486,7 +3486,7 @@ export default function AdminPage() {
                                     <span>{bot.ip}</span>
                                   </td>
                                   <td className="px-6 py-4">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                                       <Flame className="size-3 text-rose-500" />
                                       {bot.peakCount || bot.callsLastMinute} calls / min
                                     </span>
@@ -3495,7 +3495,7 @@ export default function AdminPage() {
                                     {bot.details || 'Automated Tool Scraping Flood'}
                                   </td>
                                   <td className="px-6 py-4">
-                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                                    <span className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase ${
                                       bot.severity === 'critical'
                                         ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40'
                                         : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
@@ -3505,16 +3505,16 @@ export default function AdminPage() {
                                   </td>
                                   <td className="px-6 py-4">
                                     {isBanned ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
                                         <Ban className="size-3" /> Blacklisted
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                                         <ShieldAlert className="size-3" /> Quarantined
                                       </span>
                                     )}
                                   </td>
-                                  <td className="px-6 py-4 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                                  <td className="px-6 py-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                     {new Date(bot.detectedAt).toLocaleString()}
                                   </td>
                                   <td className="px-6 py-4 text-right font-sans">
@@ -3524,7 +3524,7 @@ export default function AdminPage() {
                                           type="button"
                                           disabled={actionIpMap[bot.ip]}
                                           onClick={() => handleUnbanIp(bot.ip)}
-                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 text-[11px] font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
                                         >
                                           {actionIpMap[bot.ip] ? (
                                             <RefreshCw className="size-3 animate-spin" />
@@ -3542,7 +3542,7 @@ export default function AdminPage() {
                                           onClick={() => {
                                             handleBanIp(bot.ip, `Automated Bot Flood (${bot.peakCount || bot.callsLastMinute} calls/min)`);
                                           }}
-                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
                                         >
                                           {actionIpMap[bot.ip] ? (
                                             <RefreshCw className="size-3 animate-spin" />
@@ -3567,7 +3567,7 @@ export default function AdminPage() {
                           <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                             Zero High-Velocity Scrapers Detected
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                             No IP has exceeded the 50+ tool calls/minute flood threshold in the active window. Normal rate limiters and crawler protections are actively monitoring all requests.
                           </p>
                         </div>
@@ -3631,7 +3631,7 @@ export default function AdminPage() {
                     {/* Banned IPs Table */}
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                           <tr>
                             <th className="px-6 py-3">Banned IP Address</th>
                             <th className="px-6 py-3">Ban Reason</th>
@@ -3651,16 +3651,16 @@ export default function AdminPage() {
                                 <td className="px-6 py-4 text-slate-700 dark:text-slate-300 font-sans max-w-xs truncate">
                                   {b.reason}
                                 </td>
-                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-[11px]">
+                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-xs">
                                   {b.banned_by}
                                 </td>
-                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
                                   {new Date(b.created_at).toLocaleString()}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                   {confirmUnbanIp === b.ip_address ? (
                                     <div className="flex items-center justify-end gap-1.5 font-sans">
-                                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">Unban?</span>
+                                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">Unban?</span>
                                       <button
                                         type="button"
                                         disabled={actionIpMap[b.ip_address]}
@@ -3684,7 +3684,7 @@ export default function AdminPage() {
                                       type="button"
                                       disabled={actionIpMap[b.ip_address]}
                                       onClick={() => setConfirmUnbanIp(b.ip_address)}
-                                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-white/10 text-[11px] font-medium transition-all cursor-pointer font-sans disabled:opacity-50"
+                                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-white/10 text-xs font-medium transition-all cursor-pointer font-sans disabled:opacity-50"
                                     >
                                       {actionIpMap[b.ip_address] ? <RefreshCw className="size-3 animate-spin inline mr-1" /> : null}
                                       Lift Ban
@@ -3720,7 +3720,7 @@ export default function AdminPage() {
 
                       {/* Severity Filters */}
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-mono text-slate-400 mr-1 flex items-center gap-1">
+                        <span className="text-xs font-mono text-slate-400 mr-1 flex items-center gap-1">
                           <Filter className="size-3" /> Severity:
                         </span>
                         {(['all', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
@@ -3728,7 +3728,7 @@ export default function AdminPage() {
                             key={sev}
                             type="button"
                             onClick={() => setSelectedSeverityFilter(sev)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize transition-all cursor-pointer ${
+                            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold capitalize transition-all cursor-pointer ${
                               selectedSeverityFilter === sev
                                 ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
                                 : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
@@ -3743,7 +3743,7 @@ export default function AdminPage() {
                     {/* Incidents Table */}
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                        <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                           <tr>
                             <th className="px-6 py-3">Severity</th>
                             <th className="px-6 py-3">Incident Type</th>
@@ -3766,7 +3766,7 @@ export default function AdminPage() {
                                   {/* Severity Pill */}
                                   <td className="px-6 py-4">
                                     <span
-                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                                      className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase ${
                                         inc.severity === 'critical'
                                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                                           : inc.severity === 'high'
@@ -3783,7 +3783,7 @@ export default function AdminPage() {
                                   {/* Incident Type */}
                                   <td className="px-6 py-4 font-bold text-slate-800 dark:text-slate-200">
                                     {inc.incident_type === 'SUSPICIOUS_BOT_FLOOD' ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
                                         <Bot className="size-3 text-rose-500" />
                                         <span>BOT FLOOD (50+/min)</span>
                                       </span>
@@ -3808,14 +3808,14 @@ export default function AdminPage() {
                                   </td>
 
                                   {/* Detected At */}
-                                  <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                                  <td className="px-6 py-4 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
                                     {new Date(inc.created_at).toLocaleString()}
                                   </td>
 
                                   {/* Action */}
                                   <td className="px-6 py-4 text-right font-sans">
                                     {isAlreadyBanned ? (
-                                      <span className="text-[10px] font-mono text-rose-500 font-bold uppercase">
+                                      <span className="text-xs font-mono text-rose-500 font-bold uppercase">
                                         Banned
                                       </span>
                                     ) : (
@@ -3827,7 +3827,7 @@ export default function AdminPage() {
                                             setNewBanReason(`Banned from incident ${inc.incident_type}`);
                                             handleBanIp(inc.ip_address, `Triggered by ${inc.incident_type}`);
                                           }}
-                                          className="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[11px] font-bold transition-all cursor-pointer"
+                                          className="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-bold transition-all cursor-pointer"
                                         >
                                           Ban IP
                                         </button>
@@ -3868,7 +3868,7 @@ export default function AdminPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                      <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                         <tr>
                           <th className="px-6 py-3">Visitor IP / Session</th>
                           <th className="px-6 py-3">Total Uses</th>
@@ -3893,7 +3893,7 @@ export default function AdminPage() {
                                 {Object.entries(row.toolBreakdown).map(([tool, count]) => (
                                   <span
                                     key={tool}
-                                    className="inline-block mr-2 mb-1 px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-gray-300 font-sans border border-slate-200 dark:border-white/10"
+                                    className="inline-block mr-2 mb-1 px-2 py-0.5 rounded text-xs bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-gray-300 font-sans border border-slate-200 dark:border-white/10"
                                   >
                                     <strong>{tool}</strong>: {count}x
                                   </span>
@@ -3914,7 +3914,7 @@ export default function AdminPage() {
                                   <span className="text-slate-400 italic">None</span>
                                 )}
                               </td>
-                              <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-[11px] font-sans whitespace-nowrap">
+                              <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-xs font-sans whitespace-nowrap">
                                 {new Date(row.lastUsedAt).toLocaleString()}
                               </td>
                             </tr>
@@ -3957,7 +3957,7 @@ export default function AdminPage() {
                             triageStatus: e.target.value as 'new' | 'reviewed' | 'resolved' | 'spam',
                           })
                         }
-                        className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer focus:outline-none ${statusBadgeStyles[status]}`}
+                        className={`px-2 py-1 rounded-lg text-xs font-mono font-bold border cursor-pointer focus:outline-none ${statusBadgeStyles[status]}`}
                       >
                         <option value="new" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">NEW</option>
                         <option value="reviewed" className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">REVIEWED</option>
@@ -3999,7 +3999,7 @@ export default function AdminPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDeleteFeedback(row.id)}
-                            className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                           >
                             Confirm
                           </button>
@@ -4007,7 +4007,7 @@ export default function AdminPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => setConfirmDeleteFeedbackId(null)}
-                            className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-[11px] cursor-pointer"
+                            className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-xs cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -4044,7 +4044,7 @@ export default function AdminPage() {
                       >
                         <Layers className="size-3.5" />
                         <span>All Messages</span>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-white/10 font-mono">
+                        <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-white/10 font-mono">
                           {contactInquiries.length + userFeedbackList.length}
                         </span>
                       </button>
@@ -4061,7 +4061,7 @@ export default function AdminPage() {
                         <Mail className="size-3.5" />
                         <span>Contact Inquiries</span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                          className={`px-1.5 py-0.5 rounded-full text-xs font-mono ${
                             feedbackSubTab === 'contact'
                               ? 'bg-cyan-700 text-white'
                               : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
@@ -4083,7 +4083,7 @@ export default function AdminPage() {
                         <Star className="size-3.5" />
                         <span>Community Feedback</span>
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                          className={`px-1.5 py-0.5 rounded-full text-xs font-mono ${
                             feedbackSubTab === 'feedback'
                               ? 'bg-emerald-700 text-white'
                               : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -4095,7 +4095,7 @@ export default function AdminPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-mono text-slate-400 mr-1">Status:</span>
+                      <span className="text-xs font-mono text-slate-400 mr-1">Status:</span>
                       {(['all', 'new', 'reviewed', 'resolved', 'spam'] as const).map((st) => (
                         <button
                           key={st}
@@ -4124,7 +4124,7 @@ export default function AdminPage() {
                           <div>
                             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                               <span>Direct Contact Inquiries</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-mono">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-mono">
                                 {contactInquiries.length} Active
                               </span>
                             </h3>
@@ -4137,7 +4137,7 @@ export default function AdminPage() {
 
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                             <tr>
                               <th className="px-6 py-3">Sender Details</th>
                               <th className="px-6 py-3">Subject / Topic</th>
@@ -4162,22 +4162,22 @@ export default function AdminPage() {
                                         {row.email ? (
                                           <a
                                             href={`mailto:${row.email}`}
-                                            className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
+                                            className="text-xs font-mono text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
                                           >
                                             <Mail className="size-3" />
                                             <span>{row.email}</span>
                                           </a>
                                         ) : (
-                                          <span className="text-slate-400 italic text-[11px]">No email</span>
+                                          <span className="text-slate-400 italic text-xs">No email</span>
                                         )}
                                       </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                      <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-mono">
+                                      <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 font-mono">
                                         {cleanSubject}
                                       </span>
                                     </td>
-                                    <td className="px-6 py-4 font-mono text-[11px]">
+                                    <td className="px-6 py-4 font-mono text-xs">
                                       {targetUrl ? (
                                         <a
                                           href={targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`}
@@ -4197,12 +4197,12 @@ export default function AdminPage() {
                                     <td className="px-6 py-4 text-slate-800 dark:text-gray-200 max-w-md whitespace-pre-line leading-relaxed text-xs">
                                       <div>{cleanMessage}</div>
                                       {row.admin_note && (
-                                        <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
+                                        <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-200">
                                           <strong>Admin Note:</strong> {row.admin_note}
                                         </div>
                                       )}
                                     </td>
-                                    <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-[11px] whitespace-nowrap">
+                                    <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-xs whitespace-nowrap">
                                       {new Date(row.created_at).toLocaleString()}
                                     </td>
                                     <td className="px-6 py-4 text-right">
@@ -4235,7 +4235,7 @@ export default function AdminPage() {
                           <div>
                             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                               <span>Community Feedback &amp; Tool Ratings</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono">
                                 {userFeedbackList.length} Submissions
                               </span>
                             </h3>
@@ -4248,7 +4248,7 @@ export default function AdminPage() {
 
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                          <thead className="bg-slate-100 dark:bg-white/5 uppercase text-xs font-mono font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                             <tr>
                               <th className="px-6 py-3">Rating</th>
                               <th className="px-6 py-3">Feedback Category</th>
@@ -4270,7 +4270,7 @@ export default function AdminPage() {
                                     </div>
                                   </td>
                                   <td className="px-6 py-4">
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono">
+                                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono">
                                       {row.category}
                                     </span>
                                   </td>
@@ -4280,7 +4280,7 @@ export default function AdminPage() {
                                   <td className="px-6 py-4 text-slate-800 dark:text-gray-200 max-w-md whitespace-pre-line leading-relaxed">
                                     <div>{row.message}</div>
                                     {row.admin_note && (
-                                      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
+                                      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-200">
                                         <strong>Admin Note:</strong> {row.admin_note}
                                       </div>
                                     )}
@@ -4294,7 +4294,7 @@ export default function AdminPage() {
                                       <span className="text-slate-400 italic">None provided</span>
                                     )}
                                   </td>
-                                  <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-[11px] whitespace-nowrap">
+                                  <td className="px-6 py-4 text-slate-500 dark:text-gray-400 text-xs whitespace-nowrap">
                                     {new Date(row.created_at).toLocaleString()}
                                   </td>
                                   <td className="px-6 py-4 text-right">
@@ -4383,27 +4383,27 @@ export default function AdminPage() {
                                   <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-100">
                                     {entry.email}
                                   </td>
-                                  <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                  <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">
                                     {entry.source}
                                   </td>
                                   <td className="py-3 px-4">
                                     {matchedUser ? (
-                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                      <span className="px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                                         Registered ({(matchedUser.role || 'user').toUpperCase()})
                                       </span>
                                     ) : (
-                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                                      <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">
                                         Pre-Signup
                                       </span>
                                     )}
                                   </td>
                                   <td className="py-3 px-4">
                                     {isProAlready ? (
-                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                      <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                         Pro Granted
                                       </span>
                                     ) : (
-                                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                                      <span className="px-2 py-0.5 rounded-md text-xs font-mono font-semibold uppercase bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10">
                                         Pending
                                       </span>
                                     )}
@@ -4413,7 +4413,7 @@ export default function AdminPage() {
                                   </td>
                                   <td className="py-3 px-4 text-right">
                                     {isProAlready ? (
-                                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                                         <CheckCircle2 className="size-3.5" />
                                         Active
                                       </span>
@@ -4487,52 +4487,52 @@ export default function AdminPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono font-bold uppercase text-[11px]">Total Tokens Billed</span>
+                          <span className="font-mono font-bold uppercase text-xs">Total Tokens Billed</span>
                           <Cpu className="size-4 text-emerald-500" />
                         </div>
                         <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
                           {totals.totalTokens.toLocaleString()}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                           In: {totals.totalPromptTokens.toLocaleString()} &bull; Out: {totals.totalOutputTokens.toLocaleString()}
                         </div>
                       </div>
 
                       <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono font-bold uppercase text-[11px]">Last 24h Usage</span>
+                          <span className="font-mono font-bold uppercase text-xs">Last 24h Usage</span>
                           <Zap className="size-4 text-amber-500" />
                         </div>
                         <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
                           {totals.last24hTokens.toLocaleString()}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                           {totals.last24hRequests.toLocaleString()} API requests in 24h
                         </div>
                       </div>
 
                       <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono font-bold uppercase text-[11px]">Tracked Calls</span>
+                          <span className="font-mono font-bold uppercase text-xs">Tracked Calls</span>
                           <Activity className="size-4 text-sky-500" />
                         </div>
                         <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
                           {totals.totalRequests.toLocaleString()}
                         </div>
-                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
+                        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono">
                           {totals.successRequests} OK &bull; {totals.failedRequests} Failed ({aiUsage?.historicalAiActionsCount || 0} historic)
                         </div>
                       </div>
 
                       <div className="glass-panel p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                          <span className="font-mono font-bold uppercase text-[11px]">429 / Quota Blocks</span>
+                          <span className="font-mono font-bold uppercase text-xs">429 / Quota Blocks</span>
                           <AlertCircle className={`size-4 ${totals.rateLimitedRequests > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
                         </div>
                         <div className="text-3xl font-bold font-mono text-slate-800 dark:text-slate-100 tabular-nums">
                           {totals.rateLimitedRequests.toLocaleString()}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                           {totals.rateLimitedRequests > 0 ? 'Google 429 quota hits observed' : 'Zero logged 429 errors'}
                         </div>
                       </div>
@@ -4554,7 +4554,7 @@ export default function AdminPage() {
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-[11px] font-semibold uppercase text-slate-500">
+                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03] text-xs font-semibold uppercase text-slate-500">
                               <th className="py-2.5 px-4">User Email / Source</th>
                               <th className="py-2.5 px-4 text-right">Requests</th>
                               <th className="py-2.5 px-4 text-right">Input Tokens</th>
@@ -4578,7 +4578,7 @@ export default function AdminPage() {
                                     {u.user_email}
                                   </td>
                                   <td className="py-3 px-4 text-right font-mono">
-                                    {u.requests} <span className="text-[10px] text-slate-400">({u.successCount}/{u.errorCount} err)</span>
+                                    {u.requests} <span className="text-xs text-slate-400">({u.successCount}/{u.errorCount} err)</span>
                                   </td>
                                   <td className="py-3 px-4 text-right font-mono">{u.promptTokens.toLocaleString()}</td>
                                   <td className="py-3 px-4 text-right font-mono">{u.outputTokens.toLocaleString()}</td>
@@ -4588,7 +4588,7 @@ export default function AdminPage() {
                                   <td className="py-3 px-4 text-right font-mono">
                                     {u.dailyLimit > 0 ? `${u.creditsUsedToday}/${u.dailyLimit}` : 'Admin / Sys'}
                                   </td>
-                                  <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                                  <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">
                                     {u.lastModel} &bull; {u.lastAction}
                                   </td>
                                 </tr>
@@ -4616,11 +4616,11 @@ export default function AdminPage() {
                               >
                                 <div>
                                   <div className="font-mono font-bold text-slate-800 dark:text-slate-100">{a.action_type}</div>
-                                  <div className="text-[10px] text-slate-500">{a.source} &bull; {a.requests} calls</div>
+                                  <div className="text-xs text-slate-500">{a.source} &bull; {a.requests} calls</div>
                                 </div>
                                 <div className="text-right font-mono">
                                   <div className="font-bold text-emerald-700 dark:text-emerald-400">{a.totalTokens.toLocaleString()} tok</div>
-                                  <div className="text-[10px] text-slate-500">{a.promptTokens} in / {a.outputTokens} out</div>
+                                  <div className="text-xs text-slate-500">{a.promptTokens} in / {a.outputTokens} out</div>
                                 </div>
                               </div>
                             ))
@@ -4643,11 +4643,11 @@ export default function AdminPage() {
                               >
                                 <div>
                                   <div className="font-mono font-bold text-slate-800 dark:text-slate-100">{m.model_id}</div>
-                                  <div className="text-[10px] text-slate-500">{m.successCount} OK &bull; {m.errorCount} failed</div>
+                                  <div className="text-xs text-slate-500">{m.successCount} OK &bull; {m.errorCount} failed</div>
                                 </div>
                                 <div className="text-right font-mono">
                                   <div className="font-bold text-slate-800 dark:text-slate-100">{m.totalTokens.toLocaleString()} tok</div>
-                                  <div className="text-[10px] text-slate-500">{m.requests} total requests</div>
+                                  <div className="text-xs text-slate-500">{m.requests} total requests</div>
                                 </div>
                               </div>
                             ))
@@ -4665,7 +4665,7 @@ export default function AdminPage() {
                       </div>
                       <div className="overflow-x-auto max-h-96">
                         <table className="w-full text-left text-xs border-collapse">
-                          <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-[11px] font-semibold uppercase text-slate-500">
+                          <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-xs font-semibold uppercase text-slate-500">
                             <tr>
                               <th className="py-2 px-4">Time</th>
                               <th className="py-2 px-4">Caller</th>
@@ -4685,23 +4685,23 @@ export default function AdminPage() {
                             ) : (
                               filteredLogs.map((log) => (
                                 <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                                  <td className="py-2 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                  <td className="py-2 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
                                     {new Date(log.created_at).toLocaleString()}
                                   </td>
-                                  <td className="py-2 px-4 font-mono text-[11px] text-slate-800 dark:text-slate-100">
+                                  <td className="py-2 px-4 font-mono text-xs text-slate-800 dark:text-slate-100">
                                     {log.user_email}
                                   </td>
-                                  <td className="py-2 px-4 font-mono text-[11px]">
+                                  <td className="py-2 px-4 font-mono text-xs">
                                     <span className="font-bold text-slate-800 dark:text-slate-100">{log.action_type}</span>
-                                    <div className="text-[10px] text-slate-500">{log.model_id}</div>
+                                    <div className="text-xs text-slate-500">{log.model_id}</div>
                                   </td>
-                                  <td className="py-2 px-4 text-right font-mono text-[11px]">
+                                  <td className="py-2 px-4 text-right font-mono text-xs">
                                     <span className="font-bold">{log.total_tokens.toLocaleString()}</span>
                                     <span className="text-slate-400"> ({log.prompt_tokens}/{log.output_tokens})</span>
                                   </td>
-                                  <td className="py-2 px-4 text-[11px]">
+                                  <td className="py-2 px-4 text-xs">
                                     <span
-                                      className={`px-2 py-0.5 rounded font-mono font-bold uppercase text-[10px] ${
+                                      className={`px-2 py-0.5 rounded font-mono font-bold uppercase text-xs ${
                                         log.status === 'success'
                                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
@@ -4710,12 +4710,12 @@ export default function AdminPage() {
                                       {log.status}{log.error_code ? ` (${log.error_code})` : ''}
                                     </span>
                                     {log.error_message && (
-                                      <div className="text-[10px] text-rose-600 dark:text-rose-400 truncate max-w-[220px]" title={log.error_message}>
+                                      <div className="text-xs text-rose-600 dark:text-rose-400 truncate max-w-[220px]" title={log.error_message}>
                                         {log.error_message}
                                       </div>
                                     )}
                                   </td>
-                                  <td className="py-2 px-4 text-right font-mono text-[11px] text-slate-500">
+                                  <td className="py-2 px-4 text-right font-mono text-xs text-slate-500">
                                     {log.latency_ms}ms
                                   </td>
                                 </tr>
@@ -4756,7 +4756,7 @@ export default function AdminPage() {
                           <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                             Administrative Mutation Audit Log ({filteredAuditLogs.length})
                           </h3>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
                             Every role change, quota adjustment, IP ban, kill-switch edit, waitlist Pro grant, blog publish, and triage action
                           </p>
                         </div>
@@ -4789,7 +4789,7 @@ export default function AdminPage() {
 
                     <div className="overflow-x-auto max-h-[600px]">
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-[10px] font-mono uppercase text-slate-500">
+                        <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 text-xs font-mono uppercase text-slate-500">
                           <tr>
                             <th className="py-3 px-4">Time</th>
                             <th className="py-3 px-4">Admin</th>
@@ -4814,15 +4814,15 @@ export default function AdminPage() {
                                 log.details.toLowerCase().includes('suspended');
                               return (
                                 <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                  <td className="py-2.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
                                     {new Date(log.created_at).toLocaleString()}
                                   </td>
-                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-800 dark:text-slate-100">
+                                  <td className="py-2.5 px-4 font-mono text-xs text-slate-800 dark:text-slate-100">
                                     {log.admin_email}
                                   </td>
                                   <td className="py-2.5 px-4">
                                     <span
-                                      className={`px-2 py-0.5 rounded-md font-mono font-bold text-[10px] uppercase border ${
+                                      className={`px-2 py-0.5 rounded-md font-mono font-bold text-xs uppercase border ${
                                         isDestructive
                                           ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
                                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
@@ -4831,13 +4831,13 @@ export default function AdminPage() {
                                       {log.action}
                                     </span>
                                   </td>
-                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                                  <td className="py-2.5 px-4 font-mono text-xs text-slate-700 dark:text-slate-300">
                                     <span className="text-slate-400">{log.target_type}:</span> {log.target_id}
                                   </td>
                                   <td className="py-2.5 px-4 text-slate-800 dark:text-slate-200 max-w-md">
                                     {log.details}
                                   </td>
-                                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                  <td className="py-2.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
                                     {log.ip_address || '-'}
                                   </td>
                                 </tr>
@@ -4912,7 +4912,7 @@ export default function AdminPage() {
                           <Wrench className="size-4 text-amber-500" />
                           <div>
                             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Maintenance Mode</h4>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Show a banner or lock site during updates</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Show a banner or lock site during updates</p>
                           </div>
                         </div>
                         <button
@@ -4949,7 +4949,7 @@ export default function AdminPage() {
                               </button>
                             ))}
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
                             {liveConfig.maintenance.level === 'strict_lock'
                               ? 'Strict Lock: Blocks tool usage and shows a full-page warning.'
                               : 'Banner Only: Shows a warning bar, tools remain accessible.'}
@@ -4959,7 +4959,7 @@ export default function AdminPage() {
                               <AlertTriangle className="size-4 shrink-0 mt-0.5 text-rose-500" />
                               <div>
                                 <span className="font-bold">Caution: Strict Lockout Active</span>
-                                <p className="mt-0.5 leading-relaxed text-[11px]">
+                                <p className="mt-0.5 leading-relaxed text-xs">
                                   All public audit requests, crawlers, and tool features will be blocked site-wide until maintenance mode is turned off.
                                 </p>
                               </div>
@@ -5013,7 +5013,7 @@ export default function AdminPage() {
                         }`}>
                           <div className="flex items-center gap-2 mb-1">
                             <AlertTriangle className="size-3.5 shrink-0" />
-                            <span className="font-bold uppercase text-[10px] tracking-wider">{liveConfig.maintenance.title || 'Notice'}</span>
+                            <span className="font-bold uppercase text-xs tracking-wider">{liveConfig.maintenance.title || 'Notice'}</span>
                           </div>
                           <p className="leading-relaxed">{liveConfig.maintenance.message || '(No message set)'}</p>
                           {liveConfig.maintenance.expectedCompletion && (
@@ -5032,7 +5032,7 @@ export default function AdminPage() {
                           <Megaphone className="size-4 text-emerald-500" />
                           <div>
                             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Top Announcement Banner</h4>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Full-site announcement bar above navbar</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Full-site announcement bar above navbar</p>
                           </div>
                         </div>
                         <button
@@ -5148,7 +5148,7 @@ export default function AdminPage() {
                           'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/40 text-sky-800 dark:text-sky-300'
                         }`}>
                           {liveConfig.announcement.badge && (
-                            <span className="px-2 py-0.5 rounded-full border border-current text-[10px] font-bold uppercase tracking-wider bg-white/60 dark:bg-black/30 shrink-0">
+                            <span className="px-2 py-0.5 rounded-full border border-current text-xs font-bold uppercase tracking-wider bg-white/60 dark:bg-black/30 shrink-0">
                               {liveConfig.announcement.badge}
                             </span>
                           )}
@@ -5167,7 +5167,7 @@ export default function AdminPage() {
                       <Zap className="size-4 text-emerald-500" />
                       <div>
                         <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Default Daily AI Credit Limits</h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Adjust quota for new sign-ups and optionally apply to all existing free users</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Adjust quota for new sign-ups and optionally apply to all existing free users</p>
                       </div>
                     </div>
 
@@ -5187,7 +5187,7 @@ export default function AdminPage() {
                             onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, freeUserDailyCredits: Number(e.target.value) } }))}
                             className="w-full accent-emerald-500"
                           />
-                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                             <span>1</span><span>25</span><span>50</span><span>75</span><span>100</span>
                           </div>
                           <div className="flex gap-2 mt-3">
@@ -5222,7 +5222,7 @@ export default function AdminPage() {
                             onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, proUserDailyCredits: Number(e.target.value) } }))}
                             className="w-full accent-emerald-500"
                           />
-                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                             <span>10</span><span>100</span><span>250</span><span>500</span>
                           </div>
                           <div className="flex gap-2 mt-3">
@@ -5260,7 +5260,7 @@ export default function AdminPage() {
                             onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, freeUserDailySerpCredits: Number(e.target.value) } }))}
                             className="w-full accent-violet-500"
                           />
-                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                             <span>1</span><span>25</span><span>50</span><span>75</span><span>100</span>
                           </div>
                           <div className="flex gap-2 mt-3">
@@ -5295,7 +5295,7 @@ export default function AdminPage() {
                             onChange={(e) => setLiveConfig(prev => ({ ...prev, credits: { ...prev.credits, proUserDailySerpCredits: Number(e.target.value) } }))}
                             className="w-full accent-violet-500"
                           />
-                          <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 mt-0.5">
                             <span>10</span><span>100</span><span>250</span><span>500</span>
                           </div>
                           <div className="flex gap-2 mt-3">
@@ -5332,7 +5332,7 @@ export default function AdminPage() {
                           </div>
                           <div>
                             <p className="text-xs font-bold text-amber-900 dark:text-amber-200">Apply to All Existing Free Users</p>
-                            <p className="text-[11px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">
+                            <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-0.5">
                               Also update the daily limit for <strong>{adminData.summary.freeUsersCount || 0}</strong> already-registered free accounts. Without this, only new sign-ups get the updated limit.
                             </p>
                           </div>
@@ -5368,7 +5368,7 @@ export default function AdminPage() {
                               <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                                 Global AI Budget Caps &amp; Kill-Switches
                               </h4>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                 Protect your Google AI Studio quota with global daily caps or pause individual AI generators instantly
                               </p>
                             </div>
@@ -5415,7 +5415,7 @@ export default function AdminPage() {
                                 <label className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                   Daily Global Request Cap
                                 </label>
-                                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                                <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
                                   Today: <strong>{todayReqs.toLocaleString()}</strong>
                                   {reqCap > 0 ? ` / ${reqCap.toLocaleString()} (${reqPct}%)` : ' (Unlimited)'}
                                 </span>
@@ -5474,7 +5474,7 @@ export default function AdminPage() {
                                 <label className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                   Daily Global Token Cap
                                 </label>
-                                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                                <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
                                   Today: <strong>{todayToks.toLocaleString()}</strong>
                                   {tokCap > 0 ? ` / ${tokCap.toLocaleString()} (${tokPct}%)` : ' (Unlimited)'}
                                 </span>
@@ -5588,7 +5588,7 @@ export default function AdminPage() {
                                       <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                                         {item.label}
                                       </div>
-                                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                         {item.desc}
                                       </div>
                                     </div>
@@ -5615,7 +5615,7 @@ export default function AdminPage() {
                         <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                           Module-Level Feature Flags
                         </h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           Independently enable or pause major diagnostic modules without locking the whole website
                         </p>
                       </div>
@@ -5675,7 +5675,7 @@ export default function AdminPage() {
                               <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                                 {mod.label}
                               </div>
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                                 {mod.desc}
                               </div>
                             </div>
@@ -5787,7 +5787,7 @@ export default function AdminPage() {
                     <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                       Adjust Daily AI, Audit &amp; Keyword Limits
                     </h3>
-                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
                       {creditModalUser.email}
                     </p>
                   </div>
@@ -5809,7 +5809,7 @@ export default function AdminPage() {
                     <label className="font-semibold text-slate-800 dark:text-slate-100">
                       Daily AI Credits Limit
                     </label>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       Current: {creditModalUser.currentAiLimit}
                     </span>
                   </div>
@@ -5851,7 +5851,7 @@ export default function AdminPage() {
                     <label className="font-semibold text-slate-800 dark:text-slate-100">
                       Daily URL Audit Limit
                     </label>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       Current: {creditModalUser.currentAuditLimit}
                     </span>
                   </div>
@@ -5893,7 +5893,7 @@ export default function AdminPage() {
                     <label className="font-semibold text-slate-800 dark:text-slate-100">
                       Daily Keyword Search Limit
                     </label>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       Current: {creditModalUser.currentSerpLimit}
                     </span>
                   </div>

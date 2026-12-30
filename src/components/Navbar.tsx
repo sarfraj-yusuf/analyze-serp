@@ -293,10 +293,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                     {TOOL_CATEGORIES.map((category) => (
                       <div key={category.title} className="space-y-2.5">
                         <div className="pb-1.5 border-b border-slate-100 dark:border-white/5">
-                          <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
                             {category.title}
                           </h3>
-                          <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-gray-400 leading-snug mt-0.5">
                             {category.description}
                           </p>
                         </div>
@@ -323,12 +323,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                                       {tool.title}
                                     </span>
                                     {tool.badge && (
-                                      <span className="px-1.5 py-0.2 text-[8px] font-extrabold uppercase rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                      <span className="px-1.5 py-0.5 text-xs font-bold rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                                         {tool.badge}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-[10.5px] text-slate-500 dark:text-gray-400 leading-snug line-clamp-2 mt-0.5">
+                                  <p className="text-xs text-slate-500 dark:text-gray-400 leading-snug line-clamp-2 mt-0.5">
                                     {tool.description}
                                   </p>
                                 </div>
@@ -342,13 +342,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
 
                   {/* Secondary Utilities Hub Bridge */}
                   <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs gap-3">
-                    <div className="flex items-center gap-2 text-slate-500 dark:text-gray-400 text-[11px]">
+                    <div className="flex items-center gap-2 text-slate-500 dark:text-gray-400 text-xs">
                       <Wrench className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>Need single checks (Redirects, Speed, Contrast)?</span>
                     </div>
                     <Link
                       href="/tools"
-                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+                      className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
                     >
                       <span>Free Tools (10)</span>
                       <ArrowRight className="w-3 h-3" />
@@ -437,12 +437,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                                 {item.title}
                               </span>
                               {item.badge && (
-                                <span className="px-1.5 py-0.2 text-[8px] font-extrabold uppercase rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                <span className="px-2 py-0.5 text-xs font-extrabold uppercase rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                                   {item.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10.5px] text-slate-500 dark:text-gray-400 leading-snug line-clamp-2 mt-0.5">
+                            <p className="text-xs text-slate-500 dark:text-gray-400 leading-snug line-clamp-2 mt-0.5">
                               {item.description}
                             </p>
                           </div>
@@ -535,24 +535,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                           {session.user.name || 'Signed In User'}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-gray-400 font-mono truncate">
+                        <p className="text-xs text-slate-500 dark:text-gray-400 font-mono truncate">
                           {session.user.email}
                         </p>
                       </div>
                       {session.user.status === 'suspended' && (
-                        <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                        <span className="ml-2 px-1.5 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
                           Suspended
                         </span>
                       )}
                     </div>
 
                     {session.user.status === 'suspended' ? (
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-700 dark:text-rose-400">
+                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-400">
                         Account suspended by administrator.
                       </div>
                     ) : (
                       <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 space-y-1">
-                        <div className="flex items-center justify-between text-[11px]">
+                        <div className="flex items-center justify-between text-xs">
                           <span className="text-slate-600 dark:text-slate-400 font-medium">Daily AI Credits:</span>
                           <strong
                             className={`font-bold transition-all duration-300 ${liveCredits.isJustUpdated
@@ -563,7 +563,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                             {liveCredits.remaining} / {liveCredits.limit}
                           </strong>
                         </div>
-                        <p className="text-[9px] text-slate-500 dark:text-gray-400 leading-tight">
+                        <p className="text-xs text-slate-500 dark:text-gray-400 leading-tight">
                           Resets automatically every 24 hours.
                         </p>
                       </div>
@@ -637,11 +637,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                         )}
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{session.user.name || 'User'}</p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{session.user.email}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{session.user.email}</p>
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 transition-all duration-300 ${liveCredits.isJustUpdated
+                        className={`px-2 py-0.5 rounded text-xs font-mono font-bold border shrink-0 transition-all duration-300 ${liveCredits.isJustUpdated
                           ? 'bg-emerald-500/30 text-emerald-800 dark:text-emerald-200 border-emerald-500/50 scale-105 ring-1 ring-emerald-500/40'
                           : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
                           }`}
@@ -684,7 +684,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
               <div className="space-y-3">
                 {TOOL_CATEGORIES.map((category) => (
                   <div key={category.title} className="space-y-1">
-                    <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       {category.title}
                     </p>
                     {category.tools.map((tool) => {
@@ -705,7 +705,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                             <span className="truncate">{tool.title}</span>
                           </div>
                           {tool.badge && (
-                            <span className="px-1.5 py-0.2 text-[8px] font-extrabold uppercase rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                            <span className="px-2 py-0.5 text-xs font-extrabold uppercase rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
                               {tool.badge}
                             </span>
                           )}

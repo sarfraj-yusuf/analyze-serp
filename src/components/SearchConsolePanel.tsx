@@ -341,7 +341,7 @@ export const SearchConsolePanel: React.FC = () => {
           </a>
         </div>
 
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Requests read-only scope (<code className="font-mono">webmasters.readonly</code>). Tokens are encrypted with AES-256-GCM at rest.
         </p>
       </div>
@@ -431,7 +431,7 @@ export const SearchConsolePanel: React.FC = () => {
           {/* 28-Day Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <MousePointerClick className="w-3.5 h-3.5 text-emerald-500" />
                 <span>28d Clicks</span>
               </div>
@@ -441,7 +441,7 @@ export const SearchConsolePanel: React.FC = () => {
             </div>
 
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5 text-sky-500" />
                 <span>28d Impressions</span>
               </div>
@@ -451,21 +451,21 @@ export const SearchConsolePanel: React.FC = () => {
             </div>
 
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Average CTR</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Average CTR</div>
               <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
                 {perf.totals.avgCtr}%
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Average Position</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Average Position</div>
               <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
                 #{perf.totals.avgPosition}
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 col-span-2 lg:col-span-1">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <FileSearch className="w-3.5 h-3.5 text-amber-500" />
                 <span>GSC Sitemaps</span>
               </div>
@@ -488,7 +488,7 @@ export const SearchConsolePanel: React.FC = () => {
                   </h4>
                   {coverageReport && (
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${
                         nonIndexedTotal > 0
                           ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
                           : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
@@ -539,7 +539,7 @@ export const SearchConsolePanel: React.FC = () => {
                 onSubmit={handleCustomBatchSubmit}
                 className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-2"
               >
-                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
                   Paste up to 15 URLs (one per line or comma-separated) from <span className="font-mono">{selectedSite}</span> to check index status &amp; diagnose blockers:
                 </label>
                 <textarea
@@ -619,7 +619,7 @@ export const SearchConsolePanel: React.FC = () => {
                     {Object.entries(coverageReport.byCoverageState).map(([state, count]) => (
                       <span
                         key={state}
-                        className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium"
+                        className="text-xs px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-medium"
                       >
                         {state}: <span className="font-mono font-bold">{count}</span>
                       </span>
@@ -635,7 +635,7 @@ export const SearchConsolePanel: React.FC = () => {
                         ? 'No Not Indexed pages detected in this sample batch.'
                         : 'No URLs match this filter.'}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {coverageReport.totalSitemapUrls > coverageReport.scannedCount
                         ? `Scanned ${coverageReport.scannedCount} of ${coverageReport.totalSitemapUrls} sitemap URLs. Use "Check Custom URLs" above to inspect specific unindexed pages.`
                         : 'Switch to "All Scanned" or paste any specific URL below to run live inspection & AI diagnosis.'}
@@ -645,7 +645,7 @@ export const SearchConsolePanel: React.FC = () => {
                   <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-[11px] font-semibold text-slate-500 uppercase">
+                        <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-semibold text-slate-500 uppercase">
                           <th className="py-2 px-3">Page URL</th>
                           <th className="py-2 px-3">Google Coverage Status</th>
                           <th className="py-2 px-3">Fetch &amp; Canonical</th>
@@ -672,7 +672,7 @@ export const SearchConsolePanel: React.FC = () => {
                                     href={row.inspectionUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="font-mono text-[11px] text-slate-800 dark:text-slate-100 hover:underline truncate"
+                                    className="font-mono text-xs text-slate-800 dark:text-slate-100 hover:underline truncate"
                                     title={row.inspectionUrl}
                                   >
                                     {row.inspectionUrl}
@@ -681,12 +681,12 @@ export const SearchConsolePanel: React.FC = () => {
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                   {row.hasZeroImpressions && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-medium">
+                                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-medium">
                                       0 Impr (28d)
                                     </span>
                                   )}
                                   {row.lastCrawlTime && (
-                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                                       Crawled: {new Date(row.lastCrawlTime).toLocaleDateString()}
                                     </span>
                                   )}
@@ -695,7 +695,7 @@ export const SearchConsolePanel: React.FC = () => {
 
                               <td className="py-2.5 px-3">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${
                                     row.statusCategory === 'indexed'
                                       ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
                                       : row.statusCategory === 'error'
@@ -712,13 +712,13 @@ export const SearchConsolePanel: React.FC = () => {
                                   )}
                                   <span>{row.coverageState}</span>
                                 </span>
-                                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                                <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
                                   Verdict: {row.verdict}
                                   {row.indexingState ? ` · ${row.indexingState}` : ''}
                                 </div>
                               </td>
 
-                              <td className="py-2.5 px-3 text-[11px] space-y-0.5 max-w-[220px]">
+                              <td className="py-2.5 px-3 text-xs space-y-0.5 max-w-[220px]">
                                 {row.error ? (
                                   <span className="text-rose-600 dark:text-rose-400">{row.error}</span>
                                 ) : (
@@ -815,7 +815,7 @@ export const SearchConsolePanel: React.FC = () => {
                           {data.inspection.coverageState}
                         </span>
                         <span
-                          className={`font-mono text-[11px] px-2 py-0.5 rounded ${
+                          className={`font-mono text-xs px-2 py-0.5 rounded ${
                             data.inspection.statusCategory === 'indexed'
                               ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                               : data.inspection.statusCategory === 'error'
@@ -847,7 +847,7 @@ export const SearchConsolePanel: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono">
                       <div>Google Canonical: {data.inspection.googleCanonical || 'N/A'}</div>
                       <div>User Canonical: {data.inspection.userCanonical || 'N/A'}</div>
                       <div>
@@ -883,12 +883,12 @@ export const SearchConsolePanel: React.FC = () => {
                         <span>AI Indexability Diagnosis &amp; Fix Blueprint</span>
                       </span>
                       {aiDiagnosis.coverageState && (
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
                           {aiDiagnosis.coverageState}
                         </span>
                       )}
                       {typeof aiDiagnosis.remainingCredits === 'number' && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           ({aiDiagnosis.remainingCredits} AI credits left today)
                         </span>
                       )}
@@ -932,7 +932,7 @@ export const SearchConsolePanel: React.FC = () => {
                       <h5 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                         {aiDiagnosis.result.statusHeadline}
                       </h5>
-                      <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                         {aiDiagnosis.result.likelihoodOfIndexing}
                       </span>
                     </div>
@@ -945,25 +945,25 @@ export const SearchConsolePanel: React.FC = () => {
                   {aiDiagnosis.liveAuditSnapshot && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
-                        <div className="text-[10px] uppercase text-slate-500">HTTP Status</div>
+                        <div className="text-xs uppercase text-slate-500">HTTP Status</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.statusCode ?? (aiDiagnosis.liveAuditSnapshot.fetchSucceeded ? 200 : 'Error')}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
-                        <div className="text-[10px] uppercase text-slate-500">Word Count</div>
+                        <div className="text-xs uppercase text-slate-500">Word Count</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.wordCount ?? 0} words
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
-                        <div className="text-[10px] uppercase text-slate-500">Robots / Meta</div>
+                        <div className="text-xs uppercase text-slate-500">Robots / Meta</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate" title={aiDiagnosis.liveAuditSnapshot.metaRobots || aiDiagnosis.liveAuditSnapshot.xRobotsTag || 'Indexable'}>
                           {aiDiagnosis.liveAuditSnapshot.metaRobots || aiDiagnosis.liveAuditSnapshot.xRobotsTag || aiDiagnosis.liveAuditSnapshot.robotsTxtStatus || 'OK'}
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/10">
-                        <div className="text-[10px] uppercase text-slate-500">Internal Links</div>
+                        <div className="text-xs uppercase text-slate-500">Internal Links</div>
                         <div className="text-xs font-mono font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                           {aiDiagnosis.liveAuditSnapshot.internalLinksCount ?? 0} links
                         </div>
@@ -994,7 +994,7 @@ export const SearchConsolePanel: React.FC = () => {
                               <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                 {sig.signal}
                               </div>
-                              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                              <div className="text-xs text-slate-600 dark:text-slate-300">
                                 {sig.detail}
                               </div>
                             </div>
@@ -1019,7 +1019,7 @@ export const SearchConsolePanel: React.FC = () => {
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                                className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${
                                   fix.priority === 'Critical'
                                     ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                                     : fix.priority === 'High'
@@ -1037,7 +1037,7 @@ export const SearchConsolePanel: React.FC = () => {
                               {fix.whatToChange}
                             </p>
                             {fix.codeOrExample && (
-                              <div className="relative rounded-lg bg-slate-900 text-slate-100 p-2.5 font-mono text-[11px] overflow-x-auto">
+                              <div className="relative rounded-lg bg-slate-900 text-slate-100 p-2.5 font-mono text-xs overflow-x-auto">
                                 <button
                                   type="button"
                                   onClick={() => handleCopy(`fix-${idx}`, fix.codeOrExample!)}
@@ -1123,7 +1123,7 @@ export const SearchConsolePanel: React.FC = () => {
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-[11px] font-semibold text-slate-500 uppercase">
+                    <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-semibold text-slate-500 uppercase">
                       <th className="py-2 px-3">Query</th>
                       <th className="py-2 px-3">Page</th>
                       <th className="py-2 px-3 text-right">Pos</th>
@@ -1138,7 +1138,7 @@ export const SearchConsolePanel: React.FC = () => {
                         <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-100">
                           {row.query}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 truncate max-w-[200px]" title={row.page}>
+                        <td className="py-2.5 px-3 font-mono text-xs text-slate-500 truncate max-w-[200px]" title={row.page}>
                           {row.page}
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-600 dark:text-amber-400">

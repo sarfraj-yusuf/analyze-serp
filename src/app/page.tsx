@@ -511,7 +511,7 @@ export default function Home() {
 
               <div className="flex items-center gap-3">
                 {inputMode === 'keyword' && serpQuota && (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.06]">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/[0.06]">
                     <span>{serpQuota.remaining}/{serpQuota.limit} searches today</span>
                   </span>
                 )}
@@ -588,7 +588,7 @@ export default function Home() {
                     <label htmlFor="kw-mode-your-url" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                       Your Page URL <span className="text-slate-400 font-normal">(Optional)</span>
                     </label>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       Leave blank for a New Content Blueprint &amp; Starter Draft
                     </span>
                   </div>
@@ -618,7 +618,7 @@ export default function Home() {
                     }`}
                   />
                   {kwYourUrlError && (
-                    <p role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{kwYourUrlError}</span>
                     </p>
@@ -650,7 +650,7 @@ export default function Home() {
                         setInputMode('urls');
                         setErrorMsg(null);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-red-500/25 text-[11px] font-semibold text-red-700 dark:text-red-300 cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-red-500/25 text-xs font-semibold text-red-700 dark:text-red-300 cursor-pointer shrink-0"
                     >
                       Use By URLs
                     </button>
@@ -693,7 +693,7 @@ export default function Home() {
                     )}
                   </button>
 
-                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
                     No login required &bull; 5 free keyword searches/day &bull; Auto-discovers Top 10 Google competitors &amp; PAA
                   </p>
                 </div>
@@ -728,7 +728,7 @@ export default function Home() {
                     <p
                       id="hero-url-error-0"
                       role="alert"
-                      className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
+                      className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
                     >
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{fieldErrors[0]}</span>
@@ -742,7 +742,7 @@ export default function Home() {
                     <span className="font-semibold text-slate-700 dark:text-slate-200">
                       Competitor URLs
                     </span>
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       {urls.length - 1} of 4
                     </span>
                   </div>
@@ -795,7 +795,7 @@ export default function Home() {
                             <p
                               id={`hero-url-error-${idx}`}
                               role="alert"
-                              className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
+                              className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
                             >
                               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                               <span>{fieldErrors[idx]}</span>
@@ -846,7 +846,7 @@ export default function Home() {
                           setTargetKeyword('');
                           setIsKeywordExpanded(false);
                         }}
-                        className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                       >
                         Remove
                       </button>
@@ -892,7 +892,7 @@ export default function Home() {
                   )}
                 </button>
 
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
                   No login required &bull; Results in ~30s &bull; Compare titles, headings, keywords &amp; speed
                 </p>
 
@@ -1031,14 +1031,14 @@ export default function Home() {
             {/* Frequently Asked Questions (Accordion) */}
             <section className="space-y-6 max-w-4xl mx-auto">
               <div className="space-y-2 text-center">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>Common Questions</span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                   Frequently Asked Questions
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400">
                   Quick answers on competitor audits, keyword gap scoring, and exports.
                 </p>
               </div>
@@ -1070,8 +1070,8 @@ export default function Home() {
                       key={index}
                       className={`rounded-xl border transition-colors duration-150 ${
                         isOpen
-                          ? 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-300 dark:border-white/15'
-                          : 'bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/10'
+                          ? 'bg-slate-50 dark:bg-white/[0.05] border-slate-300 dark:border-white/15 shadow-xs'
+                          : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-xs'
                       }`}
                     >
                       <button
@@ -1107,7 +1107,7 @@ export default function Home() {
             {/* 4. Compact Free Utilities Hub Bridge (keeps Homepage laser-focused on Flagship) */}
             <section className="p-4 sm:p-5 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
                   Single-Check Utilities
                 </span>
                 <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 tracking-tight">

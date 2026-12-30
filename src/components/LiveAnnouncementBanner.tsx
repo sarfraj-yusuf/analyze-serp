@@ -73,7 +73,7 @@ export function LiveAnnouncementBanner() {
               {isStrict ? <AlertTriangle className="w-3.5 h-3.5" /> : <Wrench className="w-3.5 h-3.5" />}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 leading-relaxed">
-              <span className="font-semibold uppercase tracking-wider text-[10px] px-1.5 py-0.5 rounded bg-white/70 dark:bg-black/40 border border-current">
+              <span className="font-semibold uppercase tracking-wider text-xs px-1.5 py-0.5 rounded bg-white/70 dark:bg-black/40 border border-current">
                 {config.maintenance.title || 'Platform Notice'}
               </span>
               <span>{config.maintenance.message}</span>
@@ -81,7 +81,7 @@ export function LiveAnnouncementBanner() {
           </div>
 
           {config.maintenance.expectedCompletion && (
-            <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/60 dark:bg-black/30 border border-current">
+            <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/60 dark:bg-black/30 border border-current">
               <Clock className="w-3 h-3" />
               <span>Est. Completion: {config.maintenance.expectedCompletion}</span>
             </div>
@@ -143,7 +143,7 @@ export function LiveAnnouncementBanner() {
             {currentVariant.icon}
             {badge && (
               <span
-                className={`font-semibold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${currentVariant.badge}`}
+                className={`font-semibold text-xs uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${currentVariant.badge}`}
               >
                 {badge}
               </span>

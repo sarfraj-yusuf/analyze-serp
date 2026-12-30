@@ -38,18 +38,18 @@ export default function FreeToolsHubPage() {
         className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10"
       >
         {/* Flagship Product Banner (Spoke -> Hub Bridge) */}
-        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-white dark:bg-slate-900/70 p-6 sm:p-8 shadow-xs">
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-900/95 p-6 sm:p-8 shadow-xs">
           <div className="hero-grid-backdrop absolute inset-0 pointer-events-none opacity-80" />
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <Layers className="w-3.5 h-3.5" />
                 <span>Flagship Platform</span>
               </span>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
                 Looking to outrank competitors on Google?
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 These standalone utilities check one signal at a time. To see{' '}
                 <strong className="text-slate-800 dark:text-slate-100">
                   missing keywords, heading gaps, and prioritized ranking fixes
@@ -121,7 +121,7 @@ export default function FreeToolsHubPage() {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                    className={`text-xs font-mono px-1.5 py-0.5 rounded-full ${
                       isSelected
                         ? 'bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 font-bold'
                         : 'bg-slate-200/70 dark:bg-white/10 text-slate-500 dark:text-slate-400'
@@ -136,7 +136,7 @@ export default function FreeToolsHubPage() {
 
           {/* Tools Grid */}
           {filteredTools.length === 0 ? (
-            <div className="p-8 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] text-center space-y-2 bg-white dark:bg-slate-900/40">
+            <div className="p-8 rounded-2xl border border-slate-200/90 dark:border-white/10 text-center space-y-2 bg-white dark:bg-slate-900/95 shadow-xs">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 No matching tools found
               </p>
@@ -152,7 +152,7 @@ export default function FreeToolsHubPage() {
                   <Link
                     key={tool.id}
                     href={tool.href}
-                    className={`p-5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.08] ${tool.hoverBorder} transition-all flex flex-col justify-between space-y-4 group shadow-2xs hover:shadow-md`}
+                    className={`p-5 rounded-xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 ${tool.hoverBorder} transition-all flex flex-col justify-between space-y-4 group shadow-xs hover:shadow-md`}
                   >
                     <div className="space-y-2.5">
                       <div
@@ -189,8 +189,8 @@ export default function FreeToolsHubPage() {
               <Check className="w-3.5 h-3.5 text-emerald-500" />
               <span>Deterministic HTML parsing &bull; Zero third-party telemetry &bull; 100% Free Beta</span>
             </div>
-            <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-              <ExternalLink className="w-3 h-3" />
+            <div className="flex items-center gap-1.5 font-mono text-xs text-slate-600 dark:text-slate-400">
+              <ExternalLink className="w-3.5 h-3.5" />
               <span>W3C &amp; Google Search Central Aligned</span>
             </div>
           </div>

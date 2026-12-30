@@ -90,7 +90,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
 
             {showDetails && (
               <div className="mt-3 p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono space-y-2 overflow-x-auto border border-slate-800">
-                <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+                <div className="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-2">
                   <span>Diagnostic Trace</span>
                   {error.digest && <span>Digest: {error.digest}</span>}
                 </div>
@@ -98,7 +98,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
                   {error.message || 'No explicit error message provided by runtime.'}
                 </p>
                 {error.stack && (
-                  <pre className="text-[10px] text-slate-500 overflow-x-auto pt-2 border-t border-slate-800">
+                  <pre className="text-xs text-slate-500 overflow-x-auto pt-2 border-t border-slate-800">
                     {error.stack.split('\n').slice(0, 6).join('\n')}
                   </pre>
                 )}

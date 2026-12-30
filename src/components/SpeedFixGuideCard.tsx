@@ -25,6 +25,7 @@ import {
   Square,
   Filter,
 } from 'lucide-react';
+import { SEOExplanationTooltip } from './SEOExplanationTooltip';
 
 interface SpeedFixGuideCardProps {
   opportunities: SpeedOpportunity[];
@@ -108,16 +109,10 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
       {/* Action Center Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-white/10">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
-            <Sparkles className="w-3 h-3" />
-            <span>Actionable Resolution Engine</span>
-          </div>
           <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <span>Speed Optimization &amp; Fix Guides</span>
+            <span>Actionable Speed Fix Guides</span>
+            <SEOExplanationTooltip text="Platform-specific Next.js, WordPress, and server fix blueprints ranked by estimated load time savings." />
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-            Diagnosed bottlenecks ranked by estimated load time savings. Expand any item to view root cause analysis and copy-ready code fixes for Next.js, WordPress, or your web server.
-          </p>
         </div>
 
         {/* Total Progress Chip */}
@@ -240,7 +235,7 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider ${
+                          className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${
                             guide.severity === 'high'
                               ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
                               : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20'
@@ -249,12 +244,12 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                           {guide.severity} Priority
                         </span>
 
-                        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-white/5">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/10">
                           {guide.categoryLabel}
                         </span>
 
                         {isFixed && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                             Completed
                           </span>
                         )}
@@ -288,14 +283,14 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
 
                 {/* Expanded Diagnostic & Step-by-Step Fix Guide */}
                 {isExpanded && (
-                  <div className="px-4 sm:px-6 pb-6 pt-2 border-t border-slate-200/60 dark:border-white/5 space-y-5 animate-in fade-in duration-150">
+                  <div className="px-4 sm:px-6 pb-6 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] space-y-5 animate-in fade-in duration-150">
                     {/* 1. Root Cause Explanation */}
-                    <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+                    <div className="p-4 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] space-y-1.5">
                       <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                         <HelpCircle className="w-3.5 h-3.5 text-emerald-500" />
                         <span>Why This Matters for User Speed &amp; Rankings</span>
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                         {guide.whyItMatters}
                       </p>
                     </div>
@@ -303,20 +298,20 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                     {/* 2. Offending Asset Items (if available from Lighthouse) */}
                     {op.items && op.items.length > 0 && (
                       <div className="space-y-2">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
                           <span>Offending Assets Detected ({op.items.length})</span>
-                          <span className="font-mono text-[10px] text-slate-400">Top items by payload</span>
+                          <span className="font-mono text-xs text-slate-400 normal-case">Top items by payload</span>
                         </div>
-                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 overflow-hidden text-xs divide-y divide-slate-200/60 dark:divide-white/5">
+                        <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-hidden text-xs divide-y divide-slate-200/60 dark:divide-white/5">
                           {op.items.map((item, itemIdx) => (
                             <div
                               key={itemIdx}
-                              className="p-2.5 bg-white/40 dark:bg-white/[0.01] flex items-center justify-between gap-3 text-[11px]"
+                              className="p-2.5 bg-white/70 dark:bg-white/[0.02] flex items-center justify-between gap-3 text-xs"
                             >
                               <span className="font-mono text-slate-700 dark:text-slate-300 truncate max-w-md" title={item.url || item.label}>
                                 {item.url || item.label || 'Static Resource'}
                               </span>
-                              <div className="flex items-center gap-3 shrink-0 font-mono text-[10px]">
+                              <div className="flex items-center gap-3 shrink-0 font-mono text-xs">
                                 {item.totalBytes && (
                                   <span className="text-slate-500 dark:text-slate-400">
                                     Total: {Math.round(item.totalBytes / 1024)} KiB
@@ -348,12 +343,12 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                         </div>
 
                         {/* Platform Selector Tabs */}
-                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 shrink-0 text-xs">
+                        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 text-xs">
                           {guide.guides.map((g) => (
                             <button
                               key={g.platform}
                               onClick={() => setPlatformForAudit(op.id, g.platform)}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                 currentPlatform === g.platform
                                   ? 'bg-emerald-500 text-slate-950 shadow-xs'
                                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
@@ -368,14 +363,14 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                       {/* Active Platform Guide Content */}
                       {platformGuide && (
                         <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200/80 dark:border-white/10 space-y-4">
-                          <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+                          <p className="text-[13px] text-slate-700 dark:text-slate-300 font-medium">
                             {platformGuide.description}
                           </p>
 
                           {/* Action Checklist */}
                           {platformGuide.instructions && platformGuide.instructions.length > 0 && (
                             <div className="space-y-1.5">
-                              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                 Implementation Steps:
                               </span>
                               <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
@@ -392,11 +387,11 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                           {/* Code Snippet Box with 1-Click Copy */}
                           {platformGuide.codeSnippet && (
                             <div className="space-y-1.5">
-                              <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                              <div className="flex items-center justify-between text-xs font-mono text-slate-400">
                                 <span>Copy-ready code:</span>
                                 <button
                                   onClick={() => handleCopyCode(`${op.id}-${currentPlatform}`, platformGuide.codeSnippet || '')}
-                                  className="px-2.5 py-1 rounded-md bg-white dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-800 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
+                                  className="px-2.5 py-1 rounded-md bg-white dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
                                 >
                                   {copiedCodeKey === `${op.id}-${currentPlatform}` ? (
                                     <>
@@ -412,7 +407,7 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
                                 </button>
                               </div>
 
-                              <pre className="p-3.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] leading-relaxed overflow-x-auto border border-slate-800 shadow-inner">
+                              <pre className="p-3.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto border border-slate-800 shadow-inner">
                                 <code>{platformGuide.codeSnippet}</code>
                               </pre>
                             </div>
@@ -436,24 +431,24 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
               <Layers className="w-4 h-4 text-cyan-500" />
               <span>Technical Diagnostics &amp; DOM Infrastructure ({diagnostics.length})</span>
             </h4>
-            <span className="text-[10px] font-mono text-slate-400">Underlying system health</span>
+            <span className="text-xs font-mono text-slate-400">Underlying system health</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {diagnostics.map((diag, diagIdx) => (
               <div
                 key={diag.id || diagIdx}
-                className="p-3.5 rounded-xl glass-panel border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs"
+                className="p-4 rounded-xl glass-panel border border-slate-200/90 dark:border-white/10 space-y-1.5 shadow-xs"
               >
                 <div className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
                   <span>{diag.title}</span>
                   {diag.displayValue && (
-                    <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
+                    <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">
                       {diag.displayValue}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {diag.description.replace(/\[Learn more\]\(.*?\)\.?/g, '')}
                 </p>
               </div>
@@ -467,15 +462,15 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
         <div className="pt-4 border-t border-slate-200/80 dark:border-white/10">
           <button
             onClick={() => setIsPassedExpanded(!isPassedExpanded)}
-            className="w-full p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 text-left hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer"
+            className="w-full p-4 rounded-2xl glass-panel border border-slate-200/90 dark:border-white/10 flex items-center justify-between gap-3 text-left hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
               <div>
-                <div className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
                   Passed Audits ({passedAudits.length} Checks Validated)
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
                   Core standards, protocol security, and modern web directives passed successfully.
                 </div>
               </div>
@@ -492,14 +487,14 @@ export const SpeedFixGuideCard: React.FC<SpeedFixGuideCardProps> = ({
           </button>
 
           {isPassedExpanded && (
-            <div className="mt-3 p-4 rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs animate-in fade-in duration-150">
+            <div className="mt-3 p-4 rounded-2xl glass-panel border border-slate-200/90 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs animate-in fade-in duration-150">
               {passedAudits.map((item, pIdx) => (
                 <div
                   key={item.id || pIdx}
                   className="p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/15 flex items-center gap-2"
                 >
                   <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span className="text-slate-700 dark:text-slate-300 text-[11px] font-medium truncate" title={item.title}>
+                  <span className="text-slate-700 dark:text-slate-300 text-xs font-medium truncate" title={item.title}>
                     {item.title}
                   </span>
                 </div>

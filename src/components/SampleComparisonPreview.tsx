@@ -67,14 +67,14 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
       aria-label="Sample comparison report preview"
       className="max-w-4xl mx-auto w-full"
     >
-      <div className="glass-panel rounded-2xl border border-slate-200/90 dark:border-white/10 p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 p-6 sm:p-7 shadow-xs space-y-5">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               Sample Report
             </span>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+            <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
               What you&rsquo;ll see in ~30s
             </span>
           </div>
@@ -92,14 +92,14 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
         </div>
 
         {/* Column Labels */}
-        <div className="grid grid-cols-12 gap-3 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="grid grid-cols-12 gap-3 px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           <div className="col-span-12 sm:col-span-3">Signal</div>
           <div className="hidden sm:block sm:col-span-4">Your Page</div>
           <div className="hidden sm:block sm:col-span-5">Competitor #1</div>
         </div>
 
         {/* Comparison Rows */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {SAMPLE_ROWS.map((row) => {
             const RowIcon = row.icon;
             const isError = row.yoursStatus === 'error';
@@ -107,7 +107,7 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
             return (
               <div
                 key={row.id}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center rounded-xl border border-slate-200/70 dark:border-white/[0.07] bg-white/50 dark:bg-white/[0.02] px-3 py-2.5"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.03] px-3.5 py-3"
               >
                 {/* Signal Label */}
                 <div className="sm:col-span-3 flex items-center gap-2">
@@ -131,7 +131,7 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
                       </span>
                       {row.yoursValue}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       {row.yoursNote}
                     </p>
                   </div>
@@ -147,7 +147,7 @@ export const SampleComparisonPreview: React.FC<SampleComparisonPreviewProps> = (
                       </span>
                       {row.theirsValue}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       {row.theirsNote}
                     </p>
                   </div>

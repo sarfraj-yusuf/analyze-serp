@@ -99,14 +99,14 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
   const competitorCount = results.filter((r) => r.status === 'success').length - (targetUrl ? 1 : 0);
 
   return (
-    <div className="rounded-2xl p-5 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-4 relative">
+    <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-5 relative">
       {/* Header & Copy Outline Utility */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
-          <h3 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
             At a Glance
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-0.5">
             A quick breakdown of what to fix first and what is already working well.
           </p>
         </div>
@@ -159,7 +159,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
             <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">High Impact</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Easy changes that can improve rankings fast.
           </p>
         </button>
@@ -182,7 +182,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
             <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Worth Planning</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Updates to headings, content depth, and page structure.
           </p>
         </button>
@@ -210,7 +210,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             </span>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Strengths</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Areas where your page already matches or beats competitors.
           </p>
         </button>
@@ -226,7 +226,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
                 <span>Target Keyword Check: &ldquo;{targetKeywordBreakdown.keyword}&rdquo;</span>
               </span>
               <span
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${
                   targetKeywordBreakdown.keywordScore >= 75
                     ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                     : targetKeywordBreakdown.keywordScore >= 45
@@ -267,7 +267,7 @@ export const SerpHeroHeader: React.FC<SerpHeroHeaderProps> = ({ report, results 
             ].map((sig) => (
               <span
                 key={sig.label}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border ${
                   sig.ok
                     ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/50'
                     : 'bg-rose-50/70 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/50'

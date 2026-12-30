@@ -316,14 +316,14 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline block cursor-pointer"
+                      className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline block cursor-pointer"
                     >
                       Change
                     </button>
                     <button
                       type="button"
                       onClick={() => setLogoDataUrl('')}
-                      className="text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Remove</span>
@@ -450,14 +450,14 @@ export const WhiteLabelPdfModal: React.FC<WhiteLabelPdfModalProps> = ({
                   }`}
                 >
                   <div className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ backgroundColor: color.hex }} />
-                  <span className="text-[11px] text-slate-800 dark:text-gray-200">{color.name}</span>
+                  <span className="text-xs text-slate-800 dark:text-gray-200">{color.name}</span>
                 </button>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
               <div className="flex items-center gap-2">
-                <label htmlFor="pdf-custom-hex" className="text-[11px] font-medium text-slate-500 dark:text-gray-400 shrink-0">
+                <label htmlFor="pdf-custom-hex" className="text-xs font-medium text-slate-500 dark:text-gray-400 shrink-0">
                   Custom Hex:
                 </label>
                 <input

@@ -604,7 +604,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="glass-panel p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-white/10 shadow-sm bg-white/70 dark:bg-slate-900/60 backdrop-blur-md">
+        <div className="p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-white/10 shadow-xs bg-white dark:bg-slate-900/95">
           <form onSubmit={handleQuickAudit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="relative flex-1">
               <label htmlFor="dashboard-quick-url" className="sr-only">
@@ -690,7 +690,7 @@ export default function DashboardPage() {
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate font-mono">
                       {session?.user?.email}
                     </p>
-                    <div className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                    <div className="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       <span>Free Member · {effectiveLimit} Daily AI Credits</span>
                     </div>
@@ -702,15 +702,15 @@ export default function DashboardPage() {
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                     <span>OAuth 2.0 Verified</span>
                   </span>
-                  <span className="font-mono text-[11px]">Resets Daily</span>
+                  <span className="font-mono text-xs">Resets Daily</span>
                 </div>
               </div>
 
               {/* Live AI Credits Widget */}
-              <div className="lg:col-span-2 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-slate-200 dark:border-white/10 shadow-sm space-y-4 flex flex-col justify-between">
+              <div className="lg:col-span-2 bg-white dark:bg-slate-900/95 rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4 flex flex-col justify-between">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 mb-1">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 mb-1">
                       <Zap className="w-3 h-3 fill-amber-500" />
                       <span>Daily AI Quota Balance</span>
                     </div>
@@ -766,7 +766,7 @@ export default function DashboardPage() {
 
             {/* Metrics Bento Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
                   <span>Total Audits</span>
                   <Activity className="w-4 h-4 text-emerald-500" />
@@ -774,10 +774,10 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.totalAudits}
                 </p>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Pages analyzed</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Pages analyzed</span>
               </div>
 
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
                   <span>AI Actions Run</span>
                   <Sparkles className="w-4 h-4 text-emerald-500" />
@@ -785,10 +785,10 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.totalAiGenerations}
                 </p>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Rewrites &amp; code fixes</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Rewrites &amp; code fixes</span>
               </div>
 
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
                   <span>Average Health</span>
                   <Target className="w-4 h-4 text-emerald-500" />
@@ -796,10 +796,10 @@ export default function DashboardPage() {
                 <p className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-mono tabular-nums">
                   {stats.avgScore > 0 ? `${stats.avgScore}/100` : 'N/A'}
                 </p>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Canonical SEO Score</span>
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Canonical SEO Score</span>
               </div>
 
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-1 shadow-xs">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
                   <span>Daily Audits Left</span>
                   <Clock className="w-4 h-4 text-emerald-500" />
@@ -811,7 +811,7 @@ export default function DashboardPage() {
                       : `${data.auditQuota.remainingCredits}/${data.auditQuota.limit}`
                     : '20/20'}
                 </p>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   {data?.auditQuota ? `Resets in ~${data.auditQuota.resetInHours}h` : 'Auto daily refill'}
                 </span>
               </div>
@@ -819,7 +819,7 @@ export default function DashboardPage() {
 
             {/* Enhancement 3: Portfolio Technical Health Breakdown Bar */}
             {allAudits.length > 0 && totalScored > 0 && (
-              <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 space-y-3 shadow-xs">
+              <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 space-y-3 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-500" />
@@ -827,7 +827,7 @@ export default function DashboardPage() {
                       Portfolio Technical Health Distribution ({totalScored} Scored Audits)
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] font-mono flex-wrap">
+                  <div className="flex items-center gap-3 text-xs font-mono flex-wrap">
                     <button
                       type="button"
                       onClick={() => setScoreFilter(scoreFilter === 'HIGH' ? 'ALL' : 'HIGH')}
@@ -1003,7 +1003,7 @@ export default function DashboardPage() {
                 {(activeTab === 'audits' || activeTab === 'snapshots') && (
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     {/* Score Filter Pills */}
-                    <div className="flex items-center gap-1 text-[11px] font-semibold bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200/80 dark:border-white/5">
+                    <div className="flex items-center gap-1 text-xs font-semibold bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200/80 dark:border-white/10">
                       <button
                         type="button"
                         onClick={() => setScoreFilter('ALL')}
@@ -1128,7 +1128,7 @@ export default function DashboardPage() {
                                 Pinned Client Workspaces ({pinnedAuditsList.length})
                               </span>
                             </div>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                               Quick Access
                             </span>
                           </div>
@@ -1196,12 +1196,12 @@ export default function DashboardPage() {
                           >
                             <div className="space-y-1.5 min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
                                   <History className="w-3 h-3" />
                                   <span>{item.label || 'Saved Snapshot'}</span>
                                 </span>
                                 {item.target_keyword && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300">
                                     <Target className="w-3 h-3 text-emerald-500" />
                                     <span>Query: &ldquo;{item.target_keyword}&rdquo;</span>
                                   </span>
@@ -1220,7 +1220,7 @@ export default function DashboardPage() {
                                 </a>
                               </div>
 
-                              <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 font-mono">
+                              <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 font-mono">
                                 <span>Saved on {dateStr}</span>
                                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&bull; Cloud Synced</span>
                               </div>
@@ -1265,7 +1265,7 @@ export default function DashboardPage() {
                               {/* Delete Snapshot with Inline Confirmation */}
                               {confirmDeleteSnapshotId === item.id ? (
                                 <div className="flex items-center gap-1.5 p-1 rounded-xl bg-rose-500/10 border border-rose-500/30 animate-in fade-in zoom-in-95 duration-150">
-                                  <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 pl-1.5 whitespace-nowrap">Delete?</span>
+                                  <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 pl-1.5 whitespace-nowrap">Delete?</span>
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -1273,14 +1273,14 @@ export default function DashboardPage() {
                                       handleDeleteSnapshot(item.id);
                                     }}
                                     disabled={deletingSnapshotId === item.id}
-                                    className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+                                    className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap"
                                   >
                                     {deletingSnapshotId === item.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Yes'}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteSnapshotId(null)}
-                                    className="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap"
+                                    className="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
                                   >
                                     Cancel
                                   </button>
@@ -1342,7 +1342,7 @@ export default function DashboardPage() {
                           >
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                                   {act.action_type.replace('-', ' ')}
                                 </span>
                                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
@@ -1354,7 +1354,7 @@ export default function DashboardPage() {
                               </p>
                             </div>
 
-                            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 shrink-0">
+                            <div className="text-xs font-mono text-slate-600 dark:text-slate-400 shrink-0">
                               {dateStr}
                             </div>
                           </div>
@@ -1376,7 +1376,7 @@ export default function DashboardPage() {
                 >
                   <Link
                     href="/technical-health"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -1384,15 +1384,15 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Technical Health Audit</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Technical Health Audit</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Inspect TTFB latency, DOM depth, and HTML hygiene against Chrome benchmarks.
                     </p>
                   </Link>
 
                   <Link
                     href="/site-speed-checker"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
@@ -1400,15 +1400,15 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Site Speed &amp; CWV</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Site Speed &amp; CWV</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Analyze Google Core Web Vitals (LCP, INP, CLS) with field diagnostic insights.
                     </p>
                   </Link>
 
                   <Link
                     href="/serp-snippet-preview"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -1416,15 +1416,15 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">SERP &amp; Social Simulator</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">SERP &amp; Social Simulator</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Preview title &amp; description truncation with live 600px desktop meters.
                     </p>
                   </Link>
 
                   <Link
                     href="/contrast-checker"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -1432,15 +1432,15 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">WCAG Color Contrast</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">WCAG Color Contrast</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Live website stylesheet extraction and WCAG 2.1 AA/AAA compliance analyzer.
                     </p>
                   </Link>
 
                   <Link
                     href="/redirect-checker"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
@@ -1448,15 +1448,15 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Redirect Chain Tracer</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">Redirect Chain Tracer</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Trace 301/302 multi-hop redirect chains and resolve link equity latency.
                     </p>
                   </Link>
 
                   <Link
                     href="/pdf-reports"
-                    className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-2 group"
+                    className="p-4 rounded-2xl border border-slate-200/90 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 shadow-xs transition-all space-y-2 group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="w-8 h-8 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
@@ -1464,8 +1464,8 @@ export default function DashboardPage() {
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">White-Label PDF Reports</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                    <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">White-Label PDF Reports</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
                       Generate executive client-ready audit reports with custom agency branding.
                     </p>
                   </Link>
@@ -1564,7 +1564,7 @@ export default function DashboardPage() {
             </a>
 
             {isPinned && (
-              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 uppercase tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 uppercase tracking-wider shrink-0">
                 Pinned
               </span>
             )}
@@ -1574,11 +1574,11 @@ export default function DashboardPage() {
             {item.title || 'Audited Webpage'}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400 font-mono pt-0.5">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400 font-mono pt-0.5">
             <span>{dateStr}</span>
             {item.word_count && <span>&bull; {item.word_count.toLocaleString()} words</span>}
             {item.target_keyword && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300">
                 <Target className="w-3 h-3 text-emerald-500" />
                 <span>&ldquo;{item.target_keyword}&rdquo;</span>
               </span>
@@ -1588,7 +1588,7 @@ export default function DashboardPage() {
           {/* Competitor Cohort badges */}
           {isMultiUrlSession && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
                 <GitCompare className="w-3 h-3" />
                 <span>vs {competitors.length} Competitors</span>
               </span>
@@ -1600,7 +1600,7 @@ export default function DashboardPage() {
                 return (
                   <span
                     key={idx}
-                    className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-white/[0.06] truncate max-w-[120px]"
+                    className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/10 truncate max-w-[140px]"
                     title={compUrl}
                   >
                     {hostname}
@@ -1608,7 +1608,7 @@ export default function DashboardPage() {
                 );
               })}
               {competitors.length > 3 && (
-                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                   +{competitors.length - 3} more
                 </span>
               )}
@@ -1697,7 +1697,7 @@ export default function DashboardPage() {
           {/* Delete Audit History Row with Inline Confirmation */}
           {confirmDeleteAuditId === item.id ? (
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-rose-500/10 border border-rose-500/30 animate-in fade-in zoom-in-95 duration-150">
-              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 pl-1.5 whitespace-nowrap">Delete?</span>
+              <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 pl-1.5 whitespace-nowrap">Delete?</span>
               <button
                 type="button"
                 onClick={() => {
@@ -1705,14 +1705,14 @@ export default function DashboardPage() {
                   handleDeleteAudit(item.id);
                 }}
                 disabled={deletingAuditId === item.id}
-                className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+                className="px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap"
               >
                 {deletingAuditId === item.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Yes'}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteAuditId(null)}
-                className="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap"
+                className="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
               >
                 Cancel
               </button>

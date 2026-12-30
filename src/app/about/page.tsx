@@ -206,7 +206,7 @@ export default function AboutPage() {
                 <Cpu className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Pillar 01
                 </span>
                 <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
@@ -224,7 +224,7 @@ export default function AboutPage() {
                 <Gauge className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
                   Pillar 02
                 </span>
                 <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
@@ -242,7 +242,7 @@ export default function AboutPage() {
                 <FileText className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   Pillar 03
                 </span>
                 <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
@@ -260,7 +260,7 @@ export default function AboutPage() {
                 <FileCheck className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                   Pillar 04
                 </span>
                 <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
@@ -293,27 +293,27 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs pt-2">
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Average TTFB Latency</p>
+              <p className="text-xs uppercase font-bold text-slate-400">Average TTFB Latency</p>
               <p className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">&lt; 450ms</p>
-              <p className="text-[10px] text-slate-500">Raw DOM parsed in milliseconds</p>
+              <p className="text-xs text-slate-500">Raw DOM parsed in milliseconds</p>
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Extraction Mode</p>
+              <p className="text-xs uppercase font-bold text-slate-400">Extraction Mode</p>
               <p className="text-2xl font-black font-mono text-slate-800 dark:text-slate-100">Deterministic</p>
-              <p className="text-[10px] text-slate-500">Direct DOM AST facts</p>
+              <p className="text-xs text-slate-500">Direct DOM AST facts</p>
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">DOM Inspection Mode</p>
+              <p className="text-xs uppercase font-bold text-slate-400">DOM Inspection Mode</p>
               <p className="text-2xl font-black font-mono text-slate-800 dark:text-slate-100">Single-Page</p>
-              <p className="text-[10px] text-slate-500">Full HTML tree &amp; heading hierarchy</p>
+              <p className="text-xs text-slate-500">Full HTML tree &amp; heading hierarchy</p>
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Data Commitment</p>
+              <p className="text-xs uppercase font-bold text-slate-400">Data Commitment</p>
               <p className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">No Resale</p>
-              <p className="text-[10px] text-slate-500">Zero ad trackers or data brokering</p>
+              <p className="text-xs text-slate-500">Zero ad trackers or data brokering</p>
             </div>
           </div>
         </section>
@@ -335,7 +335,7 @@ export default function AboutPage() {
                 <Code2 className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Technical SEO Specialists</h4>
-              <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
                 Inspect canonical hygiene, 301 redirect chains, robots meta directives, and Core Web Vitals field bottlenecks.
               </p>
             </div>
@@ -345,7 +345,7 @@ export default function AboutPage() {
                 <Building2 className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Growth &amp; SEO Agencies</h4>
-              <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
                 Generate high-conversion client audit PDFs, pitch proposals, and competitor gap scorecards with zero software watermarking.
               </p>
             </div>
@@ -355,7 +355,7 @@ export default function AboutPage() {
                 <PenTool className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Content Strategists</h4>
-              <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
                 Reverse-engineer competitor heading hierarchies, Flesch reading ease scores, and exact word count targets.
               </p>
             </div>
@@ -365,7 +365,7 @@ export default function AboutPage() {
                 <Users className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Founders &amp; Indie Builders</h4>
-              <p className="text-[11px] text-slate-500 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
                 Audit landing pages, simulate 600px Google SERP pixel snippets, and verify WCAG contrast compliance in seconds.
               </p>
             </div>
@@ -375,7 +375,7 @@ export default function AboutPage() {
         {/* Section 6: Engineering Principles & Product Manifesto */}
         <section className="glass-panel p-8 sm:p-10 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-6">
           <div className="space-y-1">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               Core Manifesto
             </span>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100">

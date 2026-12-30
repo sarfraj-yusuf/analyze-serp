@@ -65,30 +65,30 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
         <div className="flex items-center gap-4">
           <div className={`w-20 h-20 rounded-2xl border-2 flex flex-col items-center justify-center shrink-0 shadow-md ${gradeColor}`}>
             <span className="text-2xl font-bold">{technicalScore}</span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400">/ 100 Speed</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400">/ 100 Speed</span>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider border ${gradeColor}`}>
+              <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold border ${gradeColor}`}>
                 {technicalGrade}
               </span>
             </div>
-            <h4 className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">Lightweight Technical Audit</h4>
-            <p className="text-xs text-slate-500 dark:text-gray-400">
-              Zero-browser latency score measuring payload size, TTFB, DOM node density & script overhead.
-            </p>
+            <h4 className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Lightweight Technical Audit</span>
+              <SEOExplanationTooltip text="Zero-browser latency score measuring payload size, TTFB, DOM node density, and script overhead." />
+            </h4>
           </div>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           <div className="px-4 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center shadow-sm">
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 uppercase font-semibold">TTFB Latency</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 font-semibold">TTFB Latency</div>
             <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">{ttfbMs}ms</div>
           </div>
 
           <div className="px-4 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center shadow-sm">
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 uppercase font-semibold">HTML Size</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 font-semibold">HTML Size</div>
             <div className="text-sm font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">{htmlSizeKb} kB</div>
           </div>
         </div>
@@ -103,9 +103,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               <span>TTFB Latency</span>
             </div>
             <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{ttfbMs} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">ms</span></div>
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono">Download: {totalDownloadTimeMs}ms</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono">Download: {totalDownloadTimeMs}ms</div>
           </div>
-          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
+          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs leading-relaxed">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
               {ttfbMs <= 300
@@ -124,9 +124,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               <span>HTML Payload Size</span>
             </div>
             <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{htmlSizeKb} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">kB</span></div>
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono">{htmlSizeKb < 100 ? 'Optimal Size' : 'Heavy Payload'}</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono">{htmlSizeKb < 100 ? 'Optimal Size' : 'Heavy Payload'}</div>
           </div>
-          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
+          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs leading-relaxed">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
               {htmlSizeKb < 100
@@ -143,9 +143,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               <span>DOM Node Count</span>
             </div>
             <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{domNodeCount} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">nodes</span></div>
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono">Depth: {maxDomDepth} levels</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono">Depth: {maxDomDepth} levels</div>
           </div>
-          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
+          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs leading-relaxed">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
               {domNodeCount <= 1000 && maxDomDepth <= 32
@@ -162,9 +162,9 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               <span>Inline Script Overhead</span>
             </div>
             <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100">{inlineScriptSizeKb} <span className="text-xs font-normal text-slate-500 dark:text-gray-400">kB</span></div>
-            <div className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5 font-mono">{inlineScriptCount} inline scripts</div>
+            <div className="text-xs text-slate-500 dark:text-gray-400 mt-0.5 font-mono">{inlineScriptCount} inline scripts</div>
           </div>
-          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-[10px] leading-snug">
+          <div className="pt-2 border-t border-slate-200/60 dark:border-white/5 text-xs leading-relaxed">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Business Impact:</span>{' '}
             <span className="text-slate-500 dark:text-slate-400">
               {inlineScriptSizeKb <= 50
@@ -197,7 +197,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
                 {hasHttps ? 'SSL / HTTPS Enabled' : 'Non-HTTPS (HTTP Only)'}
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+            <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
               {hasHttps ? 'Protects data transactions and satisfies Google security standard.' : 'Triggers browser warnings, driving away potential leads.'}
             </p>
           </div>
@@ -217,7 +217,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
                 {hasViewportMeta ? 'Mobile Viewport Tag' : 'Missing Viewport Meta'}
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+            <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
               {hasViewportMeta ? 'Enables responsive layout across smartphone displays.' : 'Breaks mobile UI and risks mobile ranking penalties.'}
             </p>
           </div>
@@ -237,7 +237,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
                 {hasCharsetMeta ? 'UTF-8 Charset Tag' : 'Missing Charset Meta'}
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+            <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
               {hasCharsetMeta ? 'Renders foreign characters and symbols without corruption.' : 'Risk of distorted text and symbol rendering on mobile.'}
             </p>
           </div>
@@ -255,16 +255,16 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
             <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
               <span>Canonical Tag</span>
               {canonicalUrl ? (
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                   Declared
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-xs font-bold">
                   Missing
                 </span>
               )}
             </div>
-            <p className="text-[10px] font-mono text-slate-500 dark:text-gray-400 truncate" title={canonicalUrl || 'No canonical link tag found'}>
+            <p className="text-xs font-mono text-slate-500 dark:text-gray-400 truncate" title={canonicalUrl || 'No canonical link tag found'}>
               {canonicalUrl || 'Add <link rel="canonical"> to avoid duplicate URL indexing.'}
             </p>
           </div>
@@ -273,16 +273,16 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
             <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
               <span>Meta &amp; Header Robots</span>
               {isMetaBlocked || isXRobotsBlocked ? (
-                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 text-xs font-bold">
                   noindex
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
                   Indexable
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+            <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
               Meta: <span className="font-mono">{robotsDirective || 'index, follow (default)'}</span>
               {xRobotsTag ? ` · Header: ${xRobotsTag}` : ''}
               {hasJsonLdSchema !== undefined && ` · JSON-LD: ${hasJsonLdSchema ? 'Present' : 'None'}`}
@@ -292,11 +292,11 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
           <div className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
             <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center justify-between gap-2">
               <span>Assets, Encoding &amp; Hreflang</span>
-              <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400 font-bold">
+              <span className="font-mono text-xs text-cyan-600 dark:text-cyan-400 font-bold">
                 {externalScriptCount} JS / {externalStyleCount} CSS
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-tight">
+            <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">
               Compression: <span className="font-mono">{contentEncoding || 'None/Unknown'}</span>
               {hasHsts !== undefined ? ` · HSTS: ${hasHsts ? 'On' : 'Off'}` : ''}
               {hreflangTags.length > 0 ? ` · Hreflang: ${hreflangTags.length}` : ''}
@@ -318,7 +318,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               href={robotsValidation.robotsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[10px] text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 font-mono"
+              className="text-xs text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 font-mono"
             >
               <span>View robots.txt</span>
               <ExternalLink className="w-3 h-3" />
@@ -362,7 +362,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
             </div>
 
             {robotsValidation.sitemaps.length > 0 && (
-              <div className="text-[11px] font-mono text-slate-500 dark:text-gray-400">
+              <div className="text-xs font-mono text-slate-500 dark:text-gray-400">
                 Sitemaps Found: <strong className="text-emerald-500">{robotsValidation.sitemaps.length}</strong>
               </div>
             )}
@@ -383,7 +383,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
                 href={sitemapAudit.sitemapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-mono truncate max-w-[220px]"
+                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-mono truncate max-w-[220px]"
               >
                 <span className="truncate">{sitemapAudit.sitemapUrl}</span>
                 <ExternalLink className="w-3 h-3 shrink-0" />
@@ -393,7 +393,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
 
           {sitemapAudit.found ? (
             <div className="space-y-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                 <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold">
                   {sitemapAudit.isIndex ? `Sitemap Index (${sitemapAudit.childSitemapsCount} child)` : 'URL Sitemap'}
                 </span>
@@ -413,7 +413,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
                 </span>
               </div>
               {sitemapAudit.issues.length > 0 && (
-                <ul className="space-y-1 pl-4 list-disc text-[11px] text-amber-700 dark:text-amber-300">
+                <ul className="space-y-1 pl-4 list-disc text-xs text-amber-700 dark:text-amber-300">
                   {sitemapAudit.issues.map((iss, i) => (
                     <li key={i}>{iss}</li>
                   ))}
@@ -421,7 +421,7 @@ export const TechnicalHealthCard: React.FC<TechnicalHealthCardProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+            <p className="text-xs text-amber-700 dark:text-amber-300">
               {sitemapAudit.issues[0] || 'No reachable XML sitemap detected.'}
             </p>
           )}

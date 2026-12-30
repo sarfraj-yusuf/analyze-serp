@@ -156,7 +156,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Clean Dialog Header */}
               <div className="space-y-1.5 pr-8">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   <MessageSquarePlus className="w-3 h-3" />
                   <span>Product Roadmap Feedback</span>
                 </div>
@@ -184,7 +184,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                   <span>Feedback Type</span>
-                  <span className="text-[11px] font-normal text-slate-400">Select one</span>
+                  <span className="text-xs font-normal text-slate-400">Select one</span>
                 </div>
                 <div role="radiogroup" aria-label="Feedback Type" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {CATEGORIES.map((cat) => {
@@ -218,7 +218,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
                   <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Overall Experience
                   </div>
-                  <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                     {RATING_DESCRIPTIONS[rating]}
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
               <div className="space-y-1.5">
                 <label htmlFor="feedback-message" className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                   <span>Your Message</span>
-                  <span className="text-[11px] font-normal text-slate-400">Minimum 5 characters</span>
+                  <span className="text-xs font-normal text-slate-400">Minimum 5 characters</span>
                 </label>
                 <textarea
                   id="feedback-message"
@@ -294,7 +294,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose })
                 <div className="space-y-1.5">
                   <label htmlFor="feedback-email" className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                     <span>Email</span>
-                    <span className="text-[11px] font-normal text-slate-400">Optional</span>
+                    <span className="text-xs font-normal text-slate-400">Optional</span>
                   </label>
                   <input
                     id="feedback-email"

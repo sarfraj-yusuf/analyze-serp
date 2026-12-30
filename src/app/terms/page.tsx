@@ -61,32 +61,32 @@ export default function TermsPage() {
             Please read these terms before using AnalyzeSERP. Here is an overview of our key service terms:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>100% Free Public Beta</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 All 10 standalone diagnostic tools, multi-URL batching, and vector PDF exports are free. No credit card required and no surprise recurring charges.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Commercial Report Rights</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 Agencies and consultants hold 100% commercial ownership to sell, deliver, or present unbranded white-label PDFs to paying clients.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Ranking Disclaimer</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 Metrics are empirical engineering benchmarks. Search engine rankings are controlled independently by Google and Bing algorithms.
               </p>
             </div>
@@ -95,7 +95,7 @@ export default function TermsPage() {
 
         {/* Quick-Jump Section Anchor Pills */}
         <div className="space-y-2">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-gray-400 font-semibold">
+          <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-gray-400 font-semibold">
             Quick Navigation:
           </div>
           <div className="flex flex-wrap gap-2 text-xs">

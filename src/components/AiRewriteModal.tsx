@@ -170,7 +170,7 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
           {/* Modal Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
                 <span>Gemini Flash Optimization</span>
               </div>
@@ -198,12 +198,12 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
             <div>
               <span className="font-semibold text-slate-600 dark:text-slate-400">Current Title: </span>
               <span className="font-mono text-slate-800 dark:text-slate-200">{currentTitle || 'None specified'}</span>
-              <span className="text-[10px] text-slate-600 dark:text-slate-400 ml-1.5">({currentTitle.length} chars)</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400 ml-1.5">({currentTitle.length} chars)</span>
             </div>
             <div>
               <span className="font-semibold text-slate-600 dark:text-slate-400">Current Description: </span>
               <span className="text-slate-700 dark:text-slate-300">{currentDescription || 'None specified'}</span>
-              <span className="text-[10px] text-slate-600 dark:text-slate-400 ml-1.5">({currentDescription.length} chars)</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400 ml-1.5">({currentDescription.length} chars)</span>
             </div>
           </div>
 
@@ -244,7 +244,7 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
                 {result.recommendedKeywords?.map((kw, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-[11px] font-mono flex items-center gap-1 border border-slate-200/60 dark:border-white/5"
+                    className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-xs font-mono flex items-center gap-1 border border-slate-200/80 dark:border-white/10"
                   >
                     <Tag className="w-3 h-3 text-slate-400" />
                     {kw}
@@ -256,20 +256,20 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 flex items-center gap-1.5">
                   <span>3 AI-Optimized Titles</span>
-                  <span className="text-[10px] font-normal lowercase">(target 50–60 chars)</span>
+                  <span className="text-xs font-normal lowercase">(target 50–60 chars)</span>
                 </h4>
                 <div className="space-y-2.5">
                   {result.titles.map((t, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-1.5"
+                      className="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 transition-all space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                           {t.style}
                         </span>
                         <span
-                          className={`text-[10px] font-mono font-bold ${
+                          className={`text-xs font-mono font-bold ${
                             t.length <= 60 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
                           }`}
                         >
@@ -277,12 +277,12 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
                         </span>
                       </div>
                       <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug">{t.text}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-gray-400 italic">{t.rationale}</p>
+                      <p className="text-xs text-slate-500 dark:text-gray-400 italic">{t.rationale}</p>
                       <div className="flex items-center gap-2 pt-1">
                         {onApplyTitle && (
                           <button
                             onClick={() => handleApply(t.text, 'title', idx)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
                           >
                             {appliedIndex?.type === 'title' && appliedIndex.idx === idx ? (
                               <>
@@ -299,7 +299,7 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
                         )}
                         <button
                           onClick={() => handleCopy(t.text, 'title', idx)}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
                         >
                           {copiedIndex?.type === 'title' && copiedIndex.idx === idx ? (
                             <>
@@ -323,20 +323,20 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 flex items-center gap-1.5">
                   <span>3 AI-Optimized Meta Descriptions</span>
-                  <span className="text-[10px] font-normal lowercase">(target 140–160 chars)</span>
+                  <span className="text-xs font-normal lowercase">(target 140–160 chars)</span>
                 </h4>
                 <div className="space-y-2.5">
                   {result.descriptions.map((d, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/40 transition-all space-y-1.5"
+                      className="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 bg-white dark:bg-slate-900/95 transition-all space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                           {d.style}
                         </span>
                         <span
-                          className={`text-[10px] font-mono font-bold ${
+                          className={`text-xs font-mono font-bold ${
                             d.length <= 160 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
                           }`}
                         >
@@ -344,12 +344,12 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
                         </span>
                       </div>
                       <p className="text-xs text-slate-700 dark:text-gray-200 leading-relaxed">{d.text}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-gray-400 italic">{d.rationale}</p>
+                      <p className="text-xs text-slate-500 dark:text-gray-400 italic">{d.rationale}</p>
                       <div className="flex items-center gap-2 pt-1">
                         {onApplyDescription && (
                           <button
                             onClick={() => handleApply(d.text, 'desc', idx)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
                           >
                             {appliedIndex?.type === 'desc' && appliedIndex.idx === idx ? (
                               <>
@@ -366,7 +366,7 @@ export const AiRewriteModal: React.FC<AiRewriteModalProps> = ({
                         )}
                         <button
                           onClick={() => handleCopy(d.text, 'desc', idx)}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
                         >
                           {copiedIndex?.type === 'desc' && copiedIndex.idx === idx ? (
                             <>

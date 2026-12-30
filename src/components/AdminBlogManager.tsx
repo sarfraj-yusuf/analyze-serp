@@ -988,7 +988,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     Blog Traffic &amp; Reader Engagement Analytics
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Bot-filtered opens, daily unique readers, 70%+ scroll read completions &amp; helpful votes
                   </p>
                 </div>
@@ -1009,7 +1009,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                   <span>Public Views: {showPublicViewCount ? 'ON' : 'OFF'}</span>
                 </button>
                 <span className="text-slate-300 dark:text-white/10">|</span>
-                <label className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <label className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                   <span>Show badge when views &ge;</span>
                   <input
                     type="number"
@@ -1034,7 +1034,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                <div className="flex items-center justify-between text-xs font-mono uppercase text-slate-500">
                   <span>Total Opens</span>
                   <Eye className="w-3.5 h-3.5 text-emerald-500" />
                 </div>
@@ -1044,7 +1044,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                <div className="flex items-center justify-between text-xs font-mono uppercase text-slate-500">
                   <span>Unique Readers</span>
                   <Users className="w-3.5 h-3.5 text-cyan-500" />
                 </div>
@@ -1054,26 +1054,26 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                <div className="flex items-center justify-between text-xs font-mono uppercase text-slate-500">
                   <span>Reads Completed</span>
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 </div>
                 <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
                   {(analytics?.totals?.totalReadsCompleted ?? 0).toLocaleString()}
-                  <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                  <span className="ml-1.5 text-xs font-normal text-slate-500">
                     ({analytics?.totals?.completionRatePct ?? 0}%)
                   </span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06]">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-500">
+                <div className="flex items-center justify-between text-xs font-mono uppercase text-slate-500">
                   <span>Helpful Rating</span>
                   <ThumbsUp className="w-3.5 h-3.5 text-amber-500" />
                 </div>
                 <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-100 mt-1">
                   {analytics?.totals?.helpfulRatePct ?? 0}%
-                  <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                  <span className="ml-1.5 text-xs font-normal text-slate-500">
                     ({analytics?.totals?.totalHelpfulYes ?? 0}/{analytics?.totals?.totalHelpfulNo ?? 0})
                   </span>
                 </div>
@@ -1081,7 +1081,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
               {/* 14-Day Mini Trend Sparkline */}
               <div className="col-span-2 lg:col-span-1 p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.06] flex flex-col justify-between">
-                <div className="text-[10px] font-mono uppercase text-slate-500 flex items-center justify-between">
+                <div className="text-xs font-mono uppercase text-slate-500 flex items-center justify-between">
                   <span>14-Day Views</span>
                   <span>Today: {analytics?.dailyTrend?.slice(-1)[0]?.views ?? 0}</span>
                 </div>
@@ -1134,7 +1134,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     key={opt.id}
                     type="button"
                     onClick={() => setSortBy(opt.id)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                       sortBy === opt.id
                         ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400'
@@ -1199,7 +1199,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
             <div className="rounded-2xl glass-panel border border-slate-200/80 dark:border-white/10 overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 dark:border-white/10 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <thead className="bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 dark:border-white/10 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <tr>
                       <th className="px-4 py-3 font-bold">Title &amp; Slug</th>
                       <th className="px-4 py-3 font-bold">Category</th>
@@ -1242,7 +1242,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                             <span>{post.title}</span>
                             {post.featured && <Star className="w-3 h-3 text-amber-500 fill-amber-500" />}
                           </div>
-                          <div className="text-[11px] font-mono text-slate-400">
+                          <div className="text-xs font-mono text-slate-400">
                             /blog/{post.slug}
                             {post.focus_keyword && (
                               <span className="ml-2 text-emerald-600 dark:text-emerald-400">
@@ -1252,28 +1252,28 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{post.category}</td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
+                        <td className="px-4 py-3 font-mono text-xs">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-slate-800 dark:text-slate-100">
                               {viewsCount.toLocaleString()} views
                             </span>
                             {publicBadgeLive && (
                               <span
-                                className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase"
+                                className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase"
                                 title="View count badge is currently visible to public readers"
                               >
                                 Public
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {uniqueVisitors} uniq &bull; {readPct}% read
                             {postStat && (postStat.helpful_yes > 0 || postStat.helpful_no > 0)
                               ? ` • +${postStat.helpful_yes}/-${postStat.helpful_no}`
                               : ''}
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
+                        <td className="px-4 py-3 font-mono text-xs">
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`px-1.5 py-0.5 rounded font-bold ${
@@ -1293,7 +1293,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
                               post.status === 'published' || isScheduledLiveNow
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                 : post.status === 'scheduled'
@@ -1308,7 +1308,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                                 : post.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                           {post.updated_at.slice(0, 10)}
                         </td>
                         <td className="px-4 py-3">
@@ -1316,7 +1316,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(post)}
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
                             >
                               {post.status === 'published' ? 'Unpublish' : 'Publish'}
                             </button>
@@ -1350,14 +1350,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                                 <button
                                   type="button"
                                   onClick={() => handleDeletePost(post)}
-                                  className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
+                                  className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
                                 >
                                   Confirm
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeletePostId(null)}
-                                  className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[11px] cursor-pointer"
+                                  className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs cursor-pointer"
                                 >
                                   Cancel
                                 </button>
@@ -1390,7 +1390,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   Existing MDX Blog Files (content/blogs/*.mdx)
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-slate-400">
                   Click &quot;Import to Studio&quot; to edit &amp; manage in Database
                 </span>
               </div>
@@ -1411,26 +1411,26 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                       <tr key={mdx.slug} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-800 dark:text-slate-100">{mdx.title}</div>
-                          <div className="text-[11px] font-mono text-slate-400">/blog/{mdx.slug}</div>
+                          <div className="text-xs font-mono text-slate-400">/blog/{mdx.slug}</div>
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{mdx.category}</td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
+                        <td className="px-4 py-3 font-mono text-xs">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-slate-800 dark:text-slate-100">
                               {mdxViews.toLocaleString()} views
                             </span>
                             {mdxPublicBadgeLive && (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase">
                                 Public
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {mdxUniq} uniq &bull; {mdxReadPct}% read
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
                             MDX File
                           </span>
                         </td>
@@ -1439,7 +1439,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                             <button
                               type="button"
                               onClick={() => importMdxToStudio(mdx)}
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer"
                             >
                               Import to Studio
                             </button>
@@ -1485,7 +1485,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 <span>All Posts</span>
               </button>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
                   status === 'published'
                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                     : status === 'scheduled'
@@ -1516,7 +1516,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     key={m}
                     type="button"
                     onClick={() => setEditorMode(m)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold capitalize cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold capitalize cursor-pointer ${
                       editorMode === m
                         ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400'
@@ -1636,7 +1636,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         type="button"
                         onClick={btn.fn}
                         title={btn.label}
-                        className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1 cursor-pointer"
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">{btn.label}</span>
@@ -1650,7 +1650,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                       setMediaModalMode('inline');
                       setMediaModalOpen(true);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer"
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
                     <span>Insert Image</span>
@@ -1663,7 +1663,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         '\n<BlogCallout type="tip" title="Pro SEO Tip">\nAdd your key recommendation here.\n</BlogCallout>\n'
                       )
                     }
-                    className="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
+                    className="px-2 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>+ Callout</span>
@@ -1677,7 +1677,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         setShowToolCtaMenu(false);
                         setShowInternalLinkMenu((v) => !v);
                       }}
-                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 flex items-center gap-1 cursor-pointer"
                     >
                       <LinkIcon className="w-3.5 h-3.5" />
                       <span>+ Internal Link</span>
@@ -1701,7 +1701,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                           />
                           <div className="max-h-64 overflow-y-auto space-y-0.5">
                             {internalLinkCandidates.length === 0 ? (
-                              <div className="py-4 text-center text-[11px] text-slate-400">
+                              <div className="py-4 text-center text-xs text-slate-400">
                                 No matching blogs or tools.
                               </div>
                             ) : (
@@ -1719,12 +1719,12 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                                     <div className="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">
                                       {cand.label}
                                     </div>
-                                    <div className="text-[10px] font-mono text-slate-400 truncate">
+                                    <div className="text-xs font-mono text-slate-400 truncate">
                                       {cand.href}
                                     </div>
                                   </div>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 ${
+                                    className={`px-1.5 py-0.5 rounded text-xs font-mono font-bold uppercase shrink-0 ${
                                       cand.group === 'Tool'
                                         ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                                         : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
@@ -1747,7 +1747,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     disabled={aiDraftingTarget !== null}
                     onClick={handleAiGenerateFaqs}
                     title="Generate FAQ section with auto FAQPage JSON-LD schema"
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     {aiDraftingTarget === 'faqs' ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1764,7 +1764,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         setShowInternalLinkMenu(false);
                         setShowToolCtaMenu((v) => !v);
                       }}
-                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center gap-1 cursor-pointer"
                     >
                       <Wrench className="w-3.5 h-3.5" />
                       <span>+ Tool CTA</span>
@@ -1778,7 +1778,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                           onClick={() => setShowToolCtaMenu(false)}
                         />
                         <div className="absolute left-0 mt-1.5 w-72 max-h-72 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl p-1.5 z-50 space-y-0.5">
-                          <div className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase text-slate-400 border-b border-slate-100 dark:border-white/5">
+                          <div className="px-2.5 py-1 text-xs font-mono font-bold uppercase text-slate-400 border-b border-slate-100 dark:border-white/5">
                             Insert AnalyzeSERP Tool CTA
                           </div>
                           {STUDIO_TOOL_CTAS.map((tool) => (
@@ -1796,7 +1796,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                               <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                                 {tool.toolName}
                               </div>
-                              <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                              <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                                 {tool.toolHref}
                               </div>
                             </button>
@@ -1841,7 +1841,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         isFullscreen ? 'max-h-[68vh] min-h-[68vh]' : 'max-h-[560px]'
                       }`}
                     >
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-white/10">
+                      <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3 flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-white/10">
                         <span className="flex items-center gap-1">
                           <Eye className="w-3 h-3" />
                           <span>Live Public-Parity Preview</span>
@@ -1865,13 +1865,13 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                   <span>Google SERP Preview</span>
                 </div>
                 <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 space-y-1">
-                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400 truncate">
+                  <div className="text-xs text-emerald-700 dark:text-emerald-400 truncate">
                     analyzeserp.com/blog/{slug || 'your-post-slug'}
                   </div>
                   <div className="text-sm font-semibold text-blue-700 dark:text-blue-400 line-clamp-1">
                     {seoTitle || title || 'Your SEO Blog Title'}
                   </div>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2">
+                  <div className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
                     {description || 'Write a compelling meta description (120–160 characters) to improve organic CTR...'}
                   </div>
                 </div>
@@ -1887,7 +1887,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     type="button"
                     disabled={aiGenerating}
                     onClick={handleAiSeoSuggest}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center gap-1 cursor-pointer"
                   >
                     {aiGenerating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
                     <span>{aiGenerating ? 'Thinking...' : 'AI SEO Suggest'}</span>
@@ -1896,7 +1896,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
                 {aiH2Suggestions.length > 0 && (
                   <div className="p-2.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20 space-y-2">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    <div className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                       AI Suggested H2 Sections (Insert Heading or Draft Full Section)
                     </div>
                     <div className="space-y-1.5">
@@ -1905,7 +1905,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                           <button
                             type="button"
                             onClick={() => insertFormatting(`\n## ${h2}\n\n`)}
-                            className="flex-1 px-2 py-1 rounded-md text-[10px] font-semibold bg-white dark:bg-slate-900 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer text-left truncate"
+                            className="flex-1 px-2 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-900 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer text-left truncate"
                             title="Insert H2 heading only"
                           >
                             + {h2}
@@ -1914,7 +1914,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                             type="button"
                             disabled={aiDraftingTarget !== null}
                             onClick={() => handleAiWriteSection(h2)}
-                            className="px-2 py-1 rounded-md text-[10px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1"
+                            className="px-2 py-1 rounded-md text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer disabled:opacity-50 shrink-0 flex items-center gap-1"
                             title="Write full 200-word SEO section for this H2"
                           >
                             {aiDraftingTarget === h2 ? (
@@ -1932,13 +1932,13 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
                 {/* Focus Keyword */}
                 <div>
-                  <div className="flex items-center justify-between text-[11px] mb-1">
+                  <div className="flex items-center justify-between text-xs mb-1">
                     <label className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                       <Target className="w-3 h-3 text-emerald-500" />
                       <span>Primary Focus Keyword</span>
                     </label>
                     {focusKeyword.trim() && (
-                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400">
                         {seoReport.keywordDensityPct}% density
                       </span>
                     )}
@@ -1954,7 +1954,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
                 {/* Scheduled Publishing */}
                 <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-2">
-                  <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <CalendarClock className="w-3.5 h-3.5 text-indigo-500" />
                     <span>Schedule Auto-Publish (Optional)</span>
                   </label>
@@ -1963,13 +1963,13 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                       type="datetime-local"
                       value={scheduledAt}
                       onChange={(e) => setScheduledAt(e.target.value)}
-                      className="flex-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                      className="flex-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                     <button
                       type="button"
                       disabled={saving || !scheduledAt}
                       onClick={() => handleSave('scheduled')}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer shrink-0"
                     >
                       Schedule
                     </button>
@@ -1977,7 +1977,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1">
+                  <div className="flex justify-between text-xs mb-1">
                     <label className="font-semibold text-slate-600 dark:text-slate-300">URL Slug</label>
                     <button
                       type="button"
@@ -2005,7 +2005,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     className="w-full px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
                   {originalPublishedSlug && slug && slug !== originalPublishedSlug && (
-                    <p className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-1.5">
+                    <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       <span>
                         Slug changed from <code className="font-mono">/blog/{originalPublishedSlug}</code> — old URL will return 404 unless redirected.
@@ -2015,7 +2015,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1">
+                  <div className="flex justify-between text-xs mb-1">
                     <label className="font-semibold text-slate-600 dark:text-slate-300">
                       SEO Title Override (optional)
                     </label>
@@ -2031,7 +2031,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1">
+                  <div className="flex justify-between text-xs mb-1">
                     <label className="font-semibold text-slate-600 dark:text-slate-300">Meta Description</label>
                     <span className="font-mono text-slate-400">{description.length}/160</span>
                   </div>
@@ -2046,7 +2046,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Category
                     </label>
                     <select
@@ -2065,7 +2065,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       Author
                     </label>
                     <input
@@ -2078,7 +2078,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Author Role / Credentials (E-E-A-T)
                   </label>
                   <input
@@ -2091,7 +2091,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     Tags (comma-separated)
                   </label>
                   <input
@@ -2104,9 +2104,9 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                 </div>
 
                 {/* Cover Image + Media Library Picker */}
-                <div className="space-y-2 pt-1 border-t border-slate-200/60 dark:border-white/10">
+                <div className="space-y-2 pt-1 border-t border-slate-200/80 dark:border-white/10">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Featured / Cover Image
                     </label>
                     <button
@@ -2115,7 +2115,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                         setMediaModalMode('cover');
                         setMediaModalOpen(true);
                       }}
-                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                     >
                       Upload / Pick Image
                     </button>
@@ -2125,7 +2125,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     value={image}
                     onChange={(e) => setImage(e.target.value)}
                     placeholder="/api/media/blog/..."
-                    className="w-full px-3 py-1.5 rounded-lg font-mono text-[11px] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
                   {image && (
                     <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-950">
@@ -2168,7 +2168,7 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                   <span className="font-bold text-slate-800 dark:text-slate-100">SEO &amp; Readability Score</span>
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full font-mono text-xs font-bold ${
                         seoReport.seoScore >= 80
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : seoReport.seoScore >= 55
@@ -2178,14 +2178,14 @@ export function AdminBlogManager({ adminKey }: AdminBlogManagerProps) {
                     >
                       {seoReport.seoScore}%
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       {seoReport.wordCount}w • {seoReport.readingTimeMinutes}m
                     </span>
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   {seoReport.items.map((item) => (
-                    <div key={item.id} className="flex items-start justify-between gap-2 text-[11px]">
+                    <div key={item.id} className="flex items-start justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2
                           className={`w-3.5 h-3.5 shrink-0 ${

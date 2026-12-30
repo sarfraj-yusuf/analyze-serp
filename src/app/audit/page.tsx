@@ -543,9 +543,9 @@ function AuditWorkspaceClient() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-main)] text-slate-900 dark:text-gray-100 selection:bg-emerald-500 selection:text-black transition-colors duration-200">
       <Navbar />
 
-      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main id="main-content" className="flex-1 max-w-7xl 2xl:max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-7">
         {/* Navigation Breadcrumb Bar with Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-white/[0.04] text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/[0.08] text-xs">
           <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
             <Link href="/" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
               Home
@@ -592,7 +592,7 @@ function AuditWorkspaceClient() {
                 <span className="font-mono text-emerald-700 dark:text-emerald-300">
                   {viewingSnapshotInfo.label} ({viewingSnapshotInfo.date})
                 </span>
-                <span className="hidden md:inline ml-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <span className="hidden md:inline ml-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                   &bull; Instant Restoration &bull; 0 Quota Used
                 </span>
               </div>
@@ -619,14 +619,14 @@ function AuditWorkspaceClient() {
 
         {/* Collapsible Edit URLs Dock (when results exist or in error state) */}
         {isEditDockOpen && (auditResponse || errorMsg) && (
-          <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-4 animate-in fade-in duration-200">
+          <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Sparkles className="size-4 text-emerald-500" />
                   <span>Edit Pages to Compare</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Update your page or competitor URLs and run the check again.
                 </p>
               </div>
@@ -638,7 +638,7 @@ function AuditWorkspaceClient() {
                   <label htmlFor="audit-edit-keyword" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Target Keyword <span className="text-slate-400 font-normal">(optional)</span>
                   </label>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     Helps check if your page covers the right topic
                   </span>
                 </div>
@@ -673,7 +673,7 @@ function AuditWorkspaceClient() {
                     }`}
                   />
                   {blueprintYourUrlError && (
-                    <p role="alert" className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{blueprintYourUrlError}</span>
                     </p>
@@ -689,7 +689,7 @@ function AuditWorkspaceClient() {
                 {urls.map((url, idx) => (
                   <div key={idx} className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-medium text-slate-600 dark:text-slate-300 w-28 text-center shrink-0">
+                      <span className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 w-28 text-center shrink-0">
                         {auditMode === 'blueprint' ? `Competitor ${idx + 1}` : idx === 0 ? 'Your Page' : `Competitor ${idx}`}
                       </span>
                       <label htmlFor={`audit-edit-url-${idx}`} className="sr-only">
@@ -731,7 +731,7 @@ function AuditWorkspaceClient() {
                       <p
                         id={`audit-field-error-${idx}`}
                         role="alert"
-                        className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
+                        className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
                       >
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         <span>{fieldErrors[idx]}</span>
@@ -791,7 +791,7 @@ function AuditWorkspaceClient() {
             <button
               type="button"
               onClick={() => setIsEditDockOpen(true)}
-              className="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 font-semibold text-[11px] shrink-0 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 font-semibold text-xs shrink-0 transition-colors cursor-pointer"
             >
               Edit URLs
             </button>
@@ -885,7 +885,7 @@ function AuditWorkspaceClient() {
               </p>
             </div>
 
-            <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/70 dark:border-white/[0.08] shadow-2xs space-y-4">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-4">
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div className="space-y-2.5">
                   <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -894,7 +894,7 @@ function AuditWorkspaceClient() {
                   {urls.map((url, idx) => (
                     <div key={idx} className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-medium text-slate-600 dark:text-slate-300 w-28 text-center shrink-0">
+                        <span className="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300 w-28 text-center shrink-0">
                           {idx === 0 ? 'Your Page' : `Competitor ${idx}`}
                         </span>
                         <label htmlFor={`audit-empty-url-${idx}`} className="sr-only">
@@ -936,7 +936,7 @@ function AuditWorkspaceClient() {
                         <p
                           id={`audit-empty-field-error-${idx}`}
                           role="alert"
-                          className="text-[11px] text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
+                          className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5 pl-1 pt-0.5"
                         >
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                           <span>{fieldErrors[idx]}</span>
@@ -951,7 +951,7 @@ function AuditWorkspaceClient() {
                     <label htmlFor="audit-empty-keyword" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                       Target Keyword <span className="text-slate-400 font-normal">(optional)</span>
                     </label>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       The search phrase you want this page to rank for
                     </span>
                   </div>
@@ -1017,8 +1017,8 @@ function AuditWorkspaceClient() {
 function AuditWorkspaceFooter() {
   const currentYear = new Date().getFullYear();
   return (
-    <footer className="border-t border-slate-200/80 dark:border-white/10 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-gray-400 bg-white/40 dark:bg-slate-900/40 mt-12">
-      <div className="max-w-7xl 2xl:max-w-[1536px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
+    <footer className="border-t border-slate-200/90 dark:border-white/10 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-gray-400 bg-white/80 dark:bg-slate-900/95 mt-12">
+      <div className="max-w-7xl 2xl:max-w-[1536px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div>
           &copy; {currentYear} <strong>AnalyzeSERP</strong> &bull; Competitor SEO Audit Workspace
         </div>

@@ -148,13 +148,13 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
           <div className="flex items-start justify-between pb-4 border-b border-slate-200 dark:border-white/10">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   <Sparkles className="w-3 h-3 text-emerald-500" />
                   <span>Google Gemini Flash</span>
                 </span>
 
                 {session && (
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                     Credits: <strong className="text-emerald-600 dark:text-emerald-400">{remainingCredits ?? 5}/5</strong> daily
                   </span>
                 )}
@@ -181,7 +181,7 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
 
           {/* Current Text Snippet Box */}
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-1.5">
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Input Draft Text ({text.length} characters):
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300 line-clamp-3 leading-relaxed font-mono">
@@ -241,11 +241,11 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
               <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-600 dark:text-slate-400">Estimated Grade:</span>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono line-through text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-white/5">
+                  <span className="px-2 py-0.5 rounded text-xs font-mono line-through text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-white/5">
                     {result.originalGradeEstimate}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                  <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                     {result.newGradeEstimate}
                   </span>
                 </div>
@@ -271,7 +271,7 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopy(result.simplifiedText)}
-                      className="px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2 py-1 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -314,14 +314,14 @@ export const AiSimplifyModal: React.FC<AiSimplifyModalProps> = ({
               {/* Key Improvements List */}
               {result.keyImprovements && result.keyImprovements.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Key Readability Enhancements:
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {result.keyImprovements.map((imp, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg border border-slate-200/70 dark:border-white/5 bg-white dark:bg-slate-900/40 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2"
+                        className="p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900/95 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2"
                       >
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         <span>{imp}</span>

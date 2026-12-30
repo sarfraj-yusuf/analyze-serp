@@ -148,11 +148,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
             } animate-in fade-in zoom-in-95 duration-100 ${className}`}
           >
             <div className="relative px-2.5 py-1 rounded-md bg-slate-900/90 dark:bg-slate-900/95 text-slate-100 shadow-md shadow-black/20 border border-slate-700/60 dark:border-white/10 backdrop-blur-sm max-w-xs text-center select-none flex items-center gap-1.5">
-              <span className="text-[11px] font-medium leading-tight text-slate-100 tracking-tight">
+              <span className="text-xs font-medium leading-tight text-slate-100 tracking-tight">
                 {content}
               </span>
               {badge && (
-                <span className="px-1 py-0.5 rounded bg-white/10 text-emerald-300 font-mono text-[9px] font-semibold leading-none">
+                <span className="px-1 py-0.5 rounded bg-white/10 text-emerald-300 font-mono text-xs font-semibold leading-none">
                   {badge}
                 </span>
               )}

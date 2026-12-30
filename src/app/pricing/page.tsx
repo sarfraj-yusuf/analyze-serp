@@ -263,10 +263,10 @@ export default function PricingPage() {
         {/* Section 2: Current Beta Access (2 Clear Options) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto">
           {/* Card 1: Instant Guest Access */}
-          <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-white/10 flex flex-col justify-between space-y-6 shadow-sm">
+          <div className="bg-white dark:bg-slate-900/95 p-6 sm:p-8 rounded-2xl border border-slate-200/90 dark:border-white/10 flex flex-col justify-between space-y-6 shadow-xs">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                   <span>Instant Access</span>
                 </div>
                 <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
@@ -317,23 +317,23 @@ export default function PricingPage() {
               >
                 Run an Instant Audit →
               </Link>
-              <p className="text-[11px] text-center text-slate-500 dark:text-gray-400">
+              <p className="text-xs text-center text-slate-500 dark:text-gray-400">
                 No credit card &bull; No login required
               </p>
             </div>
           </div>
 
           {/* Card 2: Free Beta Account (Featured) */}
-          <div className="glass-panel p-6 sm:p-8 rounded-2xl border-2 border-emerald-500/80 bg-emerald-500/[0.04] flex flex-col justify-between space-y-6 shadow-xl relative">
+          <div className="bg-white dark:bg-slate-900/95 p-6 sm:p-8 rounded-2xl border-2 border-emerald-500/80 flex flex-col justify-between space-y-6 shadow-md relative">
             {/* Active Beta Badge */}
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white shadow-md flex items-center gap-1.5 whitespace-nowrap">
-              <Sparkles className="w-3 h-3" />
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white shadow-md flex items-center gap-1.5 whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5" />
               <span>RECOMMENDED FOR AGENCIES &amp; TEAMS</span>
             </div>
 
             <div className="space-y-4 pt-1">
               <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <span>Free Account</span>
                 </div>
                 <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -389,7 +389,7 @@ export default function PricingPage() {
                 <span>Create Free Beta Account</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
-              <p className="text-[11px] text-center text-slate-500 dark:text-gray-400">
+              <p className="text-xs text-center text-slate-500 dark:text-gray-400">
                 Takes 30 seconds via Google or GitHub &bull; No credit card
               </p>
             </div>
@@ -471,7 +471,7 @@ export default function PricingPage() {
                       <li className="flex items-center gap-2 text-slate-400 dark:text-slate-500 line-through"><X className="w-3.5 h-3.5 text-slate-400 shrink-0" /> White-Label PDF reports</li>
                     </ul>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400 text-center block pt-2 border-t border-slate-100 dark:border-white/5">Post-Beta Base Tier</span>
+                  <span className="text-xs font-mono text-slate-400 text-center block pt-2 border-t border-slate-100 dark:border-white/5">Post-Beta Base Tier</span>
                 </div>
 
                 {/* Tier 2: Pro Auditor */}
@@ -495,7 +495,7 @@ export default function PricingPage() {
                       <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Keyword gap matrices</li>
                     </ul>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 text-center block pt-2 border-t border-slate-100 dark:border-white/5">100% Free During Beta</span>
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 text-center block pt-2 border-t border-slate-100 dark:border-white/5">100% Free During Beta</span>
                 </div>
 
                 {/* Tier 3: Agency Scale */}
@@ -516,7 +516,7 @@ export default function PricingPage() {
                       <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Priority agency support</li>
                     </ul>
                   </div>
-                  <Link href="/contact" className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline text-center block pt-2 border-t border-slate-100 dark:border-white/5">
+                  <Link href="/contact" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline text-center block pt-2 border-t border-slate-100 dark:border-white/5">
                     Inquire for Agency Beta →
                   </Link>
                 </div>
@@ -552,7 +552,7 @@ export default function PricingPage() {
                           <tr className="bg-slate-100/60 dark:bg-white/[0.02]">
                             <td
                               colSpan={4}
-                              className="py-2.5 px-4 sm:px-5 text-[11px] font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider"
+                              className="py-2.5 px-4 sm:px-5 text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider"
                             >
                               <div className="flex items-center gap-2">
                                 {cat.icon}
@@ -574,7 +574,7 @@ export default function PricingPage() {
                               </td>
 
                               {/* Starter Tier Value */}
-                              <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-600 dark:text-gray-400">
+                              <td className="py-2.5 px-3 text-center font-mono text-xs text-slate-600 dark:text-gray-400">
                                 {typeof feat.starter === 'boolean' ? (
                                   feat.starter ? (
                                     <Check className="w-3.5 h-3.5 text-emerald-500 mx-auto" />
@@ -587,7 +587,7 @@ export default function PricingPage() {
                               </td>
 
                               {/* Pro Beta Tier Value */}
-                              <td className="py-2.5 px-3 text-center font-mono text-[11px] font-bold bg-emerald-500/[0.04] text-emerald-700 dark:text-emerald-300">
+                              <td className="py-2.5 px-3 text-center font-mono text-xs font-bold bg-emerald-500/[0.04] text-emerald-700 dark:text-emerald-300">
                                 {typeof feat.proBeta === 'boolean' ? (
                                   feat.proBeta ? (
                                     <Check className="w-3.5 h-3.5 text-emerald-500 mx-auto" />
@@ -600,7 +600,7 @@ export default function PricingPage() {
                               </td>
 
                               {/* Agency Tier Value */}
-                              <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-700 dark:text-gray-300">
+                              <td className="py-2.5 px-3 text-center font-mono text-xs text-slate-700 dark:text-gray-300">
                                 {typeof feat.agency === 'boolean' ? (
                                   feat.agency ? (
                                     <Check className="w-3.5 h-3.5 text-emerald-500 mx-auto" />

@@ -95,7 +95,7 @@ export const WaitlistForm: React.FC<WaitlistFormProps> = ({
         </button>
       </form>
 
-      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         We&apos;ll only email you about Pro launch.
       </p>
 

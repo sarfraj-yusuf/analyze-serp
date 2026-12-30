@@ -97,7 +97,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="space-y-3 pr-6">
           <div className="flex items-center gap-2.5">
             <Logo variant="icon" size="md" />
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               <span>{featureTitle}</span>
             </div>
           </div>
@@ -147,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
               <span>{loadingProvider === 'google' ? 'Redirecting to Google...' : 'Continue with Google'}</span>
             </div>
-            <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded-md">
               1-Click
             </span>
           </button>
@@ -174,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
               <span>{loadingProvider === 'github' ? 'Redirecting to GitHub...' : 'Continue with GitHub'}</span>
             </div>
-            <span className="text-[10px] font-mono font-semibold text-slate-400 bg-white/10 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-mono font-semibold text-slate-400 bg-white/10 px-2 py-0.5 rounded-md">
               1-Click
             </span>
           </button>
@@ -183,7 +183,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Subtle Divider */}
         <div className="relative flex items-center justify-center pt-1">
           <div className="border-t border-slate-200/80 dark:border-white/10 w-full" />
-          <span className="absolute px-2.5 bg-white dark:bg-slate-900 text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="absolute px-2.5 bg-white dark:bg-slate-900 text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Free Daily Member Perks
           </span>
         </div>
@@ -224,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Privacy & Zero-Spam Guarantee Footer */}
-        <div className="pt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="pt-1 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>OAuth 2.0 Security · Zero Passwords</span>

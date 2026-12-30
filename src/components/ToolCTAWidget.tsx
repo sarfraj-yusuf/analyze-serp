@@ -64,7 +64,7 @@ export const ToolCTAWidget: React.FC<ToolCTAWidgetProps> = ({
   return (
     <div className="my-8 p-6 rounded-2xl glass-panel border border-emerald-500/30 bg-emerald-500/5 shadow-xs space-y-4 not-prose">
       <div className="flex items-center gap-2">
-        <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider flex items-center gap-1">
+        <span className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-xs uppercase font-bold tracking-wider flex items-center gap-1">
           <Sparkles className="w-3 h-3 text-amber-400" /> Free AnalyzeSERP Tool
         </span>
       </div>

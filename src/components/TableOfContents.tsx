@@ -40,7 +40,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ toc }) => {
               key={idx}
               href={`#${item.id}`}
               className={`block py-1.5 px-3 rounded-lg text-slate-700 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10 font-medium transition-all ${
-                item.level === 3 ? 'ml-4 text-[11px] text-slate-500 dark:text-gray-400' : ''
+                item.level === 3 ? 'ml-4 text-xs text-slate-500 dark:text-gray-400' : ''
               }`}
             >
               <span className="text-emerald-500 font-bold mr-1.5">

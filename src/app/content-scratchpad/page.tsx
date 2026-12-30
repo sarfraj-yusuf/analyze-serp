@@ -328,7 +328,7 @@ export default function ContentScratchpadPage() {
         <section className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-950 shadow-xl overflow-hidden">
           
           {/* Workbench Header */}
-          <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <FileText className="w-3.5 h-3.5" />
@@ -425,7 +425,7 @@ export default function ContentScratchpadPage() {
             <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-white/10 min-w-0">
               {/* Title input */}
               <div className="px-4 sm:px-6 pt-3 pb-2 border-b border-slate-100 dark:border-white/5 flex items-center gap-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/10">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/10">
                   H1
                 </span>
                 <input
@@ -435,7 +435,7 @@ export default function ContentScratchpadPage() {
                   placeholder="Article Headline..."
                   className="flex-1 bg-transparent text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 focus:outline-none"
                 />
-                <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                   analysis.placement.inTitle
                     ? 'text-emerald-500 bg-emerald-500/10 border border-emerald-500/20'
                     : 'text-slate-400 bg-slate-100 dark:bg-slate-900'
@@ -469,10 +469,10 @@ export default function ContentScratchpadPage() {
             </div>
 
             {/* Live Scoring Radar Column */}
-            <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col bg-slate-50/50 dark:bg-slate-900/40 overflow-y-auto">
+            <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col bg-slate-50 dark:bg-slate-900/95 overflow-y-auto">
               
               {/* Score Gauge */}
-              <div className="p-4 border-b border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-slate-900/70">
+              <div className="p-4 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900/95">
                 <div className="flex items-center gap-4">
                   <div className="relative flex items-center justify-center">
                     <svg className="w-20 h-20 transform -rotate-90">
@@ -502,15 +502,15 @@ export default function ContentScratchpadPage() {
                       <span className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
                         {analysis.scoreBreakdown.totalScore}
                       </span>
-                      <span className="text-[8px] font-semibold text-slate-400 uppercase -mt-0.5">/ 100</span>
+                      <span className="text-xs font-semibold text-slate-400 -mt-0.5">/100</span>
                     </div>
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold border mb-1 ${scoreBadgeColors}`}>
+                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border mb-1 ${scoreBadgeColors}`}>
                       {analysis.scoreBreakdown.ratingLabel}
                     </span>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
                       {analysis.scoreBreakdown.totalScore >= 80
                         ? 'High rank readiness. Comprehensive keyword coverage.'
                         : 'Weave in missing keywords to increase topical authority.'}
@@ -519,7 +519,7 @@ export default function ContentScratchpadPage() {
                 </div>
 
                 {/* Placement checks */}
-                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 grid grid-cols-2 gap-1.5 text-[11px]">
+                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 grid grid-cols-2 gap-1.5 text-xs">
                   <div className="flex items-center gap-1.5">
                     {analysis.placement.inTitle ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <AlertTriangle className="w-3 h-3 text-slate-400" />}
                     <span className={analysis.placement.inTitle ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400'}>In Title</span>
@@ -568,7 +568,7 @@ export default function ContentScratchpadPage() {
               {/* Keyword Tab */}
               {activeRightTab === 'keywords' && (
                 <div className="flex-1 p-3 space-y-2 overflow-y-auto">
-                  <div className="flex items-center gap-1 text-[10px]">
+                  <div className="flex items-center gap-1 text-xs">
                     <button
                       onClick={() => setKeywordFilter('all')}
                       className={`px-2 py-0.5 rounded-full ${keywordFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
@@ -591,7 +591,7 @@ export default function ContentScratchpadPage() {
                       <button
                         type="button"
                         onClick={() => setGapKeywords([])}
-                        className="ml-auto text-[10px] text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                        className="ml-auto text-xs text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
                         title="Remove all secondary keywords"
                       >
                         Clear All
@@ -635,7 +635,7 @@ export default function ContentScratchpadPage() {
                             {kw.phrase}
                           </span>
                           <div className="flex items-center gap-1 shrink-0">
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
                               {kw.currentCount}/{kw.minCount}–{kw.maxCount}
                             </span>
                             <button
@@ -667,7 +667,7 @@ export default function ContentScratchpadPage() {
               {/* Headings Tab */}
               {activeRightTab === 'headings' && (
                 <div className="flex-1 p-3 space-y-2 overflow-y-auto">
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-500">
                     Click + Insert to inject competitor outline sections directly into your draft:
                   </p>
                   {DEFAULT_COMPETITOR_HEADINGS.map((h, i) => (
@@ -680,7 +680,7 @@ export default function ContentScratchpadPage() {
                       </span>
                       <button
                         onClick={() => insertAtCursor(`\n\n## ${h.text}\n\n`)}
-                        className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 shrink-0"
+                        className="flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 shrink-0"
                       >
                         <Plus className="w-2.5 h-2.5" />
                         <span>Insert</span>
@@ -707,7 +707,7 @@ export default function ContentScratchpadPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">
                 1
               </div>
@@ -719,7 +719,7 @@ export default function ContentScratchpadPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
                 2
               </div>
@@ -731,7 +731,7 @@ export default function ContentScratchpadPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-sm">
                 3
               </div>
@@ -816,7 +816,7 @@ export default function ContentScratchpadPage() {
               return (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 overflow-hidden transition-colors"
+                  className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}

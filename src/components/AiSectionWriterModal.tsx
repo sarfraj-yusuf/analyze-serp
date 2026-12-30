@@ -154,7 +154,7 @@ export const AiSectionWriterModal: React.FC<AiSectionWriterModalProps> = ({
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 mb-1">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
                 <span>AI EEAT Section Writer</span>
               </div>
@@ -218,7 +218,7 @@ export const AiSectionWriterModal: React.FC<AiSectionWriterModalProps> = ({
             <div className="space-y-5 max-h-[50vh] overflow-y-auto pr-1 text-xs">
               {/* Heading */}
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Suggested Heading
                 </span>
                 <h4 className="text-base font-bold text-slate-800 dark:text-slate-100">
@@ -250,7 +250,7 @@ export const AiSectionWriterModal: React.FC<AiSectionWriterModalProps> = ({
                     )}
                   </button>
                 </div>
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                   {result.contentMarkdown}
                 </div>
               </div>

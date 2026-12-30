@@ -63,32 +63,32 @@ export default function PrivacyPage() {
             AnalyzeSERP is built to minimize unnecessary data retention while transparently disclosing what our servers and optional cloud features process:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>No Full HTML Archiving</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 Scraped HTML DOMs are parsed in server memory and never archived for resale. Signed-in accounts save audit summaries only when cloud history is enabled.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>No Data Brokering</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 We never sell, trade, or monetize your search queries, keyword gaps, or competitor lists to third-party ad networks.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white/70 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-1.5">
               <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>No Ad Tracking Pixels</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
                 No third-party ad tracking pixels or behavioral cookies. Browser storage holds theme preferences and drafts; server logs protect rate limits.
               </p>
             </div>
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
 
         {/* Quick-Jump Section Anchor Pills */}
         <div className="space-y-2">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-gray-400 font-semibold">
+          <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-gray-400 font-semibold">
             Quick Navigation:
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
@@ -169,7 +169,7 @@ export default function PrivacyPage() {
               <span>Data We Collect vs. Data We Never Collect</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Data We Process
                 </h3>
@@ -181,7 +181,7 @@ export default function PrivacyPage() {
                 </ul>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 space-y-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-red-500 dark:text-red-400">
                   Data We Never Collect
                 </h3>
@@ -240,13 +240,13 @@ export default function PrivacyPage() {
             <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 font-bold uppercase text-[10px] text-slate-500 dark:text-gray-400">
+                  <tr className="border-b border-slate-200 dark:border-white/10 font-bold uppercase text-xs text-slate-500 dark:text-gray-400">
                     <th className="py-2.5 px-4">Sub-Processor</th>
                     <th className="py-2.5 px-4">Purpose</th>
                     <th className="py-2.5 px-4">Data Location</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-mono text-[11px]">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-mono text-xs">
                   <tr>
                     <td className="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">Vercel / Cloud Hosting &amp; MySQL</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-gray-400">Application Hosting, Auth Accounts, Quota &amp; Audit Snapshots</td>

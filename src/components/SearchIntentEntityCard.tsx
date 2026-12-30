@@ -70,17 +70,14 @@ export const SearchIntentEntityCard: React.FC<SearchIntentEntityCardProps> = ({ 
 
           <div>
             <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase font-extrabold border ${intentConfig.badge}`}>
+              <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold border ${intentConfig.badge}`}>
                 {intentConfig.label} ({confidencePercent}% Fit)
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-2">
               <span>Search Intent &amp; Topical Entity Analysis</span>
-              <SEOExplanationTooltip text="Classifies search intent (Informational, Commercial, Transactional) and extracts primary topic entities for content optimization." />
+              <SEOExplanationTooltip text={`${intentConfig.desc} Extracts primary topic entities for content optimization.`} />
             </h3>
-            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-              {intentConfig.desc}
-            </p>
           </div>
         </div>
       </div>

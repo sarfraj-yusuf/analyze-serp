@@ -147,7 +147,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                 <X className="w-4 h-4" />
               </button>
             ) : (
-              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 pointer-events-none bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-white/5">
+              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1 text-xs font-mono text-slate-400 dark:text-slate-500 pointer-events-none bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-white/10">
                 <span>/</span>
               </div>
             )}
@@ -181,7 +181,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
               >
                 <span>{cat}</span>
                 <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                  className={`text-xs font-mono px-1.5 py-0.5 rounded-full ${
                     isActive
                       ? 'bg-slate-950/20 text-slate-950'
                       : 'bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-slate-400'
@@ -210,19 +210,19 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
               <div className="space-y-4">
                 {/* Meta Badges */}
                 <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                     <Sparkles className="w-3 h-3 text-emerald-500" />
                     <span>Featured Deep Dive</span>
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
                     {featuredPost.category}
                   </span>
-                  <span className="flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-1 text-xs font-mono text-slate-500 dark:text-slate-400">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{featuredPost.readingTimeMinutes} min read</span>
                   </span>
                   {typeof featuredPost.viewsCount === 'number' && (
-                    <span className="flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
+                    <span className="flex items-center gap-1 text-xs font-mono text-emerald-700 dark:text-emerald-300">
                       <Eye className="w-3.5 h-3.5" />
                       <span>{featuredPost.viewsCount.toLocaleString()} views</span>
                     </span>
@@ -250,7 +250,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                     {featuredPost.tags.map((t, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[11px] font-mono text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-white/5"
+                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-xs font-mono text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/10"
                       >
                         #{t}
                       </span>
@@ -272,7 +272,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
                       <span>{featuredPost.authorRole}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
@@ -324,7 +324,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
             {gridPosts.map((post) => (
               <article
                 key={post.slug}
-                className="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 flex flex-col justify-between overflow-hidden group shadow-xs hover:shadow-xl transition-all bg-white dark:bg-slate-900/60"
+                className="glass-panel rounded-3xl border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 flex flex-col justify-between overflow-hidden group shadow-xs hover:shadow-xl transition-all bg-white dark:bg-slate-900/95"
               >
                 {/* Visual Header Thumbnail */}
                 <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-slate-900">
@@ -354,7 +354,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                   </Link>
                   {/* Category Pill Overlay */}
                   <div className="absolute top-3 left-3">
-                    <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-950/80 text-white backdrop-blur-md border border-white/10 shadow-xs">
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-950/80 text-white backdrop-blur-md border border-white/10 shadow-xs">
                       {post.category}
                     </span>
                   </div>
@@ -364,7 +364,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                 <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2.5">
                     {/* Reading Time & Date */}
-                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         {post.date}
@@ -394,10 +394,10 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
                   {/* Card Footer */}
                   <div className="pt-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold text-[10px] flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center">
                         SY
                       </div>
-                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         {post.author}
                       </span>
                     </div>
@@ -418,7 +418,7 @@ export const BlogExplorer: React.FC<BlogExplorerProps> = ({
           {/* In-Feed Tool Conversion Bridge */}
           <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-emerald-500/10 via-slate-900/5 to-teal-500/10 dark:from-emerald-500/10 dark:via-slate-900/40 dark:to-teal-500/10 border border-emerald-500/30 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
                 <span>Put These Playbooks Into Action</span>
               </div>

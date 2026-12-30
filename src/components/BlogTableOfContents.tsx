@@ -112,7 +112,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/5'
                   }`}
                 >
-                  <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 shrink-0 font-medium tabular-nums">
+                  <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 shrink-0 font-medium tabular-nums">
                     {String(index + 1).padStart(2, '0')}.
                   </span>
                   <span>{item.text}</span>
@@ -138,7 +138,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
             <Bookmark className="size-3.5 text-emerald-500" />
             <span>Table of Contents</span>
           </div>
-          <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
             {progressPercent}% read
           </span>
         </div>
@@ -169,7 +169,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
               }`}
             >
               <span
-                className={`font-mono text-[11px] sm:text-xs shrink-0 tabular-nums transition-colors mt-0.5 ${
+                className={`font-mono text-xs shrink-0 tabular-nums transition-colors mt-0.5 ${
                   isActive
                     ? 'text-emerald-600 dark:text-emerald-400 font-bold'
                     : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'

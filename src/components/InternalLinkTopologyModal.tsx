@@ -220,7 +220,7 @@ export function InternalLinkTopologyModal({
       >
         
         {/* Top Header Bar */}
-        <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md gap-3">
+        <header className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 backdrop-blur-md gap-3">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
               <Network className="w-4 h-4" />
@@ -230,7 +230,7 @@ export function InternalLinkTopologyModal({
                 <h2 id="topology-modal-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                   Internal Linking Topology &amp; Anchor Text Distribution
                 </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                   PageRank Flow
                 </span>
               </div>
@@ -289,7 +289,7 @@ export function InternalLinkTopologyModal({
               <Link2 className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Total Internal Links</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Total Internal Links</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.internalCount}
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-normal ml-1">
@@ -304,7 +304,7 @@ export function InternalLinkTopologyModal({
               <Network className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Unique Target Hubs</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Unique Target Hubs</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.targetHubs.length}
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-normal ml-1">clusters</span>
@@ -317,7 +317,7 @@ export function InternalLinkTopologyModal({
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Link Density (per 1k words)</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Link Density (per 1k words)</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.internalDensityPer1kWords}
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-normal ml-1">links / 1k</span>
@@ -330,7 +330,7 @@ export function InternalLinkTopologyModal({
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Dofollow Internal</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Dofollow Internal</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.internalCount > 0
                   ? `${Math.round(
@@ -434,16 +434,16 @@ export function InternalLinkTopologyModal({
                   <p>
                     Target destination silos that receive the highest internal link equity from this page:
                   </p>
-                  <span className="font-mono text-[11px]">
+                  <span className="font-mono text-xs">
                     {topology.targetHubs.length} Unique Destination Paths
                   </span>
                 </div>
 
-                <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/40">
+                <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/95">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                           <th className="py-2.5 px-4">Destination Target Path</th>
                           <th className="py-2.5 px-3">Links Received</th>
                           <th className="py-2.5 px-3">Equity Share</th>
@@ -469,7 +469,7 @@ export function InternalLinkTopologyModal({
                               </td>
 
                               <td className="py-3 px-3">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 tabular-nums">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 tabular-nums">
                                   {hub.linkCount}x
                                 </span>
                               </td>
@@ -482,7 +482,7 @@ export function InternalLinkTopologyModal({
                                       style={{ width: `${Math.min(100, hub.pctOfTotalInternal)}%` }}
                                     />
                                   </div>
-                                  <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                                  <span className="text-xs font-mono text-slate-500 tabular-nums">
                                     {hub.pctOfTotalInternal}%
                                   </span>
                                 </div>
@@ -493,14 +493,14 @@ export function InternalLinkTopologyModal({
                                   {hub.uniqueAnchors.slice(0, 3).map((anc, ai) => (
                                     <span
                                       key={ai}
-                                      className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-700 dark:text-slate-300 font-medium truncate max-w-[140px]"
+                                      className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 font-medium truncate max-w-[140px]"
                                       title={anc}
                                     >
                                       &quot;{anc}&quot;
                                     </span>
                                   ))}
                                   {hub.uniqueAnchors.length > 3 && (
-                                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                                    <span className="text-xs text-slate-500 dark:text-slate-400">
                                       +{hub.uniqueAnchors.length - 3} more
                                     </span>
                                   )}
@@ -512,7 +512,7 @@ export function InternalLinkTopologyModal({
                                   href={hub.targetUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                                 >
                                   <span>Visit</span>
                                   <ExternalLink className="w-3 h-3" />
@@ -532,7 +532,7 @@ export function InternalLinkTopologyModal({
             {activeMainTab === 'all-links' && (
               <div id="panel-topology-all-links" role="tabpanel" aria-labelledby="tab-topology-all-links" className="flex-1 flex flex-col p-4 sm:p-6 min-h-0">
                 {/* Filter Pills */}
-                <div role="radiogroup" aria-label="Anchor text category filter" className="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1 text-[11px]">
+                <div role="radiogroup" aria-label="Anchor text category filter" className="flex items-center gap-1.5 mb-3 overflow-x-auto pb-1 text-xs">
                   <button
                     type="button"
                     role="radio"
@@ -619,11 +619,11 @@ export function InternalLinkTopologyModal({
                 </div>
 
                 {/* Table */}
-                <div className="flex-1 border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/40 min-h-0 flex flex-col">
+                <div className="flex-1 border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/95 min-h-0 flex flex-col">
                   <div className="overflow-y-auto flex-1">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900">
-                        <tr className="border-b border-slate-200/80 dark:border-white/10 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <tr className="border-b border-slate-200/80 dark:border-white/10 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                           <th className="py-2.5 px-4">Anchor Text</th>
                           <th className="py-2.5 px-3">Classification</th>
                           <th className="py-2.5 px-4">Destination Target</th>
@@ -650,7 +650,7 @@ export function InternalLinkTopologyModal({
 
                               <td className="py-3 px-3">
                                 <span
-                                  className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                                  className={`inline-block px-2 py-0.5 rounded text-xs font-semibold border ${
                                     categoryBadgeClasses[link.detailedAnchorCategory]
                                   }`}
                                 >
@@ -658,13 +658,13 @@ export function InternalLinkTopologyModal({
                                 </span>
                               </td>
 
-                              <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400 max-w-sm truncate text-[11px]">
+                              <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400 max-w-sm truncate text-xs">
                                 {link.cleanDestinationPath}
                               </td>
 
                               <td className="py-3 px-3">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                  className={`px-1.5 py-0.5 rounded text-xs font-medium ${
                                     link.isNofollow
                                       ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                                       : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -706,11 +706,11 @@ export function InternalLinkTopologyModal({
                   Side-by-side internal linking architecture comparison across all audited URLs in this SERP:
                 </div>
 
-                <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/40">
+                <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs bg-white dark:bg-slate-900/95">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/80 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                           <th className="py-2.5 px-4">Page Host / URL</th>
                           <th className="py-2.5 px-3">Internal Links</th>
                           <th className="py-2.5 px-3">Density (/1k words)</th>
@@ -739,7 +739,7 @@ export function InternalLinkTopologyModal({
                                 <td className="py-3 px-4 max-w-xs truncate">
                                   <div className="flex items-center gap-1.5">
                                     {isCurrent && (
-                                      <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-indigo-500 text-white">
+                                      <span className="px-1.5 py-0.2 rounded text-xs font-bold uppercase bg-indigo-500 text-white">
                                         You
                                       </span>
                                     )}
@@ -747,7 +747,7 @@ export function InternalLinkTopologyModal({
                                       {comp.host}
                                     </span>
                                   </div>
-                                  <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate">
                                     {comp.url}
                                   </div>
                                 </td>
@@ -759,7 +759,7 @@ export function InternalLinkTopologyModal({
                                 </td>
 
                                 <td className="py-3 px-3">
-                                  <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                                  <span className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
                                     {comp.internalLinkDensity} / 1k
                                   </span>
                                 </td>
@@ -770,7 +770,7 @@ export function InternalLinkTopologyModal({
                                   </span>
                                 </td>
 
-                                <td className="py-3 px-3 font-mono text-[11px] text-slate-500">
+                                <td className="py-3 px-3 font-mono text-xs text-slate-500">
                                   {comp.internalExternalRatio}
                                 </td>
 
@@ -779,7 +779,7 @@ export function InternalLinkTopologyModal({
                                     {comp.topAnchors.map((anc, ai) => (
                                       <span
                                         key={ai}
-                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-slate-300 font-medium truncate max-w-[120px]"
+                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 font-medium truncate max-w-[140px]"
                                         title={anc}
                                       >
                                         &quot;{anc}&quot;
@@ -800,10 +800,10 @@ export function InternalLinkTopologyModal({
           </div>
 
           {/* RIGHT / INTELLIGENCE RADAR PANEL (w-full lg:w-[410px] xl:w-[440px]) */}
-          <div className="w-full lg:w-[410px] xl:w-[440px] flex flex-col bg-slate-50/50 dark:bg-slate-900/40 overflow-y-auto">
+          <div className="w-full lg:w-[410px] xl:w-[440px] flex flex-col bg-slate-50 dark:bg-slate-900/95 overflow-y-auto">
             
             {/* Health Score & Circular Gauge */}
-            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-slate-900/70">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900/95">
               <div className="flex items-center justify-between gap-4">
                 
                 {/* Radial Gauge */}
@@ -835,7 +835,7 @@ export function InternalLinkTopologyModal({
                     <span className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight tabular-nums">
                       {topology.healthScore.score}
                     </span>
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 -mt-0.5">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 -mt-0.5">
                       Health
                     </span>
                   </div>
@@ -858,7 +858,7 @@ export function InternalLinkTopologyModal({
 
               {/* Anchor Distribution Stacked Bar */}
               <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2 text-xs">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   Anchor Text Distribution Breakdown
                 </span>
 
@@ -892,7 +892,7 @@ export function InternalLinkTopologyModal({
                 </div>
 
                 {/* Legend */}
-                <div className="grid grid-cols-2 gap-y-1 gap-x-2 text-[11px] text-slate-600 dark:text-slate-400 pt-1">
+                <div className="grid grid-cols-2 gap-y-1 gap-x-2 text-xs text-slate-600 dark:text-slate-400 pt-1">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-purple-500" />
                     <span>Exact: {topology.anchorBreakdown.exactPct}% ({topology.anchorBreakdown.exactCount})</span>
@@ -916,11 +916,11 @@ export function InternalLinkTopologyModal({
             {/* Anchor Gaps (Competitor Opportunities) */}
             {topology.anchorGaps.length > 0 && (
               <div className="p-4 border-b border-slate-200/80 dark:border-white/10 bg-slate-100/40 dark:bg-slate-900/30 space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                   Competitor Anchor Opportunities (Gaps)
                 </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   Descriptive anchors competitors use to pass topical relevance that your page currently lacks:
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -928,7 +928,7 @@ export function InternalLinkTopologyModal({
                     <button
                       key={i}
                       onClick={() => handleCopyText(gap)}
-                      className="px-2 py-0.5 rounded-md text-[11px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 hover:border-indigo-500 text-slate-700 dark:text-slate-300 flex items-center gap-1 transition-colors"
+                      className="px-2 py-0.5 rounded-md text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 hover:border-indigo-500 text-slate-700 dark:text-slate-300 flex items-center gap-1 transition-colors"
                       title="Click to copy recommended anchor"
                     >
                       <span>&quot;{gap}&quot;</span>
@@ -946,7 +946,7 @@ export function InternalLinkTopologyModal({
                   <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                   AI Topic Cluster Architect
                 </span>
-                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">
                   Gemini AI
                 </span>
               </div>
@@ -983,16 +983,16 @@ export function InternalLinkTopologyModal({
               {aiResult && (
                 <div className="mt-2 p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] space-y-3 text-xs overflow-y-auto">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider text-[11px]">
+                    <span className="font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider text-xs">
                       Cluster Role: {aiResult.clusterRole.toUpperCase()}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Recommended Spoke Pages:
                     </div>
-                    <ul className="list-disc list-inside space-y-0.5 text-slate-600 dark:text-slate-400 text-[11px]">
+                    <ul className="list-disc list-inside space-y-0.5 text-slate-600 dark:text-slate-400 text-xs">
                       {aiResult.recommendedSpokes.map((spoke, sIdx) => (
                         <li key={sIdx}>{spoke}</li>
                       ))}
@@ -1000,7 +1000,7 @@ export function InternalLinkTopologyModal({
                   </div>
 
                   <div className="space-y-2 pt-2 border-t border-indigo-500/20">
-                    <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Contextual Link Placements:
                     </div>
                     {aiResult.recommendedInternalLinks.map((rec, rIdx) => (
@@ -1010,16 +1010,16 @@ export function InternalLinkTopologyModal({
                       >
                         <div className="flex items-center justify-between font-semibold text-indigo-600 dark:text-indigo-400">
                           <span>&quot;{rec.anchorText}&quot;</span>
-                          <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                             {rec.suggestedUrlPath}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 italic">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 italic">
                           &quot;{rec.contextSentence}&quot;
                         </p>
                         <button
                           onClick={() => handleCopyText(rec.contextSentence)}
-                          className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 pt-0.5"
+                          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 pt-0.5"
                         >
                           <Copy className="w-2.5 h-2.5" />
                           <span>Copy Sentence</span>
@@ -1029,7 +1029,7 @@ export function InternalLinkTopologyModal({
                   </div>
 
                   {aiResult.topicalAuthorityTip && (
-                    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300">
+                    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
                       <strong>Topical Authority Tip:</strong> {aiResult.topicalAuthorityTip}
                     </div>
                   )}

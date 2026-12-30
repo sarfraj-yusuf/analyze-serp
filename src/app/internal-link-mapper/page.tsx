@@ -326,7 +326,7 @@ export default function InternalLinkMapperPage() {
           </div>
 
           {/* Top Workbench Header */}
-          <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-slate-900/60 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-slate-900/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <Network className="w-3.5 h-3.5" />
@@ -362,7 +362,7 @@ export default function InternalLinkMapperPage() {
           {/* Workbench Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-slate-900/30 text-xs">
             <div className="p-3.5 sm:px-6 border-r border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Internal Links</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Internal Links</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.internalCount}
                 <span className="text-xs text-slate-400 font-normal ml-1">
@@ -372,7 +372,7 @@ export default function InternalLinkMapperPage() {
             </div>
 
             <div className="p-3.5 sm:px-6 border-r border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Destination Hubs</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Destination Hubs</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.targetHubs.length}
                 <span className="text-xs text-slate-400 font-normal ml-1">clusters</span>
@@ -380,7 +380,7 @@ export default function InternalLinkMapperPage() {
             </div>
 
             <div className="p-3.5 sm:px-6 border-r border-slate-200/80 dark:border-white/10">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Link Density</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Link Density</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {topology.internalDensityPer1kWords}
                 <span className="text-xs text-slate-400 font-normal ml-1">/ 1k words</span>
@@ -388,7 +388,7 @@ export default function InternalLinkMapperPage() {
             </div>
 
             <div className="p-3.5 sm:px-6">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Dofollow Equity</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Dofollow Equity</div>
               <div className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {(() => {
                   const total = topology.detailedLinks.length;
@@ -461,7 +461,7 @@ export default function InternalLinkMapperPage() {
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-white/10 text-[11px] font-semibold text-slate-500 uppercase">
+                      <tr className="border-b border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-500 uppercase">
                         <th className="py-2 px-3">Target Path</th>
                         <th className="py-2 px-3">Links</th>
                         <th className="py-2 px-3">Share</th>
@@ -483,7 +483,7 @@ export default function InternalLinkMapperPage() {
                           <td className="py-2.5 px-3 max-w-xs">
                             <div className="flex flex-wrap gap-1">
                               {hub.uniqueAnchors.slice(0, 2).map((a, i) => (
-                                <span key={i} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-slate-300 truncate max-w-[120px]">
+                                <span key={i} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
                                   &quot;{a}&quot;
                                 </span>
                               ))}
@@ -500,7 +500,7 @@ export default function InternalLinkMapperPage() {
               {activeMainTab === 'all-links' && (
                 <div className="flex-1 flex flex-col p-4 min-h-0 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 overflow-x-auto text-[10px]">
+                    <div className="flex items-center gap-1 overflow-x-auto text-xs">
                       <button
                         onClick={() => setAnchorFilter('all')}
                         className={`px-2 py-0.5 rounded-full cursor-pointer ${anchorFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
@@ -543,14 +543,14 @@ export default function InternalLinkMapperPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Filter anchor or URL..."
-                      className="px-2.5 py-1 rounded-lg text-[11px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 outline-none focus:border-emerald-500 w-44"
+                      className="px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 outline-none focus:border-emerald-500 w-44"
                     />
                   </div>
 
                   <div className="flex-1 overflow-y-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-white/10 text-[11px] font-semibold text-slate-500 uppercase">
+                        <tr className="border-b border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-500 uppercase">
                           <th className="py-2 px-3">Anchor Text</th>
                           <th className="py-2 px-3">Classification</th>
                           <th className="py-2 px-3">Target Path</th>
@@ -563,11 +563,11 @@ export default function InternalLinkMapperPage() {
                               &quot;{l.text}&quot;
                             </td>
                             <td className="py-2.5 px-3">
-                              <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-semibold border ${categoryBadgeClasses[l.detailedAnchorCategory]}`}>
+                              <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold border ${categoryBadgeClasses[l.detailedAnchorCategory]}`}>
                                 {l.detailedAnchorCategory}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 truncate max-w-xs">
+                            <td className="py-2.5 px-3 font-mono text-xs text-slate-500 truncate max-w-xs">
                               {l.cleanDestinationPath}
                             </td>
                           </tr>
@@ -615,25 +615,25 @@ export default function InternalLinkMapperPage() {
                     <div className="space-y-4 text-xs">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                          <div className="text-[11px] text-slate-500">Pages Crawled</div>
+                          <div className="text-xs text-slate-500">Pages Crawled</div>
                           <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100">
                             {crawlReport.pagesCrawled}
                           </div>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                          <div className="text-[11px] text-slate-500">Broken (4xx/5xx)</div>
+                          <div className="text-xs text-slate-500">Broken (4xx/5xx)</div>
                           <div className={`text-lg font-bold font-mono ${crawlReport.brokenPages.length > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                             {crawlReport.brokenPages.length}
                           </div>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                          <div className="text-[11px] text-slate-500">Orphan Sitemap URLs</div>
+                          <div className="text-xs text-slate-500">Orphan Sitemap URLs</div>
                           <div className={`text-lg font-bold font-mono ${crawlReport.orphanSitemapUrls.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                             {crawlReport.orphanSitemapUrls.length}
                           </div>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                          <div className="text-[11px] text-slate-500">Duplicate Meta/H1</div>
+                          <div className="text-xs text-slate-500">Duplicate Meta/H1</div>
                           <div className="text-lg font-bold font-mono text-slate-800 dark:text-slate-100">
                             {crawlReport.duplicateTitles.length + crawlReport.duplicateDescriptions.length + crawlReport.duplicateH1s.length}
                           </div>
@@ -645,7 +645,7 @@ export default function InternalLinkMapperPage() {
                           <div className="font-semibold text-amber-800 dark:text-amber-300">
                             Sitemap URLs Without Discovered Internal Links ({crawlReport.orphanSitemapUrls.length})
                           </div>
-                          <div className="space-y-1 max-h-28 overflow-y-auto font-mono text-[11px]">
+                          <div className="space-y-1 max-h-28 overflow-y-auto font-mono text-xs">
                             {crawlReport.orphanSitemapUrls.slice(0, 15).map((u, idx) => (
                               <div key={idx} className="truncate text-slate-700 dark:text-slate-300">
                                 {u}
@@ -658,7 +658,7 @@ export default function InternalLinkMapperPage() {
                       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-[11px] font-semibold text-slate-500 uppercase">
+                            <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-semibold text-slate-500 uppercase">
                               <th className="py-2 px-3">Crawled URL</th>
                               <th className="py-2 px-3 text-center">Status</th>
                               <th className="py-2 px-3 text-center">Depth</th>
@@ -674,7 +674,7 @@ export default function InternalLinkMapperPage() {
                                   {p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
                                 </td>
                                 <td className="py-2 px-3 text-center font-mono">
-                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${p.statusCode >= 200 && p.statusCode < 300 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'}`}>
+                                  <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${p.statusCode >= 200 && p.statusCode < 300 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'}`}>
                                     {p.statusCode || 'ERR'}
                                   </span>
                                 </td>
@@ -696,9 +696,9 @@ export default function InternalLinkMapperPage() {
             </div>
 
             {/* Right Gauge and Anchor Distribution Column */}
-            <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col bg-slate-50/50 dark:bg-slate-900/40 p-4 space-y-4 overflow-y-auto">
+            <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col bg-slate-50 dark:bg-slate-900/95 p-4 space-y-4 overflow-y-auto">
               {/* Score card */}
-              <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 flex items-center gap-4">
+              <div className="p-4 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center gap-4">
                 <div className="relative flex items-center justify-center shrink-0">
                   <svg className="w-20 h-20 transform -rotate-90">
                     <circle
@@ -727,15 +727,15 @@ export default function InternalLinkMapperPage() {
                     <span className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
                       {topology.healthScore.score}
                     </span>
-                    <span className="text-[8px] font-semibold text-slate-400 uppercase -mt-0.5">Health</span>
+                    <span className="text-xs font-semibold text-slate-400 uppercase -mt-0.5">Health</span>
                   </div>
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold border mb-1 ${scoreBadgeColors}`}>
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-semibold border mb-1 ${scoreBadgeColors}`}>
                     {topology.healthScore.ratingLabel}
                   </span>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     {topology.healthScore.isOverOptimized
                       ? 'High exact match risk detected.'
                       : 'Internal links are naturally balanced.'}
@@ -744,8 +744,8 @@ export default function InternalLinkMapperPage() {
               </div>
 
               {/* Stacked bar */}
-              <div className="p-4 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 space-y-2 text-xs">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+              <div className="p-4 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900 space-y-2 text-xs">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
                   Anchor Distribution
                 </span>
 
@@ -757,7 +757,7 @@ export default function InternalLinkMapperPage() {
                   <div className="bg-amber-500" style={{ width: `${topology.anchorBreakdown.nakedPct}%` }} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-500 pt-1">
+                <div className="grid grid-cols-2 gap-1 text-xs text-slate-500 pt-1">
                   <div>Exact: {topology.anchorBreakdown.exactPct}%</div>
                   <div>Partial: {topology.anchorBreakdown.partialPct}%</div>
                   <div>Branded: {topology.anchorBreakdown.brandedPct}%</div>
@@ -767,7 +767,7 @@ export default function InternalLinkMapperPage() {
 
               {/* Dynamic Hub & Descriptive Anchor Suggestions */}
               <div className="p-4 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.04] space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
+                <span className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
                   <Sparkles className="w-3 h-3" />
                   Anchor Recommendations
                 </span>
@@ -781,7 +781,7 @@ export default function InternalLinkMapperPage() {
                     .slice(0, 3);
                   return (
                     <>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
                         {genericOrNaked.length > 0
                           ? `Replace ${genericOrNaked.length} generic/naked-URL link(s) on this page with descriptive phrases like:`
                           : 'Strong descriptive anchors detected across your top internal destination hubs:'}
@@ -793,7 +793,7 @@ export default function InternalLinkMapperPage() {
                         ).map((sample, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-[10px] font-medium text-slate-700 dark:text-slate-300 truncate max-w-[180px]"
+                            className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-300 truncate max-w-[180px]"
                           >
                             &quot;{sample}&quot;
                           </span>
@@ -822,7 +822,7 @@ export default function InternalLinkMapperPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">
                 1
               </div>
@@ -834,7 +834,7 @@ export default function InternalLinkMapperPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">
                 2
               </div>
@@ -846,7 +846,7 @@ export default function InternalLinkMapperPage() {
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
+            <div className="p-5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs space-y-3">
               <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
                 3
               </div>
@@ -931,7 +931,7 @@ export default function InternalLinkMapperPage() {
               return (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/60 overflow-hidden transition-colors"
+                  className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}

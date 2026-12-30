@@ -367,7 +367,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
       >
         
         {/* Header Bar */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-slate-900/60">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-50 dark:bg-slate-900/95">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
               <FileCode className="w-5 h-5" />
@@ -377,7 +377,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 <h3 id="schema-modal-title" className="text-base font-bold text-slate-800 dark:text-slate-100">
                   JSON-LD Schema Builder &amp; Validator
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                   Schema.org
                 </span>
               </div>
@@ -487,7 +487,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                       FAQ Items ({faqs.length})
                     </h4>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                       Semantic Q&amp;A Markup
                     </span>
                   </div>
@@ -506,7 +506,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 {availableQuestions.length > 0 && (
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-white/5 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                         <span>Detected Questions from Headings ({availableQuestions.length}):</span>
                       </span>
@@ -517,7 +517,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                           key={idx}
                           type="button"
                           onClick={() => handleAddFaq(q, '')}
-                          className="px-2 py-1 rounded text-[10px] font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-1 rounded text-xs font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all flex items-center gap-1 cursor-pointer"
                           title="Click to add this question"
                         >
                           <Plus className="w-2.5 h-2.5" />
@@ -563,7 +563,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                           className="p-3.5 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200/90 dark:border-white/10 space-y-2.5 shadow-2xs group transition-colors"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                               Question #{index + 1}
                             </span>
                             <div className="flex items-center gap-1">
@@ -614,14 +614,14 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                           {/* Answer Textarea + AI Generate Button */}
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                                 Accepted Answer
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleAiDraftAnswer(faq.id, faq.question)}
                                 disabled={isAiGenerating || !faq.question.trim()}
-                                className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 title="Draft concise search-friendly answer with AI"
                               >
                                 {isAiGenerating ? (
@@ -662,7 +662,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                     Article &amp; Publisher Details
                   </h4>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     Google Discover &amp; E-E-A-T
                   </span>
                 </div>
@@ -670,7 +670,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                 <div className="space-y-3">
                   {/* Headline */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Article Headline (Max 110 chars)
                     </label>
                     <input
@@ -682,14 +682,14 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                       placeholder="e.g. The Complete Guide to Technical SEO in 2026"
                       className="w-full px-3 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     />
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                       {articleData.headline.length} / 110 characters
                     </span>
                   </div>
 
                   {/* Description */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Meta / Article Description
                     </label>
                     <textarea
@@ -706,7 +706,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   {/* Canonical URL & Image */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Canonical Article URL
                       </label>
                       <input
@@ -720,7 +720,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Featured Image URL
                       </label>
                       <input
@@ -738,7 +738,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   {/* Author Name & Type */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Author Name
                       </label>
                       <input
@@ -752,7 +752,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Author Type
                       </label>
                       <select
@@ -774,7 +774,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   {/* Dates */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Date Published
                       </label>
                       <input
@@ -787,7 +787,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         Date Modified
                       </label>
                       <input
@@ -875,7 +875,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
               {/* Tab 1: Google SERP Preview */}
               {activeTab === 'SERP_PREVIEW' && (
                 <div className="space-y-4">
-                  <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center justify-between">
                     <span>Google Search Result Snippet Simulation</span>
                     <span className="text-slate-500 dark:text-slate-400 font-medium">Semantic Q&amp;A Entities</span>
                   </div>
@@ -884,13 +884,13 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                   <div className="p-4 rounded-xl bg-white dark:bg-[#202124] border border-slate-200 dark:border-slate-800 space-y-2 shadow-xs">
                     {/* Breadcrumb row */}
                     <div className="flex items-center gap-2 text-[12px] leading-tight">
-                      <div className="w-4 h-4 rounded-full bg-indigo-100 dark:bg-slate-700 flex items-center justify-center text-[9px] font-bold text-indigo-700 dark:text-indigo-300">
+                      <div className="w-4 h-4 rounded-full bg-indigo-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         {displayHost.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex items-center gap-1 text-[#202124] dark:text-[#dadce0] font-sans truncate">
                         <span className="text-[12px] font-medium">{displayHost}</span>
                         <span className="text-slate-400 dark:text-slate-600">›</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                           {mode === 'FAQ' ? 'faq' : 'article'}
                         </span>
                       </div>
@@ -911,7 +911,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                     {/* FAQ Semantic Entities Preview */}
                     {faqs.filter((f) => f.question.trim().length > 0).length > 0 && (
                       <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-0.5">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 pb-0.5">
                           Semantic Q&amp;A Content Entities:
                         </div>
                         {faqs
@@ -938,7 +938,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                                   )}
                                 </button>
                                 {isExpanded && (
-                                  <div className="p-2.5 pt-1 text-[11px] text-[#4d5156] dark:text-[#bdc1c6] border-t border-slate-200/60 dark:border-slate-700/40 bg-white dark:bg-[#202124] leading-relaxed">
+                                  <div className="p-2.5 pt-1 text-xs text-[#4d5156] dark:text-[#bdc1c6] border-t border-slate-200/60 dark:border-slate-700/40 bg-white dark:bg-[#202124] leading-relaxed">
                                     {faq.answer.trim() || (
                                       <span className="italic text-slate-500 dark:text-slate-400">
                                         (No answer provided yet. Add an answer in the editor to preview.)
@@ -965,7 +965,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
               {/* Tab 2, 3, 4: Code Output */}
               {(activeTab === 'CODE_HTML' || activeTab === 'CODE_RAW' || activeTab === 'CODE_REACT') && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
                     <span>
                       {activeTab === 'CODE_HTML'
                         ? 'WordPress, Webflow & Static HTML'
@@ -978,7 +978,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                     </span>
                   </div>
 
-                  <pre className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[380px] border border-slate-800 select-all">
+                  <pre className="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-200 font-mono text-xs leading-relaxed overflow-x-auto max-h-[380px] border border-slate-800 select-all">
                     <code>{getOutputText(activeTab)}</code>
                   </pre>
                 </div>
@@ -1000,7 +1000,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                             ? 'Google Schema Conformance Passed'
                             : 'Schema Validation Action Items'}
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                           {activeValidation.issues.length} check
                           {activeValidation.issues.length === 1 ? '' : 's'} reported
                         </div>
@@ -1011,7 +1011,7 @@ export const JsonLdSchemaModal: React.FC<JsonLdSchemaModalProps> = ({
                       <div className="text-lg font-mono font-black text-slate-800 dark:text-slate-100">
                         {activeValidation.score}/100
                       </div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                      <div className="text-xs font-mono uppercase tracking-wider text-slate-500">
                         Health Score
                       </div>
                     </div>

@@ -19,16 +19,16 @@ export const TechnicalHygieneCard: React.FC<TechnicalHygieneCardProps> = ({ tech
   const isHealthy = isCrawlable && isIndexable && hasHttps && hasCanonicalMatch;
 
   return (
-    <div className="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/[0.06] shadow-2xs space-y-5 h-full flex flex-col justify-between">
+    <div className="rounded-2xl p-6 sm:p-7 bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-white/10 shadow-xs space-y-5 h-full flex flex-col justify-between">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
           <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <ShieldCheck className="size-4 text-emerald-500 shrink-0" />
             <span>Basic Page Health</span>
             <SEOExplanationTooltip text="Checks that search engines can reach, read, and safely list your page in Google." />
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-[13px] text-slate-600 dark:text-slate-300 mt-1">
             Making sure Google can find and read your page before you work on content.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const TechnicalHygieneCard: React.FC<TechnicalHygieneCardProps> = ({ tech
             <div className={`text-xs font-medium ${isCrawlable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {isCrawlable ? 'Page Loaded (200 OK)' : 'Unreachable / Blocked'}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {isCrawlable
                 ? 'Your page loads properly so search engines can read it.'
                 : 'Your page could not be reached or returned an empty response.'}
@@ -89,7 +89,7 @@ export const TechnicalHygieneCard: React.FC<TechnicalHygieneCardProps> = ({ tech
             <div className={`text-xs font-medium ${isIndexable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {isIndexable ? 'Yes, Indexable' : 'Blocked (noindex)'}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {isIndexable
                 ? 'Your page allows Google to show it in search results.'
                 : 'A "noindex" tag or robots rule is hiding this page from Google.'}
@@ -113,7 +113,7 @@ export const TechnicalHygieneCard: React.FC<TechnicalHygieneCardProps> = ({ tech
             <div className={`text-xs font-medium ${hasHttps ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {hasHttps ? 'HTTPS Active' : 'Not Secure (HTTP)'}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {hasHttps
                 ? 'Your site uses a valid SSL certificate (HTTPS).'
                 : 'Missing HTTPS. Browsers may warn visitors that the site is not secure.'}
@@ -137,7 +137,7 @@ export const TechnicalHygieneCard: React.FC<TechnicalHygieneCardProps> = ({ tech
             <div className={`text-xs font-medium ${hasCanonicalMatch ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
               {hasCanonicalMatch ? 'Matches This Page' : 'Points Elsewhere'}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
               {hasCanonicalMatch
                 ? 'Canonical tag confirms this is the main version of the page.'
                 : 'Canonical tag points to another URL, which can split ranking credit.'}

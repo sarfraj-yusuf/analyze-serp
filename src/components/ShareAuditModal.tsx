@@ -151,7 +151,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               <Share2 className="size-3" />
               <span>Shareable Audit Hub</span>
             </div>
@@ -182,7 +182,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
         <div className="space-y-1.5">
           <label htmlFor="share-direct-url" className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
             <span>Direct Audit URL:</span>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-normal">
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-normal">
               1-Click Shareable Link
             </span>
           </label>
@@ -222,7 +222,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
 
         {/* Section 2: Direct Social & Messaging Channels */}
         <div className="space-y-2">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Send Directly To:
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -291,7 +291,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
         {/* Section 3: Formatted Summary for Team / Slack / Jira */}
         <div className="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Formatted Summary (Slack / Jira):
             </span>
             <button
@@ -313,7 +313,7 @@ export const ShareAuditModal: React.FC<ShareAuditModalProps> = ({
               )}
             </button>
           </div>
-          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap select-all">
+          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/10 text-xs font-mono text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap select-all">
             {summaryText}
           </div>
         </div>
