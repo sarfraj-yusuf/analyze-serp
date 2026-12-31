@@ -749,6 +749,15 @@ export async function initDatabaseTables(): Promise<void> {
       `);
 
       await connection.query(`
+        CREATE TABLE IF NOT EXISTS domain_authority_cache (
+          host_key VARCHAR(255) PRIMARY KEY,
+          result_json LONGTEXT NOT NULL,
+          expires_at BIGINT NOT NULL,
+          INDEX idx_domain_auth_expires (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+
+      await connection.query(`
         CREATE TABLE IF NOT EXISTS crawl_jobs (
           id VARCHAR(64) PRIMARY KEY,
           user_email VARCHAR(255) NULL,
@@ -5623,6 +5632,135 @@ export async function getAdminBlogAnalyticsSummary(): Promise<AdminBlogAnalytics
     bySlug,
     dailyTrend: Array.from(dailyMap.values()),
   };
+}
+
+export async function getPersistentCachedDomainAuthorities(
+  hosts: string[]
+): Promise<Map<string, any>> {
+  const map = new Map<string, any>();
+  const cleanHosts = Array.from(
+    new Set(hosts.map((h) => h.trim().toLowerCase()).filter(Boolean))
+  ).slice(0, 100);
+  if (cleanHosts.length === 0) return map;
+
+  const db = getPool();
+  if (!db) return map;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const placeholders = cleanHosts.map(() => '?').join(', ');
+      const [rows] = (await connection.execute(
+        `SELECT host_key, result_json, expires_at FROM domain_authority_cache WHERE host_key IN (${placeholders})`,
+        cleanHosts
+      )) as any;
+
+      const now = Date.now();
+      const expiredHosts: string[] = [];
+      for (const row of Array.isArray(rows) ? rows : []) {
+        const hostKey = String(row.host_key || '').toLowerCase();
+        if (!hostKey) continue;
+        if (Number(row.expires_at) < now) {
+          expiredHosts.push(hostKey);
+          continue;
+        }
+        try {
+          map.set(hostKey, JSON.parse(row.result_json));
+        } catch {
+          // Ignore malformed JSON cache rows
+        }
+      }
+
+      if (expiredHosts.length > 0) {
+        const delPlaceholders = expiredHosts.map(() => '?').join(', ');
+        await connection
+          .execute(`DELETE FROM domain_authority_cache WHERE host_key IN (${delPlaceholders})`, expiredHosts)
+          .catch(() => {});
+      }
+    } finally {
+      connection.release();
+    }
+  } catch {
+    // Fail open if MySQL is temporarily unavailable
+  }
+
+  return map;
+}
+
+export async function setPersistentCachedDomainAuthorities(
+  entries: Array<{ host: string; info: unknown }>,
+  ttlMs: number = 7 * 24 * 60 * 60 * 1000
+): Promise<void> {
+  if (entries.length === 0) return;
+  const db = getPool();
+  if (!db) return;
+
+  const expiresAt = Date.now() + ttlMs;
+  const deduped = new Map<string, string>();
+  for (const entry of entries) {
+    const hostKey = entry.host.trim().toLowerCase().slice(0, 250);
+    if (!hostKey) continue;
+    deduped.set(hostKey, JSON.stringify(entry.info));
+  }
+  if (deduped.size === 0) return;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const valueRows = Array.from(deduped.entries());
+      const placeholders = valueRows.map(() => '(?, ?, ?)').join(', ');
+      const params: Array<string | number> = [];
+      for (const [hostKey, jsonStr] of valueRows) {
+        params.push(hostKey, jsonStr, expiresAt);
+      }
+      await connection.execute(
+        `INSERT INTO domain_authority_cache (host_key, result_json, expires_at)
+         VALUES ${placeholders}
+         ON DUPLICATE KEY UPDATE
+           result_json = VALUES(result_json),
+           expires_at = VALUES(expires_at)`,
+        params
+      );
+    } finally {
+      connection.release();
+    }
+  } catch (err) {
+    console.error('[DB Domain Authority Cache Error]:', err);
+  }
+}
+
+export async function peekDistributedRateLimitBucket(
+  bucketKey: string,
+  maxRequests: number
+): Promise<{ used: number; remaining: number; limit: number } | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  try {
+    await initDatabaseTables();
+    const connection = await db.getConnection();
+    try {
+      const [rows] = (await connection.execute(
+        `SELECT hits, window_reset_at FROM rate_limit_buckets WHERE bucket_key = ? LIMIT 1`,
+        [bucketKey.slice(0, 190)]
+      )) as any;
+      if (!rows || rows.length === 0 || Number(rows[0].window_reset_at || 0) <= Date.now()) {
+        return { used: 0, remaining: maxRequests, limit: maxRequests };
+      }
+      const hits = Math.max(0, Number(rows[0].hits) || 0);
+      return {
+        used: hits,
+        remaining: Math.max(0, maxRequests - hits),
+        limit: maxRequests,
+      };
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return null;
+  }
 }
 
 

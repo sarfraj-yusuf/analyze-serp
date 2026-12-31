@@ -172,17 +172,66 @@ export interface ContentFormatSignals {
   freshnessDate: string | null;
 }
 
+export interface DomainAuthorityPoint {
+  date: string;
+  score: number;
+}
+
 export interface DomainAuthorityInfo {
   domain: string;
   evaluatedHost?: string;
   isSubdomainScore?: boolean;
+  found?: boolean;
   pageRank: number; // 0 - 10 (OpenPageRank decimal)
   globalRank: number | null;
   referringDomains?: number | null;
   momentum6m?: number | null;
   momentum12m?: number | null;
   trendDirection?: 'rising' | 'stable' | 'declining';
+  historyPoints?: DomainAuthorityPoint[];
   source: 'openpagerank';
+}
+
+export interface BulkDomainAuthorityItem {
+  inputHost: string;
+  found: boolean;
+  isYourDomain: boolean;
+  authority: DomainAuthorityInfo;
+  cached: boolean;
+}
+
+export interface BulkDomainAuthoritySummary {
+  totalValid: number;
+  foundCount: number;
+  unrankedCount: number;
+  cachedCount: number;
+  freshCount: number;
+  medianPageRank: number | null;
+  avgPageRank: number | null;
+  avgReferringDomains: number | null;
+  strongestHost: string | null;
+  strongestPageRank: number | null;
+  risingCount: number;
+  decliningCount: number;
+  yourHost: string | null;
+  yourPageRank: number | null;
+  gapVsMedian: number | null;
+  gapVsStrongest: number | null;
+  verdict: 'Favorable' | 'Competitive' | 'Authority-Heavy' | null;
+}
+
+export interface BulkDomainAuthorityResponse {
+  success: true;
+  results: BulkDomainAuthorityItem[];
+  invalidInputs: string[];
+  duplicatesRemoved: number;
+  summary: BulkDomainAuthoritySummary;
+  quota: {
+    dailyUncachedLimit: number;
+    uncachedUsedToday: number;
+    uncachedRemainingToday: number;
+    cachedHitsThisRun: number;
+  };
 }
 
 export interface SpaDiagnostic {

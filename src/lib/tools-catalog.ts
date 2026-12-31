@@ -10,6 +10,7 @@ import {
   FileCheck,
   Palette,
   Link2,
+  Award,
 } from 'lucide-react';
 
 export type ToolCategory = 'all' | 'content' | 'technical' | 'accessibility';
@@ -30,9 +31,9 @@ export interface StandaloneToolItem {
 }
 
 export const TOOL_CATEGORIES = [
-  { id: 'all', label: 'All Tools', count: 10 },
+  { id: 'all', label: 'All Tools', count: 11 },
   { id: 'content', label: 'On-Page & Content', count: 4 },
-  { id: 'technical', label: 'Technical SEO', count: 4 },
+  { id: 'technical', label: 'Technical SEO', count: 5 },
   { id: 'accessibility', label: 'Accessibility & UX', count: 2 },
 ] as const;
 
@@ -92,6 +93,20 @@ export const STANDALONE_TOOLS: StandaloneToolItem[] = [
     hoverBorder: 'hover:border-purple-500/40',
     hoverText: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
     actionText: 'Check internal links',
+  },
+  {
+    id: 'domain-authority-checker',
+    title: 'Bulk Domain Authority',
+    description: 'Check Open PageRank (0-10), referring domains, subdomain strength, and 12m momentum trends.',
+    href: '/domain-authority-checker',
+    category: 'technical',
+    icon: Award,
+    iconBg: 'bg-emerald-500/10',
+    iconText: 'text-emerald-600 dark:text-emerald-400',
+    iconBorder: 'border-emerald-500/20',
+    hoverBorder: 'hover:border-emerald-500/40',
+    hoverText: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
+    actionText: 'Check authority',
   },
   {
     id: 'serp-snippet-preview',

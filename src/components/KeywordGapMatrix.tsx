@@ -23,6 +23,7 @@ import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
 import { AiSectionWriterModal } from './AiSectionWriterModal';
 import { AiTopicalGapModal } from './AiTopicalGapModal';
 import { Tooltip } from './Tooltip';
+import { urlsMatch } from '@/lib/url-utils';
 
 interface KeywordGapMatrixProps {
   results: SinglePageAudit[];
@@ -45,12 +46,24 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
     [results]
   );
 
+  const isBlueprint = auditMode === 'blueprint';
+
   const [targetUrl, setTargetUrl] = useState<string>(
-    initialTargetUrl || validResults[0]?.url || ''
+    isBlueprint ? '' : initialTargetUrl || validResults[0]?.url || ''
   );
   const [activeTab, setActiveTab] = useState<GapStatusTab>(
-    auditMode === 'blueprint' ? 'common' : 'yourGaps'
+    isBlueprint ? 'common' : 'yourGaps'
   );
+
+  useEffect(() => {
+    if (isBlueprint) {
+      setTargetUrl('');
+      setActiveTab((prev) => (prev === 'yourGaps' ? 'common' : prev));
+    } else {
+      const nextTarget = initialTargetUrl || validResults[0]?.url || '';
+      setTargetUrl(nextTarget);
+    }
+  }, [isBlueprint, initialTargetUrl, validResults]);
   const [activeGram, setActiveGram] = useState<NGramFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [copiedWords, setCopiedWords] = useState(false);
@@ -88,16 +101,27 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
   const [aiTargetKeyword, setAiTargetKeyword] = useState('');
   const [aiContext, setAiContext] = useState('');
 
-  const currentTargetUrl = targetUrl || validResults[0]?.url || '';
+  const matchedTargetAudit = useMemo(() => {
+    if (isBlueprint) return undefined;
+    if (targetUrl) {
+      return validResults.find((r) => urlsMatch(r.url, targetUrl));
+    }
+    return initialTargetUrl ? undefined : validResults[0];
+  }, [isBlueprint, validResults, targetUrl, initialTargetUrl]);
 
-  const targetAudit = useMemo(
-    () => validResults.find((r) => r.url === currentTargetUrl) || validResults[0],
-    [validResults, currentTargetUrl]
-  );
+  const hasUserTarget = Boolean(matchedTargetAudit);
+  const effectiveActiveTab: GapStatusTab =
+    !hasUserTarget && activeTab === 'yourGaps' ? 'common' : activeTab;
+
+  const currentTargetUrl = matchedTargetAudit?.url || validResults[0]?.url || '';
+  const targetAudit = matchedTargetAudit;
 
   const competitorAudits = useMemo(
-    () => validResults.filter((r) => r.url !== currentTargetUrl),
-    [validResults, currentTargetUrl]
+    () =>
+      matchedTargetAudit
+        ? validResults.filter((r) => !urlsMatch(r.url, matchedTargetAudit.url))
+        : validResults,
+    [validResults, matchedTargetAudit]
   );
 
   const gapAnalysis = useMemo(
@@ -116,7 +140,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
 
   // Primary list selection by status
   const baseList = useMemo(() => {
-    switch (activeTab) {
+    switch (effectiveActiveTab) {
       case 'yourGaps':
         return yourPageMissingGaps;
       case 'common':
@@ -127,7 +151,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
       default:
         return allItems;
     }
-  }, [activeTab, yourPageMissingGaps, commonCoreKeywords, keywordGaps, allItems]);
+  }, [effectiveActiveTab, yourPageMissingGaps, commonCoreKeywords, keywordGaps, allItems]);
 
   // Secondary filtering by N-Gram length & search term
   const filteredList = useMemo(() => {
@@ -248,7 +272,11 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             <span>Missing Keywords</span>
           </h4>
           <p className="text-[13px] text-slate-600 dark:text-slate-300">
-            Comparing {targetHost} against {validResults.length - 1} competitor{validResults.length - 1 > 1 ? 's' : ''}
+            {hasUserTarget
+              ? `Comparing ${targetHost} against ${validResults.length - 1} competitor${validResults.length - 1 > 1 ? 's' : ''}`
+              : !isBlueprint && initialTargetUrl
+              ? `Your page (${getHostname(initialTargetUrl)}) could not be crawled — comparing ${validResults.length} competitor${validResults.length > 1 ? 's' : ''}`
+              : `Comparing shared & niche keywords across ${validResults.length} top Google competitors`}
           </p>
         </div>
 
@@ -371,7 +399,15 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               <span>Primary Target Keyword: &ldquo;{targetKeywordSummary.keyword}&rdquo;</span>
             </div>
             <p className="text-[13px] text-slate-600 dark:text-slate-300">
-              Your page: <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.targetPageCount}</strong> mentions ({targetKeywordSummary.targetPageDensity}% density) &bull; Competitors avg <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.competitorAvgDensity}%</strong> (max {targetKeywordSummary.competitorMaxDensity}%).
+              {hasUserTarget ? (
+                <>
+                  Your page: <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.targetPageCount}</strong> mentions ({targetKeywordSummary.targetPageDensity}% density) &bull; Competitors avg <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.competitorAvgDensity}%</strong> (max {targetKeywordSummary.competitorMaxDensity}%).
+                </>
+              ) : (
+                <>
+                  Top competitors avg <strong className="font-mono text-slate-900 dark:text-slate-100">{targetKeywordSummary.competitorAvgDensity}%</strong> density (max {targetKeywordSummary.competitorMaxDensity}%).
+                </>
+              )}
             </p>
           </div>
           <button
@@ -386,8 +422,9 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
       )}
 
       {/* 2. Quiet Overview KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Missing Gaps Card */}
+      <div className={`grid grid-cols-1 ${hasUserTarget ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
+        {/* Missing Gaps Card (only when a valid user page is part of the audit) */}
+        {hasUserTarget && (
         <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] flex flex-col justify-between space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
@@ -408,6 +445,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             Good opportunities to work into your headings and paragraphs.
           </p>
         </div>
+        )}
 
         {/* Common Core Topics Card */}
         <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/50 dark:border-white/[0.05] flex flex-col justify-between space-y-1.5">
@@ -459,10 +497,11 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
         {/* Primary Status Segmented Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/60 dark:border-white/[0.06] overflow-x-auto scrollbar-none">
+            {hasUserTarget && (
             <button
               onClick={() => setActiveTab('yourGaps')}
               className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'yourGaps'
+                effectiveActiveTab === 'yourGaps'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
               }`}
@@ -470,11 +509,12 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
               <span>Missing on Your Page ({yourPageMissingGaps.length})</span>
             </button>
+            )}
 
             <button
               onClick={() => setActiveTab('common')}
               className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'common'
+                effectiveActiveTab === 'common'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
               }`}
@@ -486,7 +526,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             <button
               onClick={() => setActiveTab('allGaps')}
               className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'allGaps'
+                effectiveActiveTab === 'allGaps'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
               }`}
@@ -497,7 +537,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
             <button
               onClick={() => setActiveTab('all')}
               className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'all'
+                effectiveActiveTab === 'all'
                   ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white font-semibold border border-slate-200/50 dark:border-white/[0.06]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
               }`}
@@ -616,51 +656,54 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
               </th>
 
               {/* URL Columns */}
-              {validResults.map((r, idx) => {
-                const isTarget = r.url === currentTargetUrl;
-                const hostname = getHostname(r.url);
-                return (
-                  <th
-                    key={idx}
-                    scope="col"
-                    className={`py-3 px-3 text-center w-44 min-w-[150px] max-w-[180px] border-r border-slate-200/80 dark:border-white/5 ${
-                      isTarget ? 'bg-emerald-50/60 dark:bg-emerald-950/20' : ''
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setTargetUrl(r.url)}
-                      aria-label={`Set ${hostname} as Target Page`}
-                      title={`Click to analyze keyword gaps against ${hostname}`}
-                      className={`w-full py-1 px-2 rounded-lg flex flex-col items-center gap-0.5 transition-colors cursor-pointer ${
-                        isTarget
-                          ? 'bg-emerald-500/10 border border-emerald-500/30'
-                          : 'hover:bg-slate-200/60 dark:hover:bg-white/10'
+              {(() => {
+                let compCounter = 0;
+                return validResults.map((r, idx) => {
+                  const isUserUrl = hasUserTarget && urlsMatch(r.url, currentTargetUrl);
+                  const isBaselinePreview = !hasUserTarget && false;
+                  if (!isUserUrl) compCounter += 1;
+                  const hostname = getHostname(r.url);
+                  return (
+                    <th
+                      key={idx}
+                      scope="col"
+                      className={`py-3 px-3 text-center w-44 min-w-[150px] max-w-[180px] border-r border-slate-200/80 dark:border-white/5 ${
+                        isUserUrl ? 'bg-emerald-50/60 dark:bg-emerald-950/20' : ''
                       }`}
                     >
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                          isTarget
-                            ? 'bg-emerald-500 text-slate-950 flex items-center gap-1'
-                            : 'text-slate-600 dark:text-slate-400 bg-slate-200/70 dark:bg-white/10'
+                      <div
+                        className={`w-full py-1 px-2 rounded-lg flex flex-col items-center gap-0.5 ${
+                          isUserUrl
+                            ? 'bg-emerald-500/10 border border-emerald-500/30'
+                            : isBaselinePreview
+                            ? 'bg-slate-100 dark:bg-white/10'
+                            : ''
                         }`}
                       >
-                        {isTarget ? (
-                          <>
-                            <Target className="w-2.5 h-2.5" />
-                            <span>Your Page</span>
-                          </>
-                        ) : (
-                          `Competitor #${idx}`
-                        )}
-                      </span>
-                      <div className="truncate max-w-[130px] text-slate-800 dark:text-slate-100 font-bold text-xs mt-0.5">
-                        {hostname}
+                        <span
+                          className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
+                            isUserUrl
+                              ? 'bg-emerald-500 text-slate-950 flex items-center gap-1'
+                              : 'text-slate-600 dark:text-slate-400 bg-slate-200/70 dark:bg-white/10'
+                          }`}
+                        >
+                          {isUserUrl ? (
+                            <>
+                              <Target className="w-3 h-3" />
+                              <span>Your Page</span>
+                            </>
+                          ) : (
+                            `Competitor #${compCounter}`
+                          )}
+                        </span>
+                        <div className="truncate max-w-[130px] text-slate-800 dark:text-slate-100 font-bold text-xs mt-0.5">
+                          {hostname}
+                        </div>
                       </div>
-                    </button>
-                  </th>
-                );
-              })}
+                    </th>
+                  );
+                });
+              })()}
 
               {/* Status Indicator Header */}
               <th scope="col" className="py-3 px-4 text-center w-36 shrink-0 font-semibold text-slate-600 dark:text-slate-300 text-xs">
@@ -708,7 +751,7 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
                     const data = item.presenceMap[r.url];
                     const density = data ? data.density : 0;
                     const count = data ? data.count : 0;
-                    const isTarget = r.url === currentTargetUrl;
+                    const isTarget = hasUserTarget && urlsMatch(r.url, currentTargetUrl);
 
                     return (
                       <td
@@ -756,7 +799,23 @@ export const KeywordGapMatrix: React.FC<KeywordGapMatrixProps> = ({
 
                   {/* Target Status Indicator */}
                   <td className="py-2.5 px-4 text-center">
-                    {item.isTargetPageMissing ? (
+                    {!hasUserTarget ? (
+                      item.isCommonCore ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          <span>Shared</span>
+                        </span>
+                      ) : item.missingInUrls.length > 0 ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                          <span>Gap ({item.missingInUrls.length} miss)</span>
+                        </span>
+                      ) : (
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          Covered
+                        </span>
+                      )
+                    ) : item.isTargetPageMissing ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                         <span>Missing (0%)</span>

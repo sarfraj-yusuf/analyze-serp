@@ -2,9 +2,10 @@
 
 import React, { useState, useMemo } from 'react';
 import { SEOExplanationTooltip } from '@/components/SEOExplanationTooltip';
-import { SinglePageAudit } from '@/types/seo';
+import { SinglePageAudit, AuditWorkspaceMode } from '@/types/seo';
 import { DetailedMatrixTabViewer } from '@/components/DetailedMatrixTabViewer';
 import { evaluateTargetKeywordOnPage } from '@/lib/target-keyword-analyzer';
+import { urlsMatch } from '@/lib/url-utils';
 import {
   Trophy,
   FileText,
@@ -32,11 +33,12 @@ interface ComparisonMatrixProps {
   results: SinglePageAudit[];
   targetUrl?: string;
   targetKeyword?: string;
+  auditMode?: AuditWorkspaceMode;
 }
 
 type MetricCategoryFilter = 'all' | 'technical' | 'content' | 'headings' | 'links';
 
-export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, targetUrl, targetKeyword }) => {
+export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, targetUrl, targetKeyword, auditMode = 'compare' }) => {
   const validResults = useMemo(
     () => (results || []).filter((r) => r.status === 'success'),
     [results]
@@ -47,13 +49,23 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
   const [showAnalytics, setShowAnalytics] = useState<boolean>(true);
   const [activeCategory, setActiveCategory] = useState<MetricCategoryFilter>('all');
 
-  const effectiveTargetUrl = targetUrl || validResults[0]?.url || '';
-  const targetAudit = validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
+  const isBlueprint = auditMode === 'blueprint';
+  const matchedTargetAudit = useMemo(() => {
+    if (isBlueprint) return undefined;
+    if (targetUrl) return validResults.find((r) => urlsMatch(r.url, targetUrl));
+    return validResults[0];
+  }, [isBlueprint, targetUrl, validResults]);
+
+  const effectiveTargetUrl = matchedTargetAudit?.url || '';
+  const isTargetAudit = (candidateUrl: string) =>
+    Boolean(effectiveTargetUrl && urlsMatch(candidateUrl, effectiveTargetUrl));
 
   // Organize results: Keep Target URL in column 1, then sort competitor URLs by the selected metric
   const sortedResults = useMemo(() => {
-    const target = validResults.find((r) => r.url === effectiveTargetUrl);
-    const competitors = validResults.filter((r) => r.url !== effectiveTargetUrl);
+    const target = matchedTargetAudit;
+    const competitors = matchedTargetAudit
+      ? validResults.filter((r) => !urlsMatch(r.url, matchedTargetAudit.url))
+      : validResults;
 
     if (sortMetric === 'none') {
       return target ? [target, ...competitors] : validResults;
@@ -76,7 +88,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
     });
 
     return target ? [target, ...sortedCompetitors] : sortedCompetitors;
-  }, [validResults, effectiveTargetUrl, sortMetric, sortOrder]);
+  }, [validResults, matchedTargetAudit, sortMetric, sortOrder]);
 
   if (!results || results.length < 2 || validResults.length < 2) return null;
 
@@ -219,7 +231,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
               </div>
               <div className="space-y-1.5 pt-1">
                 {validResults.map((r, idx) => {
-                  const isTarget = r.url === effectiveTargetUrl;
+                  const isTarget = isTargetAudit(r.url);
                   const host = getHostname(r.url);
                   const pct = maxWordCount > 0 ? Math.round((r.wordCount / maxWordCount) * 100) : 0;
                   return (
@@ -273,7 +285,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
               </div>
               <div className="space-y-1.5 pt-1">
                 {validResults.map((r, idx) => {
-                  const isTarget = r.url === effectiveTargetUrl;
+                  const isTarget = isTargetAudit(r.url);
                   const host = getHostname(r.url);
                   const score = r.technicalAudit?.technicalScore || 0;
                   const barColor =
@@ -327,7 +339,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
               </div>
               <div className="space-y-1.5 pt-1">
                 {validResults.map((r, idx) => {
-                  const isTarget = r.url === effectiveTargetUrl;
+                  const isTarget = isTargetAudit(r.url);
                   const host = getHostname(r.url);
                   const ttfb = r.technicalAudit?.ttfbMs || 200;
                   const maxTtfb = Math.max(...validResults.map((v) => v.technicalAudit?.ttfbMs || 200), 500);
@@ -460,7 +472,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
 
               {/* URL Column Headers */}
               {sortedResults.map((r, idx) => {
-                const isTarget = r.url === effectiveTargetUrl;
+                const isTarget = isTargetAudit(r.url);
                 const host = getHostname(r.url);
                 return (
                   <th
@@ -478,7 +490,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 shrink-0">
-                          Competitor #{idx}
+                          Competitor #{effectiveTargetUrl ? idx : idx + 1}
                         </span>
                       )}
                     </div>
@@ -528,7 +540,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const kwEval = evaluateTargetKeywordOnPage(r, targetKeyword.trim());
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -609,7 +621,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   {sortedResults.map((r, idx) => {
                     const score = r.technicalAudit?.technicalScore || 0;
                     const isTop = score === maxScore && maxScore > 0;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -651,7 +663,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const tech = r.technicalAudit;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -689,7 +701,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                     const hasSchema = r.meta.hasJsonLdSchema;
                     const hasCanonical = !!r.meta.canonicalUrl;
                     const robots = r.meta.robotsDirective || 'index, follow';
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -752,7 +764,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const isMax = r.wordCount === maxWordCount && maxWordCount > 0;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     const percentage = maxWordCount > 0 ? Math.round((r.wordCount / maxWordCount) * 100) : 0;
                     return (
                       <td
@@ -802,7 +814,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const read = r.readability;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -838,7 +850,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const topKw = (r.keywords?.twoGram || []).slice(0, 3);
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -894,7 +906,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const h1Count = r.headings.filter((h) => h.level === 'h1').length;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -934,7 +946,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                     const h2Count = r.headings.filter((h) => h.level === 'h2').length;
                     const h3Count = r.headings.filter((h) => h.level === 'h3').length;
                     const isMax = r.headings.length === maxHeadings && maxHeadings > 0;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -987,7 +999,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   {sortedResults.map((r, idx) => {
                     const len = r.meta.titleLength;
                     const isTruncated = r.meta.titleTruncated;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -1026,7 +1038,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   {sortedResults.map((r, idx) => {
                     const len = r.meta.descriptionLength;
                     const isTruncated = r.meta.descriptionTruncated;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -1070,7 +1082,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   {sortedResults.map((r, idx) => {
                     const totalImgs = r.imageAudit.totalImages;
                     const missingAlt = r.imageAudit.missingAltCount;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -1108,7 +1120,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   {sortedResults.map((r, idx) => {
                     const intCount = r.linkAudit.internalCount;
                     const extCount = r.linkAudit.externalCount;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -1137,7 +1149,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                   </td>
                   {sortedResults.map((r, idx) => {
                     const affCount = r.linkAudit.affiliateCount;
-                    const isTarget = r.url === effectiveTargetUrl;
+                    const isTarget = isTargetAudit(r.url);
                     return (
                       <td
                         key={idx}
@@ -1170,7 +1182,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                       </td>
                       {sortedResults.map((r, idx) => {
                         const auth = r.domainAuthority;
-                        const isTarget = r.url === effectiveTargetUrl;
+                        const isTarget = isTargetAudit(r.url);
                         return (
                           <td
                             key={idx}
@@ -1217,7 +1229,7 @@ export const ComparisonMatrix: React.FC<ComparisonMatrixProps> = ({ results, tar
                       </td>
                       {sortedResults.map((r, idx) => {
                         const auth = r.domainAuthority;
-                        const isTarget = r.url === effectiveTargetUrl;
+                        const isTarget = isTargetAudit(r.url);
                         return (
                           <td
                             key={idx}

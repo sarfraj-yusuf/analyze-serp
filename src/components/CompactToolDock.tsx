@@ -17,6 +17,7 @@ import {
   Target,
   FileEdit,
   Network,
+  Award,
 } from 'lucide-react';
 
 export interface ToolDockItem {
@@ -74,6 +75,15 @@ export const ALL_TOOLS: ToolDockItem[] = [
     icon: Network,
     colorClass: 'text-purple-600 dark:text-purple-400',
     bgClass: 'bg-purple-500/10 border-purple-500/20',
+  },
+  {
+    id: 'domain-authority-checker',
+    name: 'Bulk Domain Authority',
+    href: '/domain-authority-checker',
+    badge: 'Open PageRank',
+    icon: Award,
+    colorClass: 'text-emerald-600 dark:text-emerald-400',
+    bgClass: 'bg-emerald-500/10 border-emerald-500/20',
   },
   {
     id: 'serp-snippet-preview',

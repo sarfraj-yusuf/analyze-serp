@@ -4,6 +4,7 @@ import { extractBrandTokens, isNoiseOrBrandPhrase } from './content-noise-filter
 import { evaluateTargetKeywordOnPage, getSignificantKeywordTokens } from './target-keyword-analyzer';
 import { computeBm25Saturation, computeSerpRankWeight } from './math-stats';
 import { buildStemmedPhraseKey } from './text-normalizer';
+import { urlsMatch } from './url-utils';
 
 /**
  * Computes zone salience multiplier for a phrase on a given page:
@@ -54,7 +55,8 @@ export function analyzeKeywordGaps(
   }
 
   const urls = validAudits.map((a) => a.url);
-  const primaryTargetUrl = targetUrl || urls[0];
+  const matchedTargetAudit = targetUrl ? validAudits.find((a) => urlsMatch(a.url, targetUrl)) : undefined;
+  const primaryTargetUrl = matchedTargetAudit?.url || targetUrl || urls[0];
   const brandTokens = extractBrandTokens(validAudits);
 
   const avgDocWords = Math.max(
@@ -280,7 +282,7 @@ export function analyzeKeywordGaps(
     validAudits.forEach((audit) => {
       const kwEval = evaluateTargetKeywordOnPage(audit, trimmedTargetKeyword);
       presenceMap[audit.url] = { count: kwEval.bodyCount, density: kwEval.bodyDensity };
-      if (audit.url === primaryTargetUrl) {
+      if (urlsMatch(audit.url, primaryTargetUrl)) {
         targetPageCount = kwEval.bodyCount;
         targetPageDensity = kwEval.bodyDensity;
       } else {

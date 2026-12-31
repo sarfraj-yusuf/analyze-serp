@@ -22,6 +22,7 @@ import {
   computeSerpRankWeight,
 } from './math-stats';
 import { computeHybridHeadingSimilarity } from './text-normalizer';
+import { urlsMatch } from './url-utils';
 
 function normalizeHeadingText(text: string): string {
   return text
@@ -101,9 +102,11 @@ export function analyzeSerpAlignment(
     };
   }
 
-  const primaryTargetUrl = targetUrlInput || validResults[0].url;
-  const targetAudit = validResults.find((r) => r.url === primaryTargetUrl) || validResults[0];
-  const competitors = validResults.filter((r) => r.url !== targetAudit.url);
+  const matchedTarget = targetUrlInput
+    ? validResults.find((r) => urlsMatch(r.url, targetUrlInput))
+    : undefined;
+  const targetAudit = matchedTarget || validResults[0];
+  const competitors = validResults.filter((r) => !urlsMatch(r.url, targetAudit.url));
 
   const totalAuditsCount = validResults.length;
   const compCount = competitors.length;

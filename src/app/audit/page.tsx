@@ -10,7 +10,7 @@ import { BatchAuditResponse, SinglePageAudit, KeywordGapAnalysis, AuditWorkspace
 import { analyzeKeywordGaps } from '@/lib/keyword-gap';
 import { triggerToolExecutionFeedback } from '@/lib/feedback-trigger';
 import { autoCaptureSnapshot } from '@/lib/audit-snapshot-manager';
-import { normalizeUrl, isValidUrl } from '@/lib/url-utils';
+import { normalizeUrl, isValidUrl, canonicalizeAuditUrl, urlsMatch } from '@/lib/url-utils';
 import {
   Search,
   Plus,
@@ -119,8 +119,10 @@ function AuditWorkspaceClient() {
       urlsToAudit: string[],
       keyword: string = '',
       forceRefresh: boolean = false,
-      ranks?: (number | null)[]
+      ranks?: (number | null)[],
+      explicitMode?: AuditWorkspaceMode
     ) => {
+      const effectiveMode: AuditWorkspaceMode = explicitMode || auditMode;
       const rawUrls = urlsToAudit.map((u) => u.trim()).filter(Boolean);
       if (rawUrls.length === 0) {
         setErrorMsg('Please enter at least 1 valid URL to run the audit.');
@@ -133,7 +135,7 @@ function AuditWorkspaceClient() {
         if (!isValidUrl(u)) {
           invalidList.push(u);
         } else {
-          normalizedUrls.push(normalizeUrl(u));
+          normalizedUrls.push(canonicalizeAuditUrl(u));
         }
       }
 
@@ -178,7 +180,7 @@ function AuditWorkspaceClient() {
           const sessionPayload: PersistedAuditSession = {
             urls: normalizedUrls,
             targetKeyword: keyword.trim(),
-            auditMode,
+            auditMode: effectiveMode,
             gl: queryGl,
             auditResponse: data,
             keywordGapAnalysis: gapAnalysis,
@@ -187,7 +189,7 @@ function AuditWorkspaceClient() {
           localStorage.setItem(ACTIVE_AUDIT_STORAGE_KEY, JSON.stringify(sessionPayload));
 
           // Auto-capture baseline snapshot for target URL (only in compare mode, not blueprint mode)
-          if (successfulAudits.length > 0 && auditMode !== 'blueprint') {
+          if (successfulAudits.length > 0 && effectiveMode !== 'blueprint') {
             autoCaptureSnapshot(successfulAudits[0], keyword.trim());
           }
         } catch (e) {}
@@ -438,14 +440,16 @@ function AuditWorkspaceClient() {
     const targetNormalized =
       auditMode === 'blueprint'
         ? trimmedBlueprintYourUrl
-          ? normalizeUrl(trimmedBlueprintYourUrl)
+          ? canonicalizeAuditUrl(trimmedBlueprintYourUrl)
           : undefined
-        : normalizedMap[0];
+        : normalizedMap[0]
+        ? canonicalizeAuditUrl(normalizedMap[0])
+        : undefined;
 
     Object.entries(normalizedMap).forEach(([idxStr, normUrl]) => {
       const idx = Number(idxStr);
       const isCompetitorSlot = auditMode === 'blueprint' ? true : idx > 0;
-      if (isCompetitorSlot && targetNormalized && normUrl.toLowerCase() === targetNormalized.toLowerCase()) {
+      if (isCompetitorSlot && targetNormalized && urlsMatch(normUrl, targetNormalized)) {
         newFieldErrors[idx] = 'Competitor URL cannot be identical to Your Page URL.';
       }
     });
@@ -456,7 +460,7 @@ function AuditWorkspaceClient() {
       const idx = Number(idxStr);
       const isCompetitorSlot = auditMode === 'blueprint' ? true : idx > 0;
       if (isCompetitorSlot) {
-        const lower = normUrl.toLowerCase();
+        const lower = canonicalizeAuditUrl(normUrl).replace(/\/+$/, '').toLowerCase();
         if (seenCompetitors.has(lower)) {
           newFieldErrors[idx] = `Duplicate competitor URL (already entered in Competitor #${seenCompetitors.get(lower)})`;
         } else {
@@ -471,7 +475,7 @@ function AuditWorkspaceClient() {
       return;
     }
 
-    const baseUrls = Object.values(normalizedMap);
+    const baseUrls = Object.values(normalizedMap).map((u) => canonicalizeAuditUrl(u));
     if (baseUrls.length === 0) {
       setErrorMsg('Please enter at least 1 valid URL to run the audit.');
       return;
@@ -504,7 +508,7 @@ function AuditWorkspaceClient() {
     lastQueryKeyRef.current = newQuery.toString();
     router.push(`/audit?${newQuery.toString()}`);
 
-    runAudit(finalUrls, targetKeyword);
+    runAudit(finalUrls, targetKeyword, false, undefined, nextMode);
   };
 
   const handleTrySample = () => {
@@ -863,7 +867,11 @@ function AuditWorkspaceClient() {
         ) : auditResponse && auditResponse.results.length > 0 ? (
           <CompetitorWorkspace
             results={auditResponse.results}
-            targetUrl={auditMode === 'blueprint' ? undefined : urls.map((u) => u.trim()).filter(Boolean)[0]}
+            targetUrl={
+              auditMode === 'blueprint'
+                ? undefined
+                : canonicalizeAuditUrl(urls.map((u) => u.trim()).filter(Boolean)[0] || '') || undefined
+            }
             targetKeyword={targetKeyword.trim() || undefined}
             urls={urls}
             auditMode={auditMode}

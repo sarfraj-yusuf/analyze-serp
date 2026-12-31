@@ -31,7 +31,7 @@ import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { SpotlightCard } from '@/components/SpotlightCard';
 import { SampleComparisonPreview } from '@/components/SampleComparisonPreview';
 import { SerpCompetitorSelector } from '@/components/SerpCompetitorSelector';
-import { normalizeUrl, isValidUrl } from '@/lib/url-utils';
+import { normalizeUrl, isValidUrl, canonicalizeAuditUrl, urlsMatch } from '@/lib/url-utils';
 import { SerpLookupPayload } from '@/types/seo';
 
 const HOME_FAQS = [
@@ -264,9 +264,9 @@ export default function Home() {
       const rankMap = new Map(serpData.organic.map((item) => [item.link, item.position]));
       const queryParams = new URLSearchParams();
       if (trimmedYourUrl) {
-        const normYour = normalizeUrl(trimmedYourUrl);
+        const normYour = canonicalizeAuditUrl(trimmedYourUrl);
         const dedupedComps = selectedSerpUrls.filter(
-          (u) => u.toLowerCase() !== normYour.toLowerCase()
+          (u) => !urlsMatch(u, normYour)
         );
         const finalUrls = [normYour, ...dedupedComps].slice(0, 5);
         const finalRanks = finalUrls.map((u, idx) =>

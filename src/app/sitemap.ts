@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/content-scratchpad` },
     { url: `${baseUrl}/internal-link-mapper` },
     { url: `${baseUrl}/technical-health` },
+    { url: `${baseUrl}/domain-authority-checker` },
     { url: `${baseUrl}/site-speed-checker` },
     { url: `${baseUrl}/contrast-checker` },
     { url: `${baseUrl}/redirect-checker` },

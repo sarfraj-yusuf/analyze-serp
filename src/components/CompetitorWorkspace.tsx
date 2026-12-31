@@ -17,6 +17,7 @@ import { ExportDropdown } from './ExportDropdown';
 import { Tooltip } from './Tooltip';
 import { QuickComparisonStrip } from './QuickComparisonStrip';
 import { SEOExplanationTooltip } from './SEOExplanationTooltip';
+import { urlsMatch } from '@/lib/url-utils';
 
 const ContentBriefGenerator = dynamic(
   () => import('./ContentBriefGenerator').then((mod) => mod.ContentBriefGenerator),
@@ -226,13 +227,20 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
     return null;
   }
 
-  const effectiveTargetUrl = isBlueprint ? '' : targetUrl || validResults[0]?.url || '';
-  const targetAudit = isBlueprint
+  const matchedTargetAudit = isBlueprint
     ? undefined
-    : validResults.find((r) => r.url === effectiveTargetUrl) || validResults[0];
+    : targetUrl
+    ? validResults.find((r) => urlsMatch(r.url, targetUrl))
+    : validResults[0];
+  const effectiveTargetUrl = isBlueprint
+    ? ''
+    : matchedTargetAudit?.url || targetUrl || '';
+  const targetAudit = matchedTargetAudit;
   const competitorAudits = isBlueprint
     ? validResults
-    : validResults.filter((r) => r.url !== effectiveTargetUrl);
+    : matchedTargetAudit
+    ? validResults.filter((r) => !urlsMatch(r.url, matchedTargetAudit.url))
+    : validResults;
   const competitorUrls = competitorAudits.map((r) => r.url);
   const competitorCount = competitorUrls.length;
   const avgCompetitorWords =
@@ -531,7 +539,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     } catch {
                       host = cUrl;
                     }
-                    const compAudit = validResults.find((r) => r.url === cUrl);
+                    const compAudit = validResults.find((r) => urlsMatch(r.url, cUrl));
                     return (
                       <a
                         key={cIdx}
@@ -662,13 +670,17 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
           <div className="lg:col-span-7 flex flex-col justify-between space-y-5 min-w-0">
             {/* Target Page Details */}
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shrink-0">
                   Your Page
                 </span>
                 {targetAudit?.wordCount ? (
                   <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                     &bull; {targetAudit.wordCount.toLocaleString()} words
+                  </span>
+                ) : !targetAudit ? (
+                  <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+                    &bull; Could not crawl your page (showing competitor benchmarks)
                   </span>
                 ) : null}
               </div>
@@ -708,7 +720,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                     } catch {
                       host = cUrl;
                     }
-                    const compAudit = validResults.find((r) => r.url === cUrl);
+                    const compAudit = validResults.find((r) => urlsMatch(r.url, cUrl));
                     return (
                       <a
                         key={cIdx}
@@ -1283,6 +1295,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
               results={validResults}
               targetUrl={effectiveTargetUrl}
               targetKeyword={targetKeyword}
+              auditMode={auditMode}
             />
           </div>
         )}
@@ -1313,7 +1326,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
             <div className="p-2 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-900/95 shadow-xs">
               <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-0.5">
                 {results.map((audit, idx) => {
-                  const isTarget = !isBlueprint && audit.url === effectiveTargetUrl;
+                  const isTarget = !isBlueprint && Boolean(targetAudit && urlsMatch(audit.url, targetAudit.url));
                   const isSelected = activeUrlIndex === idx;
                   const isFailed = audit.status === 'error';
                   let host = '';
@@ -1359,7 +1372,7 @@ export const CompetitorWorkspace: React.FC<CompetitorWorkspaceProps> = ({
                         <>
                           <span className={`w-2 h-2 rounded-full shrink-0 ${isSelected ? 'bg-slate-400 dark:bg-slate-600' : 'bg-slate-400'}`} />
                           <span className={`font-mono text-xs font-bold mr-0.5 ${isSelected ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`}>
-                            #{idx}:
+                            #{isBlueprint || !targetAudit ? idx + 1 : idx}:
                           </span>
                           <span className="truncate max-w-[180px] font-medium">{host}</span>
                         </>

@@ -64,6 +64,13 @@ const TOOL_CATEGORIES: ToolCategory[] = [
         icon: Layers,
       },
       {
+        title: 'Bulk Domain Authority',
+        href: '/domain-authority-checker',
+        description: 'Inspect Open PageRank (0-10), referring domains & 12m momentum trends',
+        icon: Award,
+        badge: 'New',
+      },
+      {
         title: 'White-Label PDF Reports',
         href: '/pdf-reports',
         description: 'Export clean, unbranded client-ready SEO audit reports',
@@ -350,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenProModal }) => {
                       href="/tools"
                       className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
                     >
-                      <span>Free Tools (10)</span>
+                      <span>Free Tools (11)</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>

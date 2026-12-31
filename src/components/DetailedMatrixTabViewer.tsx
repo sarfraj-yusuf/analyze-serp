@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { Tooltip } from './Tooltip';
 import { SEOExplanationTooltip } from './SEOExplanationTooltip';
+import { urlsMatch } from '@/lib/url-utils';
 
 interface DetailedMatrixTabViewerProps {
   audits: SinglePageAudit[];
@@ -280,7 +281,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
         {activeTab === 'titles_descriptions' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {audits.map((audit, index) => {
-              const isTarget = audit.url === targetUrl;
+              const isTarget = Boolean(targetUrl && urlsMatch(audit.url, targetUrl));
               const meta = audit.meta || {
                 title: '',
                 titlePixelEstimate: 0,
@@ -382,7 +383,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
         {activeTab === 'headings_tree' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {audits.map((audit, index) => {
-              const isTarget = audit.url === targetUrl;
+              const isTarget = Boolean(targetUrl && urlsMatch(audit.url, targetUrl));
               const host = getHostname(audit.url);
 
               return (
@@ -447,7 +448,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
         {activeTab === 'keywords_density' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {audits.map((audit, index) => {
-              const isTarget = audit.url === targetUrl;
+              const isTarget = Boolean(targetUrl && urlsMatch(audit.url, targetUrl));
               const host = getHostname(audit.url);
 
               return (
@@ -520,7 +521,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
         {activeTab === 'technical_speed' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {audits.map((audit, index) => {
-              const isTarget = audit.url === targetUrl;
+              const isTarget = Boolean(targetUrl && urlsMatch(audit.url, targetUrl));
               const host = getHostname(audit.url);
 
               return (
@@ -590,7 +591,7 @@ export const DetailedMatrixTabViewer: React.FC<DetailedMatrixTabViewerProps> = (
         {activeTab === 'images_links' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {audits.map((audit, index) => {
-              const isTarget = audit.url === targetUrl;
+              const isTarget = Boolean(targetUrl && urlsMatch(audit.url, targetUrl));
               const host = getHostname(audit.url);
               const links = audit.linkAudit || { totalLinks: 0, internalCount: 0, externalCount: 0, affiliateCount: 0 };
               const imgs = audit.imageAudit || { totalImages: 0, missingAltCount: 0 };

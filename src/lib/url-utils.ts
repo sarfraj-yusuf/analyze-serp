@@ -20,6 +20,29 @@ export function normalizeUrl(input: string): string {
 }
 
 /**
+ * Produces a canonical URL string using the URL parser (adds trailing `/` on bare roots).
+ */
+export function canonicalizeAuditUrl(rawUrl: string): string {
+  const normalized = normalizeUrl(rawUrl);
+  if (!normalized) return '';
+  try {
+    return new URL(normalized).href;
+  } catch {
+    return normalized;
+  }
+}
+
+/**
+ * Compares two URLs safely regardless of trailing slashes or scheme/host casing.
+ */
+export function urlsMatch(urlA?: string | null, urlB?: string | null): boolean {
+  if (!urlA || !urlB) return false;
+  const normA = canonicalizeAuditUrl(urlA).replace(/\/+$/, '').toLowerCase();
+  const normB = canonicalizeAuditUrl(urlB).replace(/\/+$/, '').toLowerCase();
+  return Boolean(normA && normA === normB);
+}
+
+/**
  * Checks whether an input string is a valid web URL or domain name.
  * Validates protocol, hostname structure, and Top-Level Domain (TLD).
  */
